@@ -79,14 +79,13 @@ export async function onRequestGet({ request, env }) {
     const user = await env.USERS_DB.prepare(
       "SELECT user_id, username, email, balance, created_at FROM users WHERE user_id = ? LIMIT 1"
     ).bind(userId).first();
-    return new Response(null, {
-      status: 302,
-      headers: {
-        Location: new URL("/?login=success", request.url).toString(),
-        "Set-Cookie": [session.cookie, clearStateCookie()].join(", "),
-        "Cache-Control": "no-store"
-      }
+    const headers = new Headers({
+      Location: new URL("/?login=success", request.url).toString(),
+      "Cache-Control": "no-store"
     });
+    headers.append("Set-Cookie", session.cookie);
+    headers.append("Set-Cookie", clearStateCookie());
+    return new Response(null, { status: 302, headers });
   } catch (error) {
     return redirect(request, "google_failed");
   }
