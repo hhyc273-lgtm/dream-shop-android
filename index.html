@@ -161,6 +161,20 @@ body{width:100%;min-width:320px;min-height:100dvh;overflow-x:hidden;padding-bott
 .profile-edit-box .actions{margin-top:15px}
 @media(max-width:430px){.profile-screen{margin-top:14px;padding-inline:14px}.profile-card{padding:15px}.profile-avatar{width:54px;height:54px;flex-basis:54px}.profile-name{font-size:17px}.profile-menu{gap:8px}.profile-action{min-height:62px;padding:10px 8px;gap:8px}.profile-action span{font-size:12px}}
 
+
+.profile-auth-modal{display:none;position:fixed;inset:0;background:#050812e8;z-index:14;align-items:center;justify-content:center;padding:17px}
+.profile-auth-modal.open{display:flex}
+.profile-auth-box{width:min(100%,430px);max-height:90vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:21px;box-shadow:0 22px 70px #0009}
+.profile-auth-box h3{margin:0 0 8px;color:var(--gold);font-size:21px}
+.profile-auth-description{margin:0 0 16px;color:var(--muted);font-size:12px;line-height:1.7}
+.profile-auth-box .field{margin:12px 0}
+.profile-auth-box input{direction:inherit}
+.auth-error{display:none;color:#ff9b9b;font-size:12px;line-height:1.6;margin-top:10px}
+.auth-error.show{display:block}
+.auth-switch{width:100%;border:0;background:none;color:var(--gold);padding:14px 6px 0;font:inherit;font-size:12px;cursor:pointer}
+.profile-email{color:var(--muted);font-size:11px;direction:ltr;text-align:right;margin-top:3px;overflow-wrap:anywhere}
+.profile-note{margin-top:13px}
+
 </style>
 </head>
 <body>
@@ -238,10 +252,10 @@ body{width:100%;min-width:320px;min-height:100dvh;overflow-x:hidden;padding-bott
   <div class="profile-card">
    <div class="profile-identity">
     <div class="profile-avatar"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c.5-4.3 3.5-6.5 8-6.5s7.5 2.2 8 6.5"/></svg></div>
-    <div style="min-width:0"><div class="profile-name" id="profileName">مستخدم جديد</div><div class="profile-id" id="profileId">ID: —</div></div>
-    <button class="profile-edit" id="editProfileBtn" type="button">تعديل</button>
+    <div style="min-width:0"><div class="profile-name" id="profileName">مستخدم جديد</div><div class="profile-id" id="profileId">سجّل حساباً للحصول على رقم ID</div><div class="profile-email" id="profileEmail"></div></div>
+    <button class="profile-edit" id="authOpenBtn" type="button">تسجيل / دخول</button><button class="profile-edit" id="editProfileBtn" type="button" hidden>تعديل</button>
    </div>
-   <div class="profile-balance"><div><small>رصيد محفظتك</small><strong><span id="profileBalance">100</span> ₲</strong></div><button class="profile-edit" id="copyIdBtn" type="button">نسخ ID</button></div>
+   <div class="profile-balance"><div><small>رصيد محفظتك</small><strong><span id="profileBalance">0</span> ₲</strong></div><button class="profile-edit" id="copyIdBtn" type="button" hidden>نسخ ID</button></div>
   </div>
   <h2 class="profile-section-title">إدارة حسابك</h2>
   <div class="profile-menu">
@@ -252,8 +266,8 @@ body{width:100%;min-width:320px;min-height:100dvh;overflow-x:hidden;padding-bott
    <button class="profile-action" data-profile-action="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.6a8 8 0 0 1-1.5.9l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.5-.9l-1.7.6-1.4-2.4 1.4-1.1a7 7 0 0 1 0-1.8l-1.4-1.1 1.4-2.4 1.7.6a8 8 0 0 1 1.5-.9l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.5.9l1.7-.6 1.4 2.4-1.4 1.1a7 7 0 0 1 0 1.8Z"/></svg><span>الإعدادات<small>تفضيلات الحساب</small></span></button>
    <button class="profile-action" data-profile-action="support"><svg viewBox="0 0 24 24"><path d="M4 13v-2a8 8 0 0 1 16 0v2M4 13H3v4h4v-4H4Zm16 0h1v4h-4v-4h3ZM17 20h-5"/></svg><span>الدعم الفني<small>مساعدة وملاحظات</small></span></button>
   </div>
-  <p class="profile-note">رقم ID خاص بحسابك ولا يتغير على هذا الجهاز. حالياً يتم حفظ بيانات الملف الشخصي محلياً، وسيتم ربطها بحساب دائم وقاعدة بيانات عند تفعيل تسجيل الدخول.</p>
-  <button class="profile-action" id="logoutBtn" type="button" style="width:100%;justify-content:center;color:#ff9b9b;margin-top:10px"><svg viewBox="0 0 24 24" style="stroke:#ff9b9b"><path d="M10 17l5-5-5-5M15 12H3M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/></svg><span>تسجيل الخروج</span></button>
+  <p class="profile-note" id="profileNote">أنشئ حساباً ليُحفظ اسمك ورقم ID ورصيدك في قاعدة بيانات DREAM SHOP، ويمكنك الدخول من أجهزة أخرى.</p>
+  <button class="profile-action" id="logoutBtn" type="button" hidden style="width:100%;justify-content:center;color:#ff9b9b;margin-top:10px"><svg viewBox="0 0 24 24" style="stroke:#ff9b9b"><path d="M10 17l5-5-5-5M15 12H3M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/></svg><span>تسجيل الخروج</span></button>
  </section>
 
  <div class="empty-state" id="emptyState">لا توجد إعلانات في هذا القسم حالياً.</div>
@@ -286,6 +300,22 @@ body{width:100%;min-width:320px;min-height:100dvh;overflow-x:hidden;padding-bott
 
 <div class="profile-edit-modal" id="profileEditModal"><div class="profile-edit-box"><h3>تعديل اسم المستخدم</h3><form id="profileEditForm"><label class="field" style="margin:0 0 12px">الاسم الذي سيظهر للآخرين<input id="displayNameInput" maxlength="24" minlength="2" placeholder="اكتب اسمك" required></label><div class="actions"><button type="button" class="cancel" id="cancelProfileEdit">إلغاء</button><button type="submit" class="submit">حفظ الاسم</button></div></form></div></div>
 
+
+<div class="profile-auth-modal" id="profileAuthModal">
+ <section class="profile-auth-box" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+  <h3 id="authTitle">إنشاء حساب DREAM SHOP</h3>
+  <p class="profile-auth-description" id="authDescription">اختر اسم المستخدم وسجّل ببريدك الإلكتروني وكلمة مرور لتحصل على رقم ID ثابت.</p>
+  <form id="profileAuthForm">
+   <label class="field" id="authNameRow">اسم المستخدم<input id="authName" maxlength="24" minlength="2" autocomplete="nickname" placeholder="الاسم الذي سيظهر للآخرين"></label>
+   <label class="field">البريد الإلكتروني<input id="authEmail" type="email" maxlength="254" autocomplete="email" placeholder="name@example.com" required></label>
+   <label class="field">كلمة المرور<input id="authPassword" type="password" minlength="10" maxlength="128" autocomplete="new-password" placeholder="10 أحرف على الأقل" required></label>
+   <div class="auth-error" id="authError" role="alert"></div>
+   <div class="actions"><button type="button" class="cancel" id="closeAuthModal">إغلاق</button><button type="submit" class="submit" id="authSubmit">إنشاء الحساب</button></div>
+  </form>
+  <button class="auth-switch" id="authSwitch" type="button">لديك حساب؟ سجّل الدخول</button>
+ </section>
+</div>
+
 <div class="toast" id="toast" role="status"></div>
 <script>
 const $=s=>document.querySelector(s), modal=$('#adModal'), menu=$('#menuPop'), toast=$('#toast');
@@ -299,7 +329,7 @@ modal.addEventListener('click',e=>{if(e.target===modal)closeModal()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal();menu.hidden=true}});
 $('#menuBtn').addEventListener('click',()=>menu.hidden=!menu.hidden);
 document.addEventListener('click',e=>{if(!menu.contains(e.target)&&!$('#menuBtn').contains(e.target))menu.hidden=true});
-menu.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{showToast(b.dataset.section==='تسجيل الدخول'?'تسجيل الدخول بحساب Google سيتم تفعيله بعد ربط بيانات المصادقة.':b.dataset.section);menu.hidden=true}));
+menu.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.section==='تسجيل الدخول'){openAuthModal('login')}else{showToast(b.dataset.section)}menu.hidden=true}));
 $('#photos').addEventListener('change',e=>{const n=e.target.files.length;e.target.setCustomValidity(n<5?'يرجى اختيار خمس صور على الأقل':'');if(n)showToast('تم اختيار '+n+' صور')});
 $('#adForm').addEventListener('submit',e=>{e.preventDefault();const files=$('#photos').files;if(files.length<5){showToast('يجب إرفاق خمس صور على الأقل');return}showToast('تم استلام بيانات الإعلان للمعاينة. ربط النشر وقاعدة البيانات سيكون في الخطوة التالية.');closeModal();e.target.reset()});
 $('#cartBtn').addEventListener('click',()=>showToast('ميزة الشراء ستُفعّل بعد ربط نظام الطلبات والدفع.'));
@@ -337,20 +367,170 @@ document.querySelectorAll('.nav-item').forEach(b=>b.addEventListener('click',()=
  if(profile)renderProfile();
 }));
 
-/* Local profile identity and settings */
-function createAccountId(){const a=new Uint32Array(2);crypto.getRandomValues(a);return 'DS-'+Array.from(a,x=>x.toString(36).toUpperCase().padStart(7,'0')).join('').slice(0,12)}
-let accountProfile;
-try{accountProfile=JSON.parse(localStorage.getItem('dreamShopProfile')||'null')}catch(e){accountProfile=null}
-if(!accountProfile||!accountProfile.id){accountProfile={id:createAccountId(),name:'مستخدم جديد'};localStorage.setItem('dreamShopProfile',JSON.stringify(accountProfile))}
-function renderProfile(){$('#profileName').textContent=accountProfile.name||'مستخدم جديد';$('#profileId').textContent='ID: '+accountProfile.id;$('#profileBalance').textContent=$('#balance').textContent}
-$('#editProfileBtn').addEventListener('click',()=>{$('#displayNameInput').value=accountProfile.name==='مستخدم جديد'?'':accountProfile.name;$('#profileEditModal').classList.add('open');$('#displayNameInput').focus()});
-function closeProfileEdit(){$('#profileEditModal').classList.remove('open')}
-$('#cancelProfileEdit').addEventListener('click',closeProfileEdit);
-$('#profileEditModal').addEventListener('click',e=>{if(e.target.id==='profileEditModal')closeProfileEdit()});
-$('#profileEditForm').addEventListener('submit',e=>{e.preventDefault();const name=$('#displayNameInput').value.trim();if(name.length<2){showToast('اكتب اسماً من حرفين على الأقل');return}accountProfile.name=name;localStorage.setItem('dreamShopProfile',JSON.stringify(accountProfile));renderProfile();closeProfileEdit();showToast('تم حفظ اسم المستخدم')});
-$('#copyIdBtn').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(accountProfile.id);showToast('تم نسخ رقم ID')}catch(e){showToast('رقم حسابك: '+accountProfile.id)}});
-document.querySelectorAll('[data-profile-action]').forEach(b=>b.addEventListener('click',()=>{const labels={ads:'لا توجد إعلانات منشورة في حسابك حالياً.',purchases:'لا توجد مشتريات مسجلة حالياً.',wallet:'رصيدك الحالي '+$('#balance').textContent+' عملة. سجل الحركات سيُضاف عند تفعيل المحفظة.',favorites:'قائمة المفضلة فارغة حالياً.',settings:'إعدادات الحساب ستتوفر بعد تفعيل تسجيل الدخول.',support:'سيتم تفعيل التواصل مع الدعم الفني لاحقاً.'};showToast(labels[b.dataset.profileAction])}));
-$('#logoutBtn').addEventListener('click',()=>showToast('تسجيل الدخول غير مفعّل حالياً، لذلك لا يوجد حساب مسجّل للخروج منه.'));
+/* User profile backed by the DREAM SHOP D1 database */
+let accountProfile = null;
+let authMode = "register";
+let localSuggestedName = "";
+try {
+ const oldProfile = JSON.parse(localStorage.getItem("dreamShopProfile") || "null");
+ localSuggestedName = oldProfile && oldProfile.name && oldProfile.name !== "مستخدم جديد" ? oldProfile.name : "";
+} catch (e) {}
+
+function renderProfile() {
+ const loggedIn = !!accountProfile;
+ $("#profileName").textContent = loggedIn ? accountProfile.username : "زائر";
+ $("#profileId").textContent = loggedIn ? "ID: " + accountProfile.id : "سجّل حساباً للحصول على رقم ID ثابت";
+ $("#profileEmail").textContent = loggedIn ? accountProfile.email : "";
+ $("#profileBalance").textContent = loggedIn ? Number(accountProfile.balance || 0).toLocaleString("en-US") : "0";
+ $("#balance").textContent = loggedIn ? Number(accountProfile.balance || 0).toLocaleString("en-US") : "0";
+ $("#editProfileBtn").hidden = !loggedIn;
+ $("#authOpenBtn").hidden = loggedIn;
+ $("#copyIdBtn").hidden = !loggedIn;
+ $("#logoutBtn").hidden = !loggedIn;
+ $("#profileNote").textContent = loggedIn
+  ? "اسمك ورقم ID ورصيدك محفوظة في قاعدة بيانات DREAM SHOP. استخدم بريدك وكلمة مرورك للدخول إلى حسابك من جهاز آخر."
+  : "أنشئ حساباً ليُحفظ اسمك ورقم ID ورصيدك في قاعدة بيانات DREAM SHOP، ويمكنك الدخول من أجهزة أخرى.";
+}
+
+async function loadCurrentUser() {
+ try {
+  const response = await fetch("/api/auth/me", { credentials: "same-origin", cache: "no-store" });
+  if (response.ok) {
+   const result = await response.json();
+   accountProfile = result.user || null;
+  } else {
+   accountProfile = null;
+   if (response.status >= 500) showToast("تعذّر الاتصال بقاعدة بيانات المستخدمين.");
+  }
+ } catch (error) {
+  accountProfile = null;
+  showToast("تعذّر الاتصال بخدمة الحسابات. تحقق من اتصال الإنترنت.");
+ }
+ renderProfile();
+}
+
+function setAuthMode(mode) {
+ authMode = mode;
+ const registering = mode === "register";
+ $("#authTitle").textContent = registering ? "إنشاء حساب DREAM SHOP" : "تسجيل الدخول";
+ $("#authDescription").textContent = registering
+  ? "اختر اسم المستخدم وسجّل ببريدك الإلكتروني وكلمة مرور لتحصل على رقم ID ثابت."
+  : "استخدم البريد الإلكتروني وكلمة المرور اللذين سجلت بهما سابقاً.";
+ $("#authNameRow").hidden = !registering;
+ $("#authName").required = registering;
+ $("#authName").value = localSuggestedName;
+ $("#authPassword").autocomplete = registering ? "new-password" : "current-password";
+ $("#authPassword").placeholder = registering ? "10 أحرف على الأقل" : "كلمة المرور";
+ $("#authSubmit").textContent = registering ? "إنشاء الحساب" : "دخول";
+ $("#authSwitch").textContent = registering ? "لديك حساب؟ سجّل الدخول" : "ليس لديك حساب؟ أنشئ حساباً جديداً";
+ $("#authError").textContent = "";
+ $("#authError").classList.remove("show");
+}
+
+function openAuthModal(mode = "register") {
+ setAuthMode(mode);
+ $("#profileAuthModal").classList.add("open");
+}
+function closeAuthModal() { $("#profileAuthModal").classList.remove("open"); }
+$("#authOpenBtn").addEventListener("click", () => openAuthModal("register"));
+$("#closeAuthModal").addEventListener("click", closeAuthModal);
+$("#authSwitch").addEventListener("click", () => setAuthMode(authMode === "register" ? "login" : "register"));
+$("#profileAuthModal").addEventListener("click", e => { if (e.target.id === "profileAuthModal") closeAuthModal(); });
+
+$("#profileAuthForm").addEventListener("submit", async e => {
+ e.preventDefault();
+ const name = $("#authName").value.trim();
+ const email = $("#authEmail").value.trim().toLowerCase();
+ const password = $("#authPassword").value;
+ const registering = authMode === "register";
+ const submit = $("#authSubmit");
+ submit.disabled = true;
+ submit.textContent = "جارٍ المعالجة...";
+ $("#authError").classList.remove("show");
+ try {
+  const response = await fetch(registering ? "/api/auth/register" : "/api/auth/login", {
+   method: "POST",
+   credentials: "same-origin",
+   headers: { "Content-Type": "application/json" },
+   body: JSON.stringify(registering ? { username: name, email, password } : { email, password })
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(result.error || "تعذّر إكمال العملية.");
+  accountProfile = result.user;
+  localSuggestedName = accountProfile.username;
+  renderProfile();
+  closeAuthModal();
+  $("#profileAuthForm").reset();
+  showToast(registering ? "تم إنشاء حسابك بنجاح. رقمك: " + accountProfile.id : "أهلاً بعودتك " + accountProfile.username);
+ } catch (error) {
+  $("#authError").textContent = error.message || "حدث خطأ غير متوقع.";
+  $("#authError").classList.add("show");
+ } finally {
+  submit.disabled = false;
+  submit.textContent = registering ? "إنشاء الحساب" : "دخول";
+ }
+});
+
+$("#editProfileBtn").addEventListener("click", () => {
+ if (!accountProfile) return openAuthModal("register");
+ $("#displayNameInput").value = accountProfile.username || "";
+ $("#profileEditModal").classList.add("open");
+ $("#displayNameInput").focus();
+});
+function closeProfileEdit() { $("#profileEditModal").classList.remove("open"); }
+$("#cancelProfileEdit").addEventListener("click", closeProfileEdit);
+$("#profileEditModal").addEventListener("click", e => { if (e.target.id === "profileEditModal") closeProfileEdit(); });
+$("#profileEditForm").addEventListener("submit", async e => {
+ e.preventDefault();
+ const name = $("#displayNameInput").value.trim();
+ if (name.length < 2 || [...name].length > 24) { showToast("اسم المستخدم يجب أن يكون بين حرفين و24 حرفاً"); return; }
+ try {
+  const response = await fetch("/api/auth/profile", {
+   method: "PATCH", credentials: "same-origin",
+   headers: { "Content-Type": "application/json" },
+   body: JSON.stringify({ username: name })
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(result.error || "تعذّر حفظ الاسم.");
+  accountProfile = result.user;
+  localSuggestedName = name;
+  renderProfile();
+  closeProfileEdit();
+  showToast("تم حفظ اسم المستخدم في قاعدة البيانات");
+ } catch (error) { showToast(error.message || "تعذّر حفظ الاسم"); }
+});
+
+$("#copyIdBtn").addEventListener("click", async () => {
+ if (!accountProfile) return;
+ try { await navigator.clipboard.writeText(accountProfile.id); showToast("تم نسخ رقم ID"); }
+ catch (e) { showToast("رقم حسابك: " + accountProfile.id); }
+});
+
+document.querySelectorAll("[data-profile-action]").forEach(button => button.addEventListener("click", () => {
+ if (!accountProfile) { openAuthModal("register"); return; }
+ const labels = {
+  ads: "لا توجد إعلانات منشورة في حسابك حالياً.",
+  purchases: "لا توجد مشتريات مسجلة حالياً.",
+  wallet: "رصيدك الحالي " + Number(accountProfile.balance || 0) + " عملة.",
+  favorites: "قائمة المفضلة فارغة حالياً.",
+  settings: "إعدادات الحساب ستتوفر في تحديث لاحق.",
+  support: "سيتم تفعيل التواصل مع الدعم الفني لاحقاً."
+ };
+ showToast(labels[button.dataset.profileAction]);
+}));
+
+$("#logoutBtn").addEventListener("click", async () => {
+ try {
+  const response = await fetch("/api/auth/logout", { method: "POST", credentials: "same-origin" });
+  if (!response.ok) throw new Error("تعذّر تسجيل الخروج.");
+  accountProfile = null;
+  renderProfile();
+  showToast("تم تسجيل الخروج من حسابك");
+ } catch (error) { showToast(error.message || "تعذّر تسجيل الخروج"); }
+});
+
+renderProfile();
+loadCurrentUser();
 
 </script>
 </body></html>
