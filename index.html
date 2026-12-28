@@ -260,6 +260,36 @@ document.querySelectorAll('.currency-card').forEach(card=>card.addEventListener(
  document.querySelectorAll('.currency-card').forEach(x=>x.classList.remove('selected'));card.classList.add('selected');
  selectedCurrency={coins:Number(card.dataset.coins),price:Number(card.dataset.price)};
  $('#chosenCoins').textContent=selectedCurrency.coins+' عملات';$('#chosenCost').textContent='
+$('#currencyBuy').addEventListener('click',()=>showToast('اخترت '+selectedCurrency.coins+' عملات مقابل 
+document.querySelectorAll('.nav-item').forEach(b=>b.addEventListener('click',()=>{
+ document.querySelectorAll('.nav-item').forEach(x=>x.classList.remove('active'));b.classList.add('active');
+ const tab=b.dataset.tab,home=tab==='home',offers=tab==='offers',currency=tab==='security';
+ $('#listing').style.display=home?'block':'none';$('#topupScreen').classList.toggle('visible',offers);
+ $('#currencyScreen').classList.toggle('visible',currency);$('#emptyState').classList.toggle('show',!home&&!offers&&!currency);
+ if(tab==='profile')showToast('الحساب الشخصي');
+}));
+</script>
+</body></html>+selectedCurrency.price;
+}));
+$('#currencyBuy').addEventListener('click',()=>showToast('اخترت '+selectedCurrency.coins+' عملات مقابل 
+</script>
+</body></html>+selectedCurrency.price+'. الدفع وإضافة الرصيد سيُفعّلان لاحقاً.'));
+document.querySelectorAll('.nav-item').forEach(b=>b.addEventListener('click',()=>{
+ document.querySelectorAll('.nav-item').forEach(x=>x.classList.remove('active'));b.classList.add('active');
+ const tab=b.dataset.tab,home=tab==='home',offers=tab==='offers',currency=tab==='security';
+ $('#listing').style.display=home?'block':'none';$('#topupScreen').classList.toggle('visible',offers);
+ $('#currencyScreen').classList.toggle('visible',currency);$('#emptyState').classList.toggle('show',!home&&!offers&&!currency);
+ if(tab==='profile')showToast('الحساب الشخصي');
+}));
+</script>
+</body></html>+selectedCurrency.price+'. الدفع وإضافة الرصيد سيُفعّلان لاحقاً.'));
+document.querySelectorAll('.nav-item').forEach(b=>b.addEventListener('click',()=>{
+ document.querySelectorAll('.nav-item').forEach(x=>x.classList.remove('active'));b.classList.add('active');
+ const tab=b.dataset.tab,home=tab==='home',offers=tab==='offers',currency=tab==='security';
+ $('#listing').style.display=home?'block':'none';$('#topupScreen').classList.toggle('visible',offers);
+ $('#currencyScreen').classList.toggle('visible',currency);$('#emptyState').classList.toggle('show',!home&&!offers&&!currency);
+ if(tab==='profile')showToast('الحساب الشخصي');
+}));
 </script>
 </body></html>+selectedCurrency.price;
 }));
