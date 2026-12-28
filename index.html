@@ -237,7 +237,9 @@ const $=s=>document.querySelector(s), modal=$('#adModal'), menu=$('#menuPop'), t
 function showToast(msg){toast.textContent=msg;toast.classList.add('show');clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>toast.classList.remove('show'),2600)}
 function openModal(){modal.classList.add('open');menu.hidden=true}
 function closeModal(){modal.classList.remove('open')}
-$('#addBtn').addEventListener('click',openModal);$('#closeModal').addEventListener('click',closeModal);$('#cancelBtn').addEventListener('click',closeModal);
+$('#addBtn').addEventListener('click',openModal);
+$('#closeModal').addEventListener('click',closeModal);
+$('#cancelBtn').addEventListener('click',closeModal);
 modal.addEventListener('click',e=>{if(e.target===modal)closeModal()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal();menu.hidden=true}});
 $('#menuBtn').addEventListener('click',()=>menu.hidden=!menu.hidden);
@@ -248,59 +250,34 @@ $('#adForm').addEventListener('submit',e=>{e.preventDefault();const files=$('#ph
 $('#cartBtn').addEventListener('click',()=>showToast('ميزة الشراء ستُفعّل بعد ربط نظام الطلبات والدفع.'));
 let selectedDiamond={diamonds:100,price:1};
 document.querySelectorAll('.diamond-card').forEach(card=>card.addEventListener('click',()=>{
- document.querySelectorAll('.diamond-card').forEach(x=>x.classList.remove('selected'));card.classList.add('selected');
+ document.querySelectorAll('.diamond-card').forEach(x=>x.classList.remove('selected'));
+ card.classList.add('selected');
  selectedDiamond={diamonds:Number(card.dataset.diamonds),price:Number(card.dataset.price)};
  $('#selectedPack').textContent=selectedDiamond.diamonds.toLocaleString('en-US')+' جوهرة';
  $('#selectedPrice').textContent=selectedDiamond.price+' ₲';
 }));
-$('#topupSubmit').addEventListener('click',()=>{const id=$('#playerId').value.trim();if(!/^\\d{5,20}$/.test(id)){showToast('أدخل ID صحيحاً لحساب فري فاير');$('#playerId').focus();return}showToast('تم اختيار '+selectedDiamond.diamonds.toLocaleString('en-US')+' جوهرة. ربط الشحن الفعلي سيكون لاحقاً.');});
-
+$('#topupSubmit').addEventListener('click',()=>{
+ const id=$('#playerId').value.trim();
+ if(!/^\d{5,20}$/.test(id)){showToast('أدخل ID صحيحاً لحساب فري فاير');$('#playerId').focus();return}
+ showToast('تم اختيار '+selectedDiamond.diamonds.toLocaleString('en-US')+' جوهرة. ربط الشحن الفعلي سيكون لاحقاً.');
+});
 let selectedCurrency={coins:5,price:5};
 document.querySelectorAll('.currency-card').forEach(card=>card.addEventListener('click',()=>{
- document.querySelectorAll('.currency-card').forEach(x=>x.classList.remove('selected'));card.classList.add('selected');
+ document.querySelectorAll('.currency-card').forEach(x=>x.classList.remove('selected'));
+ card.classList.add('selected');
  selectedCurrency={coins:Number(card.dataset.coins),price:Number(card.dataset.price)};
- $('#chosenCoins').textContent=selectedCurrency.coins+' عملات';$('#chosenCost').textContent='
-$('#currencyBuy').addEventListener('click',()=>showToast('اخترت '+selectedCurrency.coins+' عملات مقابل 
+ $('#chosenCoins').textContent=selectedCurrency.coins+' عملات';
+ $('#chosenCost').textContent='$'+selectedCurrency.price;
+}));
+$('#currencyBuy').addEventListener('click',()=>showToast('اخترت '+selectedCurrency.coins+' عملات مقابل $'+selectedCurrency.price+'. الدفع وإضافة الرصيد سيُفعّلان لاحقاً.'));
 document.querySelectorAll('.nav-item').forEach(b=>b.addEventListener('click',()=>{
- document.querySelectorAll('.nav-item').forEach(x=>x.classList.remove('active'));b.classList.add('active');
+ document.querySelectorAll('.nav-item').forEach(x=>x.classList.remove('active'));
+ b.classList.add('active');
  const tab=b.dataset.tab,home=tab==='home',offers=tab==='offers',currency=tab==='security';
- $('#listing').style.display=home?'block':'none';$('#topupScreen').classList.toggle('visible',offers);
- $('#currencyScreen').classList.toggle('visible',currency);$('#emptyState').classList.toggle('show',!home&&!offers&&!currency);
- if(tab==='profile')showToast('الحساب الشخصي');
-}));
-</script>
-</body></html>+selectedCurrency.price;
-}));
-$('#currencyBuy').addEventListener('click',()=>showToast('اخترت '+selectedCurrency.coins+' عملات مقابل 
-</script>
-</body></html>+selectedCurrency.price+'. الدفع وإضافة الرصيد سيُفعّلان لاحقاً.'));
-document.querySelectorAll('.nav-item').forEach(b=>b.addEventListener('click',()=>{
- document.querySelectorAll('.nav-item').forEach(x=>x.classList.remove('active'));b.classList.add('active');
- const tab=b.dataset.tab,home=tab==='home',offers=tab==='offers',currency=tab==='security';
- $('#listing').style.display=home?'block':'none';$('#topupScreen').classList.toggle('visible',offers);
- $('#currencyScreen').classList.toggle('visible',currency);$('#emptyState').classList.toggle('show',!home&&!offers&&!currency);
- if(tab==='profile')showToast('الحساب الشخصي');
-}));
-</script>
-</body></html>+selectedCurrency.price+'. الدفع وإضافة الرصيد سيُفعّلان لاحقاً.'));
-document.querySelectorAll('.nav-item').forEach(b=>b.addEventListener('click',()=>{
- document.querySelectorAll('.nav-item').forEach(x=>x.classList.remove('active'));b.classList.add('active');
- const tab=b.dataset.tab,home=tab==='home',offers=tab==='offers',currency=tab==='security';
- $('#listing').style.display=home?'block':'none';$('#topupScreen').classList.toggle('visible',offers);
- $('#currencyScreen').classList.toggle('visible',currency);$('#emptyState').classList.toggle('show',!home&&!offers&&!currency);
- if(tab==='profile')showToast('الحساب الشخصي');
-}));
-</script>
-</body></html>+selectedCurrency.price;
-}));
-$('#currencyBuy').addEventListener('click',()=>showToast('اخترت '+selectedCurrency.coins+' عملات مقابل 
-</script>
-</body></html>+selectedCurrency.price+'. الدفع وإضافة الرصيد سيُفعّلان لاحقاً.'));
-document.querySelectorAll('.nav-item').forEach(b=>b.addEventListener('click',()=>{
- document.querySelectorAll('.nav-item').forEach(x=>x.classList.remove('active'));b.classList.add('active');
- const tab=b.dataset.tab,home=tab==='home',offers=tab==='offers',currency=tab==='security';
- $('#listing').style.display=home?'block':'none';$('#topupScreen').classList.toggle('visible',offers);
- $('#currencyScreen').classList.toggle('visible',currency);$('#emptyState').classList.toggle('show',!home&&!offers&&!currency);
+ $('#listing').style.display=home?'block':'none';
+ $('#topupScreen').classList.toggle('visible',offers);
+ $('#currencyScreen').classList.toggle('visible',currency);
+ $('#emptyState').classList.toggle('show',!home&&!offers&&!currency);
  if(tab==='profile')showToast('الحساب الشخصي');
 }));
 </script>
