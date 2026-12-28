@@ -61,6 +61,50 @@ body{width:100%;min-width:320px;min-height:100dvh;overflow-x:hidden;padding-bott
  .listing{max-width:680px}
  .cover{height:340px}
 }
+
+/* Match the proportions of the supplied phone screenshot */
+@media(max-width:600px){
+ body{padding-bottom:82px}
+ .topbar{height:66px;padding:0 17px;gap:8px}
+ .right-tools,.left-tools{gap:8px}
+ .icon-btn{width:46px;height:46px;flex:0 0 46px;border-radius:14px}
+ .icon-btn svg{width:21px;height:21px}
+ .add-btn{height:46px;padding:0 12px;gap:7px;border-radius:14px;font-size:14px}
+ .add-btn b{font-size:23px}
+ .balance{height:46px;min-width:97px;padding:0 9px;gap:8px;border-radius:24px;font-size:17px}
+ .balance .coin{width:29px;height:29px;font-size:15px}
+ .page{margin:17px auto 35px;padding:0 17px}
+ .listing{width:100%;border-width:1px;border-radius:17px}
+ .cover{height:176px;min-height:176px}
+ .verified{top:21px;right:19px}
+ .verified svg{width:24px;height:24px}
+ .listing-body{padding:17px}
+ .stats{gap:9px}
+ .stat{height:49px;border-width:1px;border-radius:12px;font-size:16px;gap:6px}
+ .stat svg{width:18px;height:18px}
+ .purchase{min-height:58px;margin-top:15px}
+ .cart{width:57px;height:57px;border-radius:15px}
+ .cart svg{width:25px;height:25px}
+ .price{font-size:23px;gap:8px}
+ .price .coin{width:29px;height:29px;font-size:15px}
+ .bottom-nav{height:80px;padding-bottom:env(safe-area-inset-bottom)}
+ .nav-item{width:62px;height:54px;border-radius:15px}
+ .nav-item svg{width:23px;height:23px}
+ .nav-item.active:after{bottom:-6px;width:20px;height:3px}
+ .menu-pop{top:58px;right:17px;min-width:160px}
+}
+@media(max-width:390px){
+ .topbar{padding-inline:12px;gap:6px}
+ .right-tools,.left-tools{gap:6px}
+ .icon-btn{width:43px;height:46px;flex-basis:43px}
+ .add-btn{padding-inline:9px;font-size:13px}
+ .balance{min-width:88px;padding-inline:7px;font-size:16px}
+ .page{padding-inline:14px}
+ .listing-body{padding:14px}
+ .stats{gap:7px}
+ .stat{font-size:15px}
+ .price{font-size:21px}
+}
 </style>
 </head>
 <body>
