@@ -367,7 +367,7 @@ document.querySelectorAll('.nav-item').forEach(b=>b.addEventListener('click',()=
  if(profile)renderProfile();
 }));
 
-/* User profile backed by the DREAM SHOP D1 database */
+/* User profile backed by the DREAM SHOP D1 database. D1 binding is configured for production and preview. */
 let accountProfile = null;
 let authMode = "register";
 let localSuggestedName = "";
