@@ -132,6 +132,35 @@ body{width:100%;min-width:320px;min-height:100dvh;overflow-x:hidden;padding-bott
 .currency-buy{width:100%;height:52px;border:0;border-radius:14px;background:var(--gold);color:#211808;font:inherit;font-weight:bold;font-size:16px;margin-top:13px;cursor:pointer}
 .currency-note{color:var(--muted);font-size:11px;line-height:1.7;text-align:center;margin:12px 5px}
 @media(max-width:430px){.currency-screen{margin-top:16px;padding-inline:14px}.currency-heading{margin-bottom:14px}.currency-grid{gap:9px}.currency-card{padding:10px 7px;border-radius:15px}.currency-card.selected{padding:9px 6px}.currency-art{height:66px}.currency-art svg{height:65px;width:88px}.currency-amount{font-size:18px}.currency-cost{font-size:17px}.currency-summary{padding:12px}}
+
+/* Personal account */
+.profile-screen{display:none;width:100%;max-width:760px;margin:18px auto 38px;padding:0 clamp(14px,4vw,28px)}
+.profile-screen.visible{display:block}
+.profile-card{background:var(--panel);border:1px solid var(--line);border-radius:19px;padding:19px;margin-bottom:13px}
+.profile-identity{display:flex;align-items:center;gap:13px}
+.profile-avatar{width:62px;height:62px;flex:0 0 62px;border-radius:50%;display:grid;place-items:center;background:#30394b;color:var(--gold);border:1px solid #65502c}
+.profile-avatar svg{width:31px;height:31px;stroke:currentColor;fill:none;stroke-width:1.7}
+.profile-name{font-size:19px;font-weight:bold;margin-bottom:5px;overflow-wrap:anywhere}
+.profile-id{font-size:11px;color:var(--muted);direction:ltr;text-align:right}
+.profile-edit{margin-right:auto;border:1px solid var(--line);background:#222c40;color:var(--gold);padding:9px 12px;border-radius:11px;font:inherit;font-size:12px;cursor:pointer}
+.profile-balance{display:flex;justify-content:space-between;align-items:center;margin-top:17px;padding-top:15px;border-top:1px solid var(--line)}
+.profile-balance small{display:block;color:var(--muted);font-size:12px;margin-bottom:5px}
+.profile-balance strong{font-size:25px;color:var(--gold)}
+.profile-menu{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.profile-action{display:flex;align-items:center;gap:10px;min-height:66px;text-align:right;background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:12px;color:var(--white);font:inherit;cursor:pointer}
+.profile-action svg{width:23px;height:23px;flex:0 0 23px;stroke:var(--gold);fill:none;stroke-width:1.7}
+.profile-action span{font-size:13px;font-weight:bold}
+.profile-action small{display:block;color:var(--muted);font-size:10px;font-weight:normal;margin-top:4px}
+.profile-section-title{font-size:15px;margin:18px 3px 10px}
+.profile-note{color:var(--muted);font-size:11px;line-height:1.7;text-align:center;margin:14px 8px}
+.profile-edit-modal{display:none;position:fixed;inset:0;background:#050812d9;z-index:12;align-items:center;justify-content:center;padding:18px}
+.profile-edit-modal.open{display:flex}
+.profile-edit-box{width:min(100%,420px);background:var(--panel);border:1px solid var(--line);border-radius:19px;padding:20px}
+.profile-edit-box h3{margin:0 0 15px;color:var(--gold)}
+.profile-edit-box input{width:100%;height:48px;background:#0e1422;border:1px solid var(--line);border-radius:12px;color:white;padding:0 13px;font:inherit}
+.profile-edit-box .actions{margin-top:15px}
+@media(max-width:430px){.profile-screen{margin-top:14px;padding-inline:14px}.profile-card{padding:15px}.profile-avatar{width:54px;height:54px;flex-basis:54px}.profile-name{font-size:17px}.profile-menu{gap:8px}.profile-action{min-height:62px;padding:10px 8px;gap:8px}.profile-action span{font-size:12px}}
+
 </style>
 </head>
 <body>
@@ -204,6 +233,29 @@ body{width:100%;min-width:320px;min-height:100dvh;overflow-x:hidden;padding-bott
   <button class="currency-buy" id="currencyBuy" type="button">متابعة شراء العملات</button>
   <p class="currency-note">هذه عروض شراء رصيد المتجر. الدفع وإضافة العملات تلقائياً إلى الحساب سيتم تفعيلهما بعد ربط بوابة الدفع ونظام الرصيد.</p>
  </section>
+
+ <section class="profile-screen" id="profileScreen">
+  <div class="profile-card">
+   <div class="profile-identity">
+    <div class="profile-avatar"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c.5-4.3 3.5-6.5 8-6.5s7.5 2.2 8 6.5"/></svg></div>
+    <div style="min-width:0"><div class="profile-name" id="profileName">مستخدم جديد</div><div class="profile-id" id="profileId">ID: —</div></div>
+    <button class="profile-edit" id="editProfileBtn" type="button">تعديل</button>
+   </div>
+   <div class="profile-balance"><div><small>رصيد محفظتك</small><strong><span id="profileBalance">100</span> ₲</strong></div><button class="profile-edit" id="copyIdBtn" type="button">نسخ ID</button></div>
+  </div>
+  <h2 class="profile-section-title">إدارة حسابك</h2>
+  <div class="profile-menu">
+   <button class="profile-action" data-profile-action="ads"><svg viewBox="0 0 24 24"><path d="M3 5h18v14H3zM7 9h10M7 13h6"/></svg><span>إعلاناتي<small>إدارة إعلاناتك</small></span></button>
+   <button class="profile-action" data-profile-action="purchases"><svg viewBox="0 0 24 24"><path d="M4 4h2l2 12h11l2-9H7M10 20h.01M18 20h.01"/></svg><span>مشترياتي<small>سجل الطلبات</small></span></button>
+   <button class="profile-action" data-profile-action="wallet"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 9h18M16 14h2"/></svg><span>محفظتي<small>الرصيد وحركاته</small></span></button>
+   <button class="profile-action" data-profile-action="favorites"><svg viewBox="0 0 24 24"><path d="m12 20-8-7.5A5 5 0 0 1 12 6a5 5 0 0 1 8 6.5Z"/></svg><span>المفضلة<small>الإعلانات المحفوظة</small></span></button>
+   <button class="profile-action" data-profile-action="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.6a8 8 0 0 1-1.5.9l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.5-.9l-1.7.6-1.4-2.4 1.4-1.1a7 7 0 0 1 0-1.8l-1.4-1.1 1.4-2.4 1.7.6a8 8 0 0 1 1.5-.9l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.5.9l1.7-.6 1.4 2.4-1.4 1.1a7 7 0 0 1 0 1.8Z"/></svg><span>الإعدادات<small>تفضيلات الحساب</small></span></button>
+   <button class="profile-action" data-profile-action="support"><svg viewBox="0 0 24 24"><path d="M4 13v-2a8 8 0 0 1 16 0v2M4 13H3v4h4v-4H4Zm16 0h1v4h-4v-4h3ZM17 20h-5"/></svg><span>الدعم الفني<small>مساعدة وملاحظات</small></span></button>
+  </div>
+  <p class="profile-note">رقم ID خاص بحسابك ولا يتغير على هذا الجهاز. حالياً يتم حفظ بيانات الملف الشخصي محلياً، وسيتم ربطها بحساب دائم وقاعدة بيانات عند تفعيل تسجيل الدخول.</p>
+  <button class="profile-action" id="logoutBtn" type="button" style="width:100%;justify-content:center;color:#ff9b9b;margin-top:10px"><svg viewBox="0 0 24 24" style="stroke:#ff9b9b"><path d="M10 17l5-5-5-5M15 12H3M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/></svg><span>تسجيل الخروج</span></button>
+ </section>
+
  <div class="empty-state" id="emptyState">لا توجد إعلانات في هذا القسم حالياً.</div>
 </main>
 <nav class="bottom-nav"><div class="nav-inner">
@@ -231,6 +283,9 @@ body{width:100%;min-width:320px;min-height:100dvh;overflow-x:hidden;padding-bott
   </form>
  </section>
 </div>
+
+<div class="profile-edit-modal" id="profileEditModal"><div class="profile-edit-box"><h3>تعديل اسم المستخدم</h3><form id="profileEditForm"><label class="field" style="margin:0 0 12px">الاسم الذي سيظهر للآخرين<input id="displayNameInput" maxlength="24" minlength="2" placeholder="اكتب اسمك" required></label><div class="actions"><button type="button" class="cancel" id="cancelProfileEdit">إلغاء</button><button type="submit" class="submit">حفظ الاسم</button></div></form></div></div>
+
 <div class="toast" id="toast" role="status"></div>
 <script>
 const $=s=>document.querySelector(s), modal=$('#adModal'), menu=$('#menuPop'), toast=$('#toast');
@@ -273,12 +328,29 @@ $('#currencyBuy').addEventListener('click',()=>{showToast(`اخترت ${selected
 document.querySelectorAll('.nav-item').forEach(b=>b.addEventListener('click',()=>{
  document.querySelectorAll('.nav-item').forEach(x=>x.classList.remove('active'));
  b.classList.add('active');
- const tab=b.dataset.tab,home=tab==='home',offers=tab==='offers',currency=tab==='security';
+ const tab=b.dataset.tab,home=tab==='home',offers=tab==='offers',currency=tab==='security',profile=tab==='profile';
  $('#listing').style.display=home?'block':'none';
  $('#topupScreen').classList.toggle('visible',offers);
  $('#currencyScreen').classList.toggle('visible',currency);
- $('#emptyState').classList.toggle('show',!home&&!offers&&!currency);
- if(tab==='profile')showToast('الحساب الشخصي');
+ $('#profileScreen').classList.toggle('visible',profile);
+ $('#emptyState').classList.toggle('show',!home&&!offers&&!currency&&!profile);
+ if(profile)renderProfile();
 }));
+
+/* Local profile identity and settings */
+function createAccountId(){const a=new Uint32Array(2);crypto.getRandomValues(a);return 'DS-'+Array.from(a,x=>x.toString(36).toUpperCase().padStart(7,'0')).join('').slice(0,12)}
+let accountProfile;
+try{accountProfile=JSON.parse(localStorage.getItem('dreamShopProfile')||'null')}catch(e){accountProfile=null}
+if(!accountProfile||!accountProfile.id){accountProfile={id:createAccountId(),name:'مستخدم جديد'};localStorage.setItem('dreamShopProfile',JSON.stringify(accountProfile))}
+function renderProfile(){$('#profileName').textContent=accountProfile.name||'مستخدم جديد';$('#profileId').textContent='ID: '+accountProfile.id;$('#profileBalance').textContent=$('#balance').textContent}
+$('#editProfileBtn').addEventListener('click',()=>{$('#displayNameInput').value=accountProfile.name==='مستخدم جديد'?'':accountProfile.name;$('#profileEditModal').classList.add('open');$('#displayNameInput').focus()});
+function closeProfileEdit(){$('#profileEditModal').classList.remove('open')}
+$('#cancelProfileEdit').addEventListener('click',closeProfileEdit);
+$('#profileEditModal').addEventListener('click',e=>{if(e.target.id==='profileEditModal')closeProfileEdit()});
+$('#profileEditForm').addEventListener('submit',e=>{e.preventDefault();const name=$('#displayNameInput').value.trim();if(name.length<2){showToast('اكتب اسماً من حرفين على الأقل');return}accountProfile.name=name;localStorage.setItem('dreamShopProfile',JSON.stringify(accountProfile));renderProfile();closeProfileEdit();showToast('تم حفظ اسم المستخدم')});
+$('#copyIdBtn').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(accountProfile.id);showToast('تم نسخ رقم ID')}catch(e){showToast('رقم حسابك: '+accountProfile.id)}});
+document.querySelectorAll('[data-profile-action]').forEach(b=>b.addEventListener('click',()=>{const labels={ads:'لا توجد إعلانات منشورة في حسابك حالياً.',purchases:'لا توجد مشتريات مسجلة حالياً.',wallet:'رصيدك الحالي '+$('#balance').textContent+' عملة. سجل الحركات سيُضاف عند تفعيل المحفظة.',favorites:'قائمة المفضلة فارغة حالياً.',settings:'إعدادات الحساب ستتوفر بعد تفعيل تسجيل الدخول.',support:'سيتم تفعيل التواصل مع الدعم الفني لاحقاً.'};showToast(labels[b.dataset.profileAction])}));
+$('#logoutBtn').addEventListener('click',()=>showToast('تسجيل الدخول غير مفعّل حالياً، لذلك لا يوجد حساب مسجّل للخروج منه.'));
+
 </script>
 </body></html>
