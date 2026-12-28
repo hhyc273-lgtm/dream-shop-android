@@ -269,7 +269,7 @@ document.querySelectorAll('.currency-card').forEach(card=>card.addEventListener(
  $('#chosenCoins').textContent=selectedCurrency.coins+' عملات';
  $('#chosenCost').textContent='$'+selectedCurrency.price;
 }));
-$('#currencyBuy').addEventListener('click',()=>showToast('اخترت '+selectedCurrency.coins+' عملات مقابل $'+selectedCurrency.price+'. الدفع وإضافة الرصيد سيُفعّلان لاحقاً.'));
+$('#currencyBuy').addEventListener('click',()=>{showToast(`اخترت ${selectedCurrency.coins} عملات مقابل ${selectedCurrency.price}. الدفع وإضافة الرصيد سيُفعّلان لاحقاً.`)});
 document.querySelectorAll('.nav-item').forEach(b=>b.addEventListener('click',()=>{
  document.querySelectorAll('.nav-item').forEach(x=>x.classList.remove('active'));
  b.classList.add('active');
