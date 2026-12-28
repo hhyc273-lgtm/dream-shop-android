@@ -454,8 +454,15 @@ $("#profileAuthForm").addEventListener("submit", async e => {
    headers: { "Content-Type": "application/json" },
    body: JSON.stringify(registering ? { username: name, email, password } : { email, password })
   });
-  const result = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(result.error || "تعذّر إكمال العملية.");
+  const responseText = await response.text();
+  let result = {};
+  try { result = responseText ? JSON.parse(responseText) : {}; } catch {}
+  if (!response.ok) {
+   const serverMessage = result.error || result.message;
+   if (serverMessage) throw new Error(serverMessage);
+   throw new Error("تعذّر إكمال العملية (رمز الخادم: " + response.status + ").");
+  }
+  if (!result.user) throw new Error("وصل رد غير مكتمل من الخادم (HTTP " + response.status + ").");
   accountProfile = result.user;
   localSuggestedName = accountProfile.username;
   renderProfile();
