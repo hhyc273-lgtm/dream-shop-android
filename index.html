@@ -175,6 +175,8 @@ body{width:100%;min-width:320px;min-height:100dvh;overflow-x:hidden;padding-bott
 .profile-email{color:var(--muted);font-size:11px;direction:ltr;text-align:right;margin-top:3px;overflow-wrap:anywhere}
 .profile-note{margin-top:13px}
 
+
+.google-auth-button{transition:transform .15s,background .15s}.google-auth-button:active{transform:scale(.98)}.google-auth-button:hover{background:#f2f2f2!important}
 </style>
 </head>
 <body>
@@ -303,16 +305,15 @@ body{width:100%;min-width:320px;min-height:100dvh;overflow-x:hidden;padding-bott
 
 <div class="profile-auth-modal" id="profileAuthModal">
  <section class="profile-auth-box" role="dialog" aria-modal="true" aria-labelledby="authTitle">
-  <h3 id="authTitle">إنشاء حساب DREAM SHOP</h3>
-  <p class="profile-auth-description" id="authDescription">اختر اسم المستخدم وسجّل ببريدك الإلكتروني وكلمة مرور لتحصل على رقم ID ثابت.</p>
-  <form id="profileAuthForm">
-   <label class="field" id="authNameRow">اسم المستخدم<input id="authName" maxlength="24" minlength="2" autocomplete="nickname" placeholder="الاسم الذي سيظهر للآخرين"></label>
-   <label class="field">البريد الإلكتروني<input id="authEmail" type="email" maxlength="254" autocomplete="email" placeholder="name@example.com" required></label>
-   <label class="field">كلمة المرور<input id="authPassword" type="password" minlength="10" maxlength="128" autocomplete="new-password" placeholder="10 أحرف على الأقل" required></label>
-   <div class="auth-error" id="authError" role="alert"></div>
-   <div class="actions"><button type="button" class="cancel" id="closeAuthModal">إغلاق</button><button type="submit" class="submit" id="authSubmit">إنشاء الحساب</button></div>
-  </form>
-  <button class="auth-switch" id="authSwitch" type="button">لديك حساب؟ سجّل الدخول</button>
+  <h3 id="authTitle">حسابك في DREAM SHOP</h3>
+  <p class="profile-auth-description" id="authDescription">أنشئ حسابك أو سجّل الدخول بأمان باستخدام حساب Google.</p>
+  <div class="auth-error" id="authError" role="alert"></div>
+  <a class="google-auth-button" id="googleAuthButton" href="/api/auth/google/start" style="display:flex;align-items:center;justify-content:center;gap:12px;width:100%;padding:14px;border-radius:13px;background:#fff;color:#202124;text-decoration:none;font-weight:bold;margin:18px 0">
+   <svg width="21" height="21" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5Z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.74 7.18l7.3 5.66c4.26-3.93 7.48-9.72 7.48-17.31Z"/><path fill="#FBBC05" d="M10.54 28.59a14.4 14.4 0 0 1 0-9.18l-7.98-6.19a24 24 0 0 0 0 21.56l7.98-6.19Z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.9-5.79l-7.3-5.66c-2.02 1.35-4.61 2.15-8.6 2.15-6.26 0-11.57-4.22-13.46-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48Z"/></svg>
+   المتابعة باستخدام Google
+  </a>
+  <button type="button" class="cancel" id="closeAuthModal" style="width:100%;padding:13px;border:0;border-radius:12px">إغلاق</button>
+  <p style="color:var(--muted);font-size:11px;line-height:1.7;text-align:center;margin:14px 0 0">لن نطلب منك كلمة مرور أو إنشاء بريد جديد داخل المتجر.</p>
  </section>
 </div>
 
@@ -369,7 +370,6 @@ document.querySelectorAll('.nav-item').forEach(b=>b.addEventListener('click',()=
 
 /* User profile backed by the DREAM SHOP D1 database. D1 binding is configured for production and preview. */
 let accountProfile = null;
-let authMode = "register";
 let localSuggestedName = "";
 try {
  const oldProfile = JSON.parse(localStorage.getItem("dreamShopProfile") || "null");
@@ -379,7 +379,7 @@ try {
 function renderProfile() {
  const loggedIn = !!accountProfile;
  $("#profileName").textContent = loggedIn ? accountProfile.username : "زائر";
- $("#profileId").textContent = loggedIn ? "ID: " + accountProfile.id : "سجّل حساباً للحصول على رقم ID ثابت";
+ $("#profileId").textContent = loggedIn ? "ID: " + accountProfile.id : "سجّل باستخدام Google للحصول على رقم ID ثابت";
  $("#profileEmail").textContent = loggedIn ? accountProfile.email : "";
  $("#profileBalance").textContent = loggedIn ? Number(accountProfile.balance || 0).toLocaleString("en-US") : "0";
  $("#balance").textContent = loggedIn ? Number(accountProfile.balance || 0).toLocaleString("en-US") : "0";
@@ -388,8 +388,8 @@ function renderProfile() {
  $("#copyIdBtn").hidden = !loggedIn;
  $("#logoutBtn").hidden = !loggedIn;
  $("#profileNote").textContent = loggedIn
-  ? "اسمك ورقم ID ورصيدك محفوظة في قاعدة بيانات DREAM SHOP. استخدم بريدك وكلمة مرورك للدخول إلى حسابك من جهاز آخر."
-  : "أنشئ حساباً ليُحفظ اسمك ورقم ID ورصيدك في قاعدة بيانات DREAM SHOP، ويمكنك الدخول من أجهزة أخرى.";
+  ? "حسابك مرتبط بـ Google، واسمك ورقم ID ورصيدك محفوظة في قاعدة بيانات DREAM SHOP."
+  : "أنشئ حساباً أو سجّل الدخول مباشرة باستخدام Google.";
 }
 
 async function loadCurrentUser() {
@@ -409,74 +409,32 @@ async function loadCurrentUser() {
  renderProfile();
 }
 
-function setAuthMode(mode) {
- authMode = mode;
- const registering = mode === "register";
- $("#authTitle").textContent = registering ? "إنشاء حساب DREAM SHOP" : "تسجيل الدخول";
- $("#authDescription").textContent = registering
-  ? "اختر اسم المستخدم وسجّل ببريدك الإلكتروني وكلمة مرور لتحصل على رقم ID ثابت."
-  : "استخدم البريد الإلكتروني وكلمة المرور اللذين سجلت بهما سابقاً.";
- $("#authNameRow").hidden = !registering;
- $("#authName").required = registering;
- $("#authName").value = localSuggestedName;
- $("#authPassword").autocomplete = registering ? "new-password" : "current-password";
- $("#authPassword").placeholder = registering ? "10 أحرف على الأقل" : "كلمة المرور";
- $("#authSubmit").textContent = registering ? "إنشاء الحساب" : "دخول";
- $("#authSwitch").textContent = registering ? "لديك حساب؟ سجّل الدخول" : "ليس لديك حساب؟ أنشئ حساباً جديداً";
+function openAuthModal() {
  $("#authError").textContent = "";
  $("#authError").classList.remove("show");
-}
-
-function openAuthModal(mode = "register") {
- setAuthMode(mode);
  $("#profileAuthModal").classList.add("open");
 }
 function closeAuthModal() { $("#profileAuthModal").classList.remove("open"); }
-$("#authOpenBtn").addEventListener("click", () => openAuthModal("register"));
+$("#authOpenBtn").addEventListener("click", openAuthModal);
 $("#closeAuthModal").addEventListener("click", closeAuthModal);
-$("#authSwitch").addEventListener("click", () => setAuthMode(authMode === "register" ? "login" : "register"));
 $("#profileAuthModal").addEventListener("click", e => { if (e.target.id === "profileAuthModal") closeAuthModal(); });
 
-$("#profileAuthForm").addEventListener("submit", async e => {
- e.preventDefault();
- const name = $("#authName").value.trim();
- const email = $("#authEmail").value.trim().toLowerCase();
- const password = $("#authPassword").value;
- const registering = authMode === "register";
- const submit = $("#authSubmit");
- submit.disabled = true;
- submit.textContent = "جارٍ المعالجة...";
- $("#authError").classList.remove("show");
- try {
-  const response = await fetch(registering ? "/api/auth/register" : "/api/auth/login", {
-   method: "POST",
-   credentials: "same-origin",
-   headers: { "Content-Type": "application/json" },
-   body: JSON.stringify(registering ? { username: name, email, password } : { email, password })
-  });
-  const responseText = await response.text();
-  let result = {};
-  try { result = responseText ? JSON.parse(responseText) : {}; } catch {}
-  if (!response.ok) {
-   const serverMessage = result.error || result.message;
-   if (serverMessage) throw new Error(serverMessage);
-   throw new Error("تعذّر إكمال العملية (رمز الخادم: " + response.status + ").");
-  }
-  if (!result.user) throw new Error("وصل رد غير مكتمل من الخادم (HTTP " + response.status + ").");
-  accountProfile = result.user;
-  localSuggestedName = accountProfile.username;
-  renderProfile();
-  closeAuthModal();
-  $("#profileAuthForm").reset();
-  showToast(registering ? "تم إنشاء حسابك بنجاح. رقمك: " + accountProfile.id : "أهلاً بعودتك " + accountProfile.username);
- } catch (error) {
-  $("#authError").textContent = error.message || "حدث خطأ غير متوقع.";
-  $("#authError").classList.add("show");
- } finally {
-  submit.disabled = false;
-  submit.textContent = registering ? "إنشاء الحساب" : "دخول";
- }
-});
+const authParams = new URLSearchParams(location.search);
+if (authParams.get("auth_error")) {
+ const messages = {
+  google_not_configured: "تسجيل Google لم يُربط بعد. نحتاج إعداد مفاتيح Google مرة واحدة.",
+  google_failed: "تعذّر تسجيل الدخول باستخدام Google. حاول مرة أخرى.",
+  google_email_unverified: "يجب أن يكون البريد في حساب Google موثّقاً."
+ };
+ showToast(messages[authParams.get("auth_error")] || "تعذّر تسجيل الدخول.");
+ history.replaceState({}, "", location.pathname);
+}
+if (authParams.get("login") === "success") {
+ showToast("تم تسجيل الدخول باستخدام Google بنجاح.");
+ history.replaceState({}, "", location.pathname);
+}
+renderProfile();
+loadCurrentUser();
 
 $("#editProfileBtn").addEventListener("click", () => {
  if (!accountProfile) return openAuthModal("register");
