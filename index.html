@@ -115,6 +115,23 @@ body{width:100%;min-width:320px;min-height:100dvh;overflow-x:hidden;padding-bott
 .diamond-card.selected{border:2px solid var(--gold);background:#20283a;padding:12px 9px 11px}.diamond-art{height:70px;width:100%;display:grid;place-items:center}.diamond-art svg{height:65px;width:82px;filter:drop-shadow(0 5px 8px #39b9ff35)}.diamond-count{font-size:19px;font-weight:bold}.diamond-word{font-size:12px;color:var(--muted);margin-top:-5px}.diamond-price{display:flex;align-items:center;gap:7px;margin-top:4px;font-size:18px;font-weight:bold;color:var(--gold)}.diamond-price .coin{width:25px;height:25px;font-size:13px}.selected-mark{position:absolute;top:8px;left:8px;width:19px;height:19px;border-radius:50%;background:var(--gold);color:#211808;font-size:13px;display:none;place-items:center;font-weight:bold}.diamond-card.selected .selected-mark{display:grid}
 .topup-summary{margin-top:16px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:15px;display:flex;align-items:center;justify-content:space-between;gap:10px}.topup-summary small{display:block;color:var(--muted);font-size:12px;margin-bottom:5px}.topup-summary strong{font-size:20px}.topup-submit{width:100%;height:52px;border:0;border-radius:14px;background:var(--gold);color:#211808;font:inherit;font-weight:bold;font-size:16px;margin-top:13px;cursor:pointer}.topup-note{color:var(--muted);font-size:11px;line-height:1.7;text-align:center;margin:12px 5px}
 @media(max-width:430px){.topup-screen{margin-top:16px;padding-inline:14px}.topup-heading{margin-bottom:14px}.player-id-box{padding:13px;margin-bottom:14px}.diamond-grid{gap:10px}.diamond-card{padding:10px 8px;border-radius:15px}.diamond-card.selected{padding:9px 7px}.diamond-art{height:62px}.diamond-art svg{height:58px;width:74px}.diamond-count{font-size:17px}.diamond-price{font-size:17px}.topup-summary{padding:12px}}
+
+/* DREAM SHOP currency store */
+.currency-screen{display:none;width:100%;max-width:760px;margin:20px auto 40px;padding:0 clamp(14px,4vw,28px)}
+.currency-screen.visible{display:block}
+.currency-heading{text-align:center;margin:8px 0 18px}.currency-heading h1{margin:0 0 7px;font-size:clamp(21px,4vw,27px)}.currency-heading p{margin:0;color:var(--muted);font-size:13px}
+.currency-rule{background:#171e30;border:1px solid var(--line);border-radius:15px;padding:13px 15px;text-align:center;margin-bottom:15px;color:#d9dfed;font-size:13px}.currency-rule strong{color:var(--gold)}
+.currency-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.currency-card{position:relative;display:flex;flex-direction:column;align-items:center;gap:7px;background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:13px 9px;color:var(--white);font:inherit;cursor:pointer}
+.currency-card.selected{border:2px solid var(--gold);padding:12px 8px;background:#20283a}
+.currency-art{height:76px;display:grid;place-items:center;width:100%}.currency-art svg{width:100px;height:75px;filter:drop-shadow(0 5px 8px #ffb94330)}
+.currency-amount{font-size:20px;font-weight:bold}.currency-desc{font-size:12px;color:var(--muted)}
+.currency-cost{font-size:18px;font-weight:bold;color:var(--gold);margin-top:3px}
+.currency-check{position:absolute;top:8px;left:8px;width:20px;height:20px;border-radius:50%;background:var(--gold);color:#211808;display:none;place-items:center;font-weight:bold}.currency-card.selected .currency-check{display:grid}
+.currency-summary{margin-top:15px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;justify-content:space-between;gap:10px}.currency-summary small{display:block;color:var(--muted);font-size:12px;margin-bottom:5px}.currency-summary strong{font-size:19px}
+.currency-buy{width:100%;height:52px;border:0;border-radius:14px;background:var(--gold);color:#211808;font:inherit;font-weight:bold;font-size:16px;margin-top:13px;cursor:pointer}
+.currency-note{color:var(--muted);font-size:11px;line-height:1.7;text-align:center;margin:12px 5px}
+@media(max-width:430px){.currency-screen{margin-top:16px;padding-inline:14px}.currency-heading{margin-bottom:14px}.currency-grid{gap:9px}.currency-card{padding:10px 7px;border-radius:15px}.currency-card.selected{padding:9px 6px}.currency-art{height:66px}.currency-art svg{height:65px;width:88px}.currency-amount{font-size:18px}.currency-cost{font-size:17px}.currency-summary{padding:12px}}
 </style>
 </head>
 <body>
@@ -150,11 +167,48 @@ body{width:100%;min-width:320px;min-height:100dvh;overflow-x:hidden;padding-bott
 <button class="diamond-card" type="button" data-diamonds="1000" data-price="10"><span class="selected-mark">✓</span><span class="diamond-art"><svg viewBox="0 0 100 75" aria-hidden="true"><path d="M27 8 73 8 92 29 50 68 8 29Z" fill="#55c9ff" stroke="#a8eaff" stroke-width="2"/><path d="M27 8 39 29 50 68 8 29Z" fill="#b5edff"/><path d="M73 8 61 29 50 68 92 29Z" fill="#168edb"/><path d="M8 29h84M27 8l12 21h22L73 8" fill="none" stroke="#e4f8ff" stroke-width="2"/><path d="m18 8 4-6m56 6 5-6" stroke="#70d9ff" stroke-width="3" stroke-linecap="round"/></svg></span><span class="diamond-count">1,000</span><span class="diamond-word">جوهرة</span><span class="diamond-price"><span>10</span><span class="coin">₲</span></span></button>
 <button class="diamond-card" type="button" data-diamonds="2500" data-price="25"><span class="selected-mark">✓</span><span class="diamond-art"><svg viewBox="0 0 100 75" aria-hidden="true"><path d="M27 8 73 8 92 29 50 68 8 29Z" fill="#55c9ff" stroke="#a8eaff" stroke-width="2"/><path d="M27 8 39 29 50 68 8 29Z" fill="#b5edff"/><path d="M73 8 61 29 50 68 92 29Z" fill="#168edb"/><path d="M8 29h84M27 8l12 21h22L73 8" fill="none" stroke="#e4f8ff" stroke-width="2"/><path d="m13 15 5-6m64 6 5-6m-38-8v-4" stroke="#70d9ff" stroke-width="3" stroke-linecap="round"/></svg></span><span class="diamond-count">2,500</span><span class="diamond-word">جوهرة</span><span class="diamond-price"><span>25</span><span class="coin">₲</span></span></button>
 <button class="diamond-card" type="button" data-diamonds="5600" data-price="50"><span class="selected-mark">✓</span><span class="diamond-art"><svg viewBox="0 0 100 75" aria-hidden="true"><path d="M27 8 73 8 92 29 50 68 8 29Z" fill="#55c9ff" stroke="#a8eaff" stroke-width="2"/><path d="M27 8 39 29 50 68 8 29Z" fill="#b5edff"/><path d="M73 8 61 29 50 68 92 29Z" fill="#168edb"/><path d="M8 29h84M27 8l12 21h22L73 8" fill="none" stroke="#e4f8ff" stroke-width="2"/><path d="m12 17 6-8m64 8 6-8M50 4V0M4 36H0m96 0h4" stroke="#70d9ff" stroke-width="3" stroke-linecap="round"/></svg></span><span class="diamond-count">5,600</span><span class="diamond-word">جوهرة</span><span class="diamond-price"><span>50</span><span class="coin">₲</span></span></button></div><div class="topup-summary"><div><small>الباقة المختارة</small><strong id="selectedPack">100 جوهرة</strong></div><div style="text-align:left"><small>السعر</small><strong style="color:var(--gold)" id="selectedPrice">1 ₲</strong></div></div><button class="topup-submit" id="topupSubmit" type="button">متابعة الشحن</button><p class="topup-note">الشحن يتم باستخدام ID اللاعب فقط. هذه واجهة أولية، ولم يتم ربط خدمة شحن فعلية أو خصم الرصيد بعد.</p></section>
+
+ <section class="currency-screen" id="currencyScreen">
+  <div class="currency-heading"><h1>شراء عملات DREAM SHOP</h1><p>اشحن رصيدك واستخدم العملات لشراء الإعلانات والخدمات داخل المتجر</p></div>
+  <div class="currency-rule">سعر العملة الواحدة: <strong>1 دولار أمريكي</strong></div>
+  <h2 class="topup-label">اختر باقة العملات</h2>
+  <div class="currency-grid" id="currencyGrid">
+   <button class="currency-card selected" type="button" data-coins="5" data-price="5">
+    <span class="currency-check">✓</span><span class="currency-art"><svg viewBox="0 0 120 82" aria-hidden="true">
+     <ellipse cx="60" cy="62" rx="31" ry="10" fill="#a96b16"/><path d="M29 48v14c0 6 14 11 31 11s31-5 31-11V48" fill="#d88b20" stroke="#ffd477" stroke-width="2"/><ellipse cx="60" cy="48" rx="31" ry="11" fill="#ffca58" stroke="#ffe5a0" stroke-width="2"/><ellipse cx="60" cy="48" rx="22" ry="7" fill="none" stroke="#bd7818" stroke-width="2"/><text x="60" y="53" text-anchor="middle" font-size="15" font-weight="bold" fill="#75440b">D</text>
+     <path d="M42 29v11c0 5 8 8 18 8s18-3 18-8V29" fill="#e9a02d" stroke="#ffdc89" stroke-width="2"/><ellipse cx="60" cy="29" rx="18" ry="7" fill="#ffd36b" stroke="#fff0bd" stroke-width="2"/><ellipse cx="60" cy="29" rx="12" ry="4" fill="none" stroke="#bd7818" stroke-width="1.5"/>
+    </svg></span><span class="currency-amount">5 عملات</span><span class="currency-desc">رصيد داخل المتجر</span><span class="currency-cost">$5</span>
+   </button><button class="currency-card " type="button" data-coins="10" data-price="10">
+    <span class="currency-check">✓</span><span class="currency-art"><svg viewBox="0 0 120 82" aria-hidden="true">
+     <ellipse cx="60" cy="62" rx="31" ry="10" fill="#a96b16"/><path d="M29 48v14c0 6 14 11 31 11s31-5 31-11V48" fill="#d88b20" stroke="#ffd477" stroke-width="2"/><ellipse cx="60" cy="48" rx="31" ry="11" fill="#ffca58" stroke="#ffe5a0" stroke-width="2"/><ellipse cx="60" cy="48" rx="22" ry="7" fill="none" stroke="#bd7818" stroke-width="2"/><text x="60" y="53" text-anchor="middle" font-size="15" font-weight="bold" fill="#75440b">D</text>
+     <path d="M42 29v11c0 5 8 8 18 8s18-3 18-8V29" fill="#e9a02d" stroke="#ffdc89" stroke-width="2"/><ellipse cx="60" cy="29" rx="18" ry="7" fill="#ffd36b" stroke="#fff0bd" stroke-width="2"/><ellipse cx="60" cy="29" rx="12" ry="4" fill="none" stroke="#bd7818" stroke-width="1.5"/>
+    </svg></span><span class="currency-amount">10 عملات</span><span class="currency-desc">رصيد داخل المتجر</span><span class="currency-cost">$10</span>
+   </button><button class="currency-card " type="button" data-coins="25" data-price="25">
+    <span class="currency-check">✓</span><span class="currency-art"><svg viewBox="0 0 120 82" aria-hidden="true">
+     <ellipse cx="60" cy="62" rx="31" ry="10" fill="#a96b16"/><path d="M29 48v14c0 6 14 11 31 11s31-5 31-11V48" fill="#d88b20" stroke="#ffd477" stroke-width="2"/><ellipse cx="60" cy="48" rx="31" ry="11" fill="#ffca58" stroke="#ffe5a0" stroke-width="2"/><ellipse cx="60" cy="48" rx="22" ry="7" fill="none" stroke="#bd7818" stroke-width="2"/><text x="60" y="53" text-anchor="middle" font-size="15" font-weight="bold" fill="#75440b">D</text>
+     <path d="M42 29v11c0 5 8 8 18 8s18-3 18-8V29" fill="#e9a02d" stroke="#ffdc89" stroke-width="2"/><ellipse cx="60" cy="29" rx="18" ry="7" fill="#ffd36b" stroke="#fff0bd" stroke-width="2"/><ellipse cx="60" cy="29" rx="12" ry="4" fill="none" stroke="#bd7818" stroke-width="1.5"/>
+    </svg></span><span class="currency-amount">25 عملات</span><span class="currency-desc">رصيد داخل المتجر</span><span class="currency-cost">$25</span>
+   </button><button class="currency-card " type="button" data-coins="50" data-price="50">
+    <span class="currency-check">✓</span><span class="currency-art"><svg viewBox="0 0 120 82" aria-hidden="true">
+     <ellipse cx="60" cy="62" rx="31" ry="10" fill="#a96b16"/><path d="M29 48v14c0 6 14 11 31 11s31-5 31-11V48" fill="#d88b20" stroke="#ffd477" stroke-width="2"/><ellipse cx="60" cy="48" rx="31" ry="11" fill="#ffca58" stroke="#ffe5a0" stroke-width="2"/><ellipse cx="60" cy="48" rx="22" ry="7" fill="none" stroke="#bd7818" stroke-width="2"/><text x="60" y="53" text-anchor="middle" font-size="15" font-weight="bold" fill="#75440b">D</text>
+     <path d="M42 29v11c0 5 8 8 18 8s18-3 18-8V29" fill="#e9a02d" stroke="#ffdc89" stroke-width="2"/><ellipse cx="60" cy="29" rx="18" ry="7" fill="#ffd36b" stroke="#fff0bd" stroke-width="2"/><ellipse cx="60" cy="29" rx="12" ry="4" fill="none" stroke="#bd7818" stroke-width="1.5"/>
+    </svg></span><span class="currency-amount">50 عملات</span><span class="currency-desc">رصيد داخل المتجر</span><span class="currency-cost">$50</span>
+   </button><button class="currency-card " type="button" data-coins="100" data-price="100">
+    <span class="currency-check">✓</span><span class="currency-art"><svg viewBox="0 0 120 82" aria-hidden="true">
+     <ellipse cx="60" cy="62" rx="31" ry="10" fill="#a96b16"/><path d="M29 48v14c0 6 14 11 31 11s31-5 31-11V48" fill="#d88b20" stroke="#ffd477" stroke-width="2"/><ellipse cx="60" cy="48" rx="31" ry="11" fill="#ffca58" stroke="#ffe5a0" stroke-width="2"/><ellipse cx="60" cy="48" rx="22" ry="7" fill="none" stroke="#bd7818" stroke-width="2"/><text x="60" y="53" text-anchor="middle" font-size="15" font-weight="bold" fill="#75440b">D</text>
+     <path d="M42 29v11c0 5 8 8 18 8s18-3 18-8V29" fill="#e9a02d" stroke="#ffdc89" stroke-width="2"/><ellipse cx="60" cy="29" rx="18" ry="7" fill="#ffd36b" stroke="#fff0bd" stroke-width="2"/><ellipse cx="60" cy="29" rx="12" ry="4" fill="none" stroke="#bd7818" stroke-width="1.5"/>
+    </svg></span><span class="currency-amount">100 عملات</span><span class="currency-desc">رصيد داخل المتجر</span><span class="currency-cost">$100</span>
+   </button>
+  </div>
+  <div class="currency-summary"><div><small>الباقة المختارة</small><strong id="chosenCoins">5 عملات</strong></div><div style="text-align:left"><small>السعر الإجمالي</small><strong id="chosenCost" style="color:var(--gold)">$5</strong></div></div>
+  <button class="currency-buy" id="currencyBuy" type="button">متابعة شراء العملات</button>
+  <p class="currency-note">هذه عروض شراء رصيد المتجر. الدفع وإضافة العملات تلقائياً إلى الحساب سيتم تفعيلهما بعد ربط بوابة الدفع ونظام الرصيد.</p>
+ </section>
  <div class="empty-state" id="emptyState">لا توجد إعلانات في هذا القسم حالياً.</div>
 </main>
 <nav class="bottom-nav"><div class="nav-inner">
  <button class="nav-item" data-tab="profile" aria-label="حسابي"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c.5-4.3 3.5-6.5 8-6.5s7.5 2.2 8 6.5"/></svg></button>
- <button class="nav-item" data-tab="security" aria-label="الحماية"><svg viewBox="0 0 24 24"><path d="M12 2 21 5v6c0 5-3.5 8.5-9 11-5.5-2.5-9-6-9-11V5l9-3Z"/><path d="M12 8v8m-4-4h8"/></svg></button>
+ <button class="nav-item" data-tab="security" aria-label="شراء العملات"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="7" rx="8" ry="3"/><path d="M4 7v10c0 1.7 3.6 3 8 3s8-1.3 8-3V7M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg></button>
  <button class="nav-item" data-tab="offers" aria-label="العروض"><svg viewBox="0 0 24 24"><path d="m13 2-9 12h7l-1 8 10-13h-7z"/></svg></button>
  <button class="nav-item active" data-tab="home" aria-label="الرئيسية"><svg viewBox="0 0 24 24"><path d="m3 11 9-8 9 8M5 10v11h14V10"/></svg></button>
 </div></nav>
@@ -200,6 +254,24 @@ document.querySelectorAll('.diamond-card').forEach(card=>card.addEventListener('
  $('#selectedPrice').textContent=selectedDiamond.price+' ₲';
 }));
 $('#topupSubmit').addEventListener('click',()=>{const id=$('#playerId').value.trim();if(!/^\\d{5,20}$/.test(id)){showToast('أدخل ID صحيحاً لحساب فري فاير');$('#playerId').focus();return}showToast('تم اختيار '+selectedDiamond.diamonds.toLocaleString('en-US')+' جوهرة. ربط الشحن الفعلي سيكون لاحقاً.');});
-document.querySelectorAll('.nav-item').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.nav-item').forEach(x=>x.classList.remove('active'));b.classList.add('active');const tab=b.dataset.tab,home=tab==='home',offers=tab==='offers';$('#listing').style.display=home?'block':'none';$('#topupScreen').classList.toggle('visible',offers);$('#emptyState').classList.toggle('show',!home&&!offers);if(tab==='profile'||tab==='security')showToast(({profile:'الحساب الشخصي',security:'الحماية والتوثيق'})[tab]);}));
+
+let selectedCurrency={coins:5,price:5};
+document.querySelectorAll('.currency-card').forEach(card=>card.addEventListener('click',()=>{
+ document.querySelectorAll('.currency-card').forEach(x=>x.classList.remove('selected'));card.classList.add('selected');
+ selectedCurrency={coins:Number(card.dataset.coins),price:Number(card.dataset.price)};
+ $('#chosenCoins').textContent=selectedCurrency.coins+' عملات';$('#chosenCost').textContent='
+</script>
+</body></html>+selectedCurrency.price;
+}));
+$('#currencyBuy').addEventListener('click',()=>showToast('اخترت '+selectedCurrency.coins+' عملات مقابل 
+</script>
+</body></html>+selectedCurrency.price+'. الدفع وإضافة الرصيد سيُفعّلان لاحقاً.'));
+document.querySelectorAll('.nav-item').forEach(b=>b.addEventListener('click',()=>{
+ document.querySelectorAll('.nav-item').forEach(x=>x.classList.remove('active'));b.classList.add('active');
+ const tab=b.dataset.tab,home=tab==='home',offers=tab==='offers',currency=tab==='security';
+ $('#listing').style.display=home?'block':'none';$('#topupScreen').classList.toggle('visible',offers);
+ $('#currencyScreen').classList.toggle('visible',currency);$('#emptyState').classList.toggle('show',!home&&!offers&&!currency);
+ if(tab==='profile')showToast('الحساب الشخصي');
+}));
 </script>
 </body></html>
