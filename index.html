@@ -373,7 +373,25 @@ function refreshMenuAccountLabel(){
  if(accountButton) accountButton.textContent=accountProfile?'تسجيل الخروج':'تسجيل الدخول';
 }
 $('#photos').addEventListener('change',e=>{const n=e.target.files.length;e.target.setCustomValidity(n<5?'يرجى اختيار خمس صور على الأقل':'');if(n)showToast('تم اختيار '+n+' صور')});
-$('#adForm').addEventListener('submit',e=>{e.preventDefault();const files=$('#photos').files;if(files.length<5){showToast('يجب إرفاق خمس صور على الأقل');return}showToast('تم استلام بيانات الإعلان للمعاينة. ربط النشر وقاعدة البيانات سيكون في الخطوة التالية.');closeModal();e.target.reset()});
+async function compressAdImage(file) {
+ const bitmap=await createImageBitmap(file),canvas=document.createElement("canvas");
+ const scale=Math.min(1,600/Math.max(bitmap.width,bitmap.height));
+ canvas.width=Math.round(bitmap.width*scale);canvas.height=Math.round(bitmap.height*scale);
+ const ctx=canvas.getContext("2d");ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();
+ return canvas.toDataURL("image/jpeg",0.58);
+}
+$('#adForm').addEventListener('submit',async e=>{
+ e.preventDefault();const files=Array.from($('#photos').files);
+ if(files.length!==5){showToast('اختر خمس صور بالضبط');return}
+ const nums=e.currentTarget.querySelectorAll('input[type="number"]'),submit=e.currentTarget.querySelector('button[type="submit"]');
+ submit.disabled=true;submit.textContent='جارٍ نشر الإعلان…';
+ try {
+  const images=await Promise.all(files.map(compressAdImage));
+  const result=await apiRequest('/api/ads',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({level:nums[0].value,skins:nums[1].value,upgraded:nums[2].value,max:nums[3].value,price:nums[4].value,description:e.currentTarget.querySelector('textarea').value,images})});
+  closeModal();e.currentTarget.reset();showToast('تم نشر إعلانك بنجاح');await loadMarketplaceAds();
+ } catch(error){showToast(error.message||'تعذّر نشر الإعلان');}
+ finally{submit.disabled=false;submit.textContent='متابعة نشر الإعلان';}
+});
 $('#cartBtn').addEventListener('click',()=>showToast('ميزة الشراء ستُفعّل بعد ربط نظام الطلبات والدفع.'));
 let selectedDiamond={diamonds:100,price:1};
 document.querySelectorAll('.diamond-card').forEach(card=>card.addEventListener('click',()=>{
@@ -513,6 +531,21 @@ $("#copyIdBtn").addEventListener("click", async () => {
  catch (e) { showToast("رقم حسابك: " + accountProfile.id); }
 });
 
+async function loadMarketplaceAds() {
+ try {
+  const {ads}=await apiRequest("/api/ads");
+  const root=$("#listing");
+  if(!ads.length){root.innerHTML='<div style="background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:28px;text-align:center;color:var(--muted)">لا توجد إعلانات منشورة حالياً. كن أول من ينشر إعلاناً!</div>';return;}
+  root.style.cssText="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px;width:100%;max-width:100%;";
+  root.innerHTML=ads.map(a=>{
+   const pics=String(a.images||"").split("|").filter(Boolean);
+   const cover=pics[0]?'<img src="'+escapeHtml(pics[0])+'" alt="صورة الإعلان" style="width:100%;height:180px;object-fit:cover;border-radius:14px">':'<div style="height:180px;border-radius:14px;background:#101625;display:grid;place-items:center;color:var(--muted)">لا توجد صورة</div>';
+   return '<article style="background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:14px;min-width:0">'+cover+'<h3 style="margin:13px 0 8px">'+escapeHtml(a.title)+'</h3><p style="color:var(--muted);margin:0 0 10px">البائع: '+escapeHtml(a.seller_name||"مستخدم")+'</p><p style="line-height:1.8;margin:0">المستوى: '+a.account_level+'<br>السكنات: '+a.skins_count+'<br>الأسلحة المطورة: '+a.upgraded_weapons+' · الماكس: '+a.max_weapons+'</p><p style="color:var(--muted);line-height:1.7">'+escapeHtml(a.description||"")+'</p><strong style="display:block;color:var(--gold);font-size:22px;margin:10px 0">'+a.price+' ₲</strong><div style="display:flex;gap:8px"><button data-buy-ad="'+escapeHtml(a.id)+'" class="submit" style="flex:1;border:0;border-radius:10px;padding:12px">شراء</button><button data-fav-ad="'+escapeHtml(a.id)+'" class="cancel" style="border:0;border-radius:10px;padding:12px">♡</button></div></article>';
+  }).join("");
+  document.querySelectorAll("[data-buy-ad]").forEach(b=>b.onclick=async()=>{if(!accountProfile){openAuthModal();return}if(!confirm("تأكيد شراء الإعلان بهذا السعر؟"))return;b.disabled=true;try{const r=await apiRequest("/api/purchases",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({adId:b.dataset.buyAd})});accountProfile.balance=r.balance;renderProfile();showToast("تم الشراء بنجاح");await loadMarketplaceAds()}catch(e){showToast(e.message)}finally{b.disabled=false}});
+  document.querySelectorAll("[data-fav-ad]").forEach(b=>b.onclick=async()=>{if(!accountProfile){openAuthModal();return}try{await apiRequest("/api/favorites",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({adId:b.dataset.favAd})});showToast("تمت إضافة الإعلان إلى المفضلة")}catch(e){showToast(e.message)}});
+ }catch(e){showToast("تعذّر تحميل الإعلانات");}
+}
 function escapeHtml(value) {
  return String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
@@ -571,7 +604,7 @@ $("#logoutBtn").addEventListener("click", async () => {
 });
 
 renderProfile();
-loadCurrentUser();
-
+loadCurrentUser().then(()=>loadMarketplaceAds());
+ 
 </script>
 </body></html>
