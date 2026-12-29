@@ -19,7 +19,7 @@ export async function onRequestGet({request,env,params}) {
   env.USERS_DB.prepare(
    `SELECT a.id,a.title,a.account_level,a.skins_count,a.upgraded_weapons,a.max_weapons,a.price,a.description,a.created_at,
     (SELECT group_concat(image_url,'|') FROM (SELECT image_url FROM ad_images WHERE ad_id=a.id ORDER BY sort_order)) AS images
-    FROM ads a WHERE a.seller_id=? AND a.status='active' ORDER BY a.created_at DESC LIMIT 50`
+    FROM ads a WHERE a.seller_id=? AND a.status='active' ORDER BY a.created_at DESC LIMIT 12`
   ).bind(id).all()
  ]);
  return json({profile:{id:user.user_id,username:user.username,createdAt:user.created_at,followers:Number(counts?.followers||0),following:Number(counts?.following||0),isFollowing:!!follow,canFollow:!viewer || viewer.user_id!==id},ads:ads.results||[]});
