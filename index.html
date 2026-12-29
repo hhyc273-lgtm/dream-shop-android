@@ -728,7 +728,7 @@ async function copyUserId(id,button){
  }catch(e){showToast("تعذّر نسخ الرقم، حاول مرة أخرى")}
 }
 $("#copyProfileId").addEventListener("click",()=>{if(accountProfile)copyUserId(accountProfile.id,$("#copyProfileId"))});
-let activeConversationId=null,chatPoller=null,chatBusy=false;
+let activeConversationId=null,chatPoller=null,chatBusy=false,chatSending=false;
 function closeMessagesModal(){ $("#messagesModal").classList.remove("open","thread-open");if(chatPoller){clearInterval(chatPoller);chatPoller=null}activeConversationId=null}
 function showMessagesInbox(){ $("#messagesModal").classList.remove("thread-open");activeConversationId=null;loadConversations(true)}
 async function openMessagesModal(){
@@ -754,6 +754,7 @@ async function loadConversation(id,quiet=false){
   const previousInput=quiet?$("#messageInput"):null,draft=previousInput?.value||"";
   const previousBody=quiet?$("#messagesThreadBody"):null,wasNearBottom=previousBody?previousBody.scrollHeight-previousBody.scrollTop-previousBody.clientHeight<90:true;
   const data=await apiRequest("/api/messages/"+encodeURIComponent(id));
+  if(quiet&&chatSending)return;
   activeConversationId=id;
   $("#messagesModal").classList.add("thread-open");
   $("#messagesThread").innerHTML='<div class="messages-thread-head"><button type="button" class="messages-thread-back" id="backToMessages">→ المحادثات</button><span class="messages-thread-name">'+escapeHtml(data.conversation.otherName)+'</span></div><div class="messages-thread-body" id="messagesThreadBody"></div><form class="messages-compose" id="messageCompose"><textarea id="messageInput" maxlength="2000" rows="1" placeholder="اكتب رسالتك..." required></textarea><button type="submit">إرسال</button></form>';
@@ -770,11 +771,20 @@ async function loadConversation(id,quiet=false){
  finally{chatBusy=false}
 }
 async function sendChatMessage(e){
- e.preventDefault();const input=$("#messageInput"),button=e.submitter,body=input.value.trim();if(!body)return;
- button.disabled=true;
- try{await apiRequest("/api/messages/"+encodeURIComponent(activeConversationId),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({body})});input.value="";await loadConversation(activeConversationId,true);await loadConversations(true)}
- catch(err){showToast(err.message)}
- finally{if(button.isConnected)button.disabled=false}
+ e.preventDefault();const input=$("#messageInput"),button=e.submitter,body=input.value.trim();if(!body||chatSending)return;
+ const conversationId=activeConversationId;
+ chatSending=true;button.disabled=true;
+ try{
+  await apiRequest("/api/messages/"+encodeURIComponent(conversationId),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({body})});
+  input.value="";
+  const thread=$("#messagesThreadBody");
+  if(thread&&activeConversationId===conversationId){
+   thread.insertAdjacentHTML("beforeend",'<div class="chat-bubble mine">'+escapeHtml(body)+'<small class="chat-time">'+new Date().toLocaleTimeString("ar",{hour:"2-digit",minute:"2-digit"})+'</small></div>');
+   thread.scrollTop=thread.scrollHeight;
+  }
+  await loadConversations(true);
+ }catch(err){showToast(err.message)}
+ finally{chatSending=false;if(button.isConnected)button.disabled=false}
 }
 async function openChatWith(userId){
  if(!accountProfile){openAuthModal();return}
