@@ -381,14 +381,20 @@ async function compressAdImage(file) {
  return canvas.toDataURL("image/jpeg",0.58);
 }
 $('#adForm').addEventListener('submit',async e=>{
- e.preventDefault();const files=Array.from($('#photos').files);
+ e.preventDefault();
+ const form=e.currentTarget;
+ const files=Array.from($('#photos').files);
  if(files.length!==5){showToast('اختر خمس صور بالضبط');return}
- const nums=e.currentTarget.querySelectorAll('input[type="number"]'),submit=e.currentTarget.querySelector('button[type="submit"]');
+ const nums=form.querySelectorAll('input[type="number"]');
+ const description=form.querySelector('textarea')?.value||'';
+ const submit=form.querySelector('button[type="submit"]');
+ if(!submit){showToast('تعذّر العثور على زر النشر، حدّث الصفحة وحاول مجدداً');return}
+ const adData={level:nums[0]?.value,skins:nums[1]?.value,upgraded:nums[2]?.value,max:nums[3]?.value,price:nums[4]?.value,description};
  submit.disabled=true;submit.textContent='جارٍ نشر الإعلان…';
  try {
   const images=await Promise.all(files.map(compressAdImage));
-  const result=await apiRequest('/api/ads',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({level:nums[0].value,skins:nums[1].value,upgraded:nums[2].value,max:nums[3].value,price:nums[4].value,description:e.currentTarget.querySelector('textarea').value,images})});
-  closeModal();e.currentTarget.reset();showToast('تم نشر إعلانك بنجاح');await loadMarketplaceAds();
+  const result=await apiRequest('/api/ads',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...adData,images})});
+  closeModal();form.reset();showToast('تم نشر إعلانك بنجاح');await loadMarketplaceAds();
  } catch(error){showToast(error.message||'تعذّر نشر الإعلان');}
  finally{submit.disabled=false;submit.textContent='متابعة نشر الإعلان';}
 });
