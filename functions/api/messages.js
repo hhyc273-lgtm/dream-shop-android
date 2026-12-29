@@ -16,8 +16,10 @@ export async function onRequestGet({request,env}) {
    ORDER BY c.last_message_at DESC LIMIT 100`
  ).bind(uid,uid,uid,uid,uid).all();
  const conversations=rows.results||[];
- const unreadCount=conversations.reduce((sum,c)=>sum+Number(c.unread||0),0);
- return json({conversations,unreadCount});
+ const unread=await env.USERS_DB.prepare(
+  "SELECT COUNT(*) AS total FROM messages m JOIN conversations c ON c.id=m.conversation_id WHERE (c.user_low=? OR c.user_high=?) AND m.sender_id<>? AND m.read_at IS NULL"
+ ).bind(uid,uid,uid).first();
+ return json({conversations,unreadCount:Number(unread?.total||0)});
 }
 
 export async function onRequestPost({request,env}) {
