@@ -295,7 +295,7 @@ body{width:100%;min-width:320px;min-height:100dvh;overflow-x:hidden;padding-bott
    </div>
    <label class="field">السعر بالعملة داخل المتجر<input type="number" min="1" placeholder="حدد السعر" required></label>
    <label class="field">تفاصيل إضافية<textarea rows="3" placeholder="اكتب معلومات إضافية عن الحساب..."></textarea></label>
-   <div class="field"><div class="upload">أرفق خمس صور للحساب على الأقل<input id="photos" type="file" accept="image/*" multiple required></div></div>
+   <div class="field"><div class="upload">أرفق خمس صور للحساب بالضبط<input id="photos" type="file" accept="image/*" multiple required></div></div>
    <div class="actions"><button type="button" class="cancel" id="cancelBtn">إلغاء</button><button type="submit" class="submit">متابعة نشر الإعلان</button></div>
   </form>
  </section>
@@ -372,7 +372,7 @@ function refreshMenuAccountLabel(){
  const accountButton=menu.querySelector('[data-section="الحساب"]');
  if(accountButton) accountButton.textContent=accountProfile?'تسجيل الخروج':'تسجيل الدخول';
 }
-$('#photos').addEventListener('change',e=>{const n=e.target.files.length;e.target.setCustomValidity(n<5?'يرجى اختيار خمس صور على الأقل':'');if(n)showToast('تم اختيار '+n+' صور')});
+$('#photos').addEventListener('change',e=>{const n=e.target.files.length;e.target.setCustomValidity(n!==5?'يرجى اختيار خمس صور بالضبط':'');if(n===5)showToast('تم اختيار الصور الخمس بنجاح');else if(n>0)showToast('اختر خمس صور بالضبط، وليس '+n);});
 async function compressAdImage(file) {
  const bitmap=await createImageBitmap(file),canvas=document.createElement("canvas");
  const scale=Math.min(1,600/Math.max(bitmap.width,bitmap.height));
