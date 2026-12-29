@@ -182,7 +182,7 @@ body{width:100%;min-width:320px;min-height:100dvh;overflow-x:hidden;padding-bott
 .my-social-stats[hidden]{display:none}.my-social-stats{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}.my-social-stats>div{background:#0e1422;border:1px solid var(--line);border-radius:12px;text-align:center;padding:10px}.my-social-stats strong{display:block;color:var(--gold);font-size:19px}.my-social-stats small{display:block;color:var(--muted);font-size:11px;margin-top:3px}
 
 /* Compact ID copy and private chat */
-.profile-id-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.id-copy-btn{width:25px;height:25px;display:inline-grid;place-items:center;border:1px solid var(--line);border-radius:8px;background:#202a40;color:var(--gold);padding:4px;cursor:pointer;vertical-align:middle}.id-copy-btn svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.public-id-line{display:flex;align-items:center;gap:7px;direction:ltr;justify-content:flex-start;margin-top:5px;color:var(--muted);font-size:11px;flex-wrap:wrap}.profile-id-row .id-copy-btn{width:23px;height:23px}
+.id-copy-btn[hidden]{display:none!important}.profile-id-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.id-copy-btn{width:25px;height:25px;display:inline-grid;place-items:center;border:1px solid var(--line);border-radius:8px;background:#202a40;color:var(--gold);padding:4px;cursor:pointer;vertical-align:middle}.id-copy-btn svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.public-id-line{display:flex;align-items:center;gap:7px;direction:ltr;justify-content:flex-start;margin-top:5px;color:var(--muted);font-size:11px;flex-wrap:wrap}.profile-id-row .id-copy-btn{width:23px;height:23px}
 .public-message-btn{background:#202d49;color:var(--white);border:1px solid #42547b!important}
 .messages-modal{display:none;position:fixed;inset:0;z-index:60;background:#050812eF;align-items:center;justify-content:center;padding:12px}
 .messages-modal.open{display:flex}
@@ -318,7 +318,7 @@ body{width:100%;min-width:320px;min-height:100dvh;overflow-x:hidden;padding-bott
     <div style="min-width:0"><div class="profile-name" id="profileName">مستخدم جديد</div><div class="profile-id-row"><div class="profile-id" id="profileId">سجّل حساباً للحصول على رقم ID</div><button class="id-copy-btn" id="copyProfileId" type="button" hidden title="نسخ ID" aria-label="نسخ ID"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button></div><div class="profile-email" id="profileEmail"></div></div>
     <button class="profile-edit" id="authOpenBtn" type="button">تسجيل / دخول</button><button class="profile-edit" id="editProfileBtn" type="button" hidden>تعديل</button>
    </div>
-   <div class="profile-balance"><div><small>رصيد محفظتك</small><strong><span id="profileBalance">0</span> ₲</strong></div><button class="profile-edit" id="copyIdBtn" type="button" hidden>نسخ ID</button></div>
+   <div class="profile-balance"><div><small>رصيد محفظتك</small><strong><span id="profileBalance">0</span> ₲</strong></div></div>
   <div class="my-social-stats" id="mySocialStats" hidden><div><strong id="myFollowers">0</strong><small>المتابعون</small></div><div><strong id="myFollowing">0</strong><small>يتابع</small></div></div>
   </div>
   <h2 class="profile-section-title">إدارة حسابك</h2>
@@ -543,7 +543,7 @@ function renderProfile() {
  $("#balance").textContent = loggedIn ? Number(accountProfile.balance || 0).toLocaleString("en-US") : "0";
  $("#editProfileBtn").hidden = !loggedIn;
  $("#authOpenBtn").hidden = loggedIn;
- $("#copyIdBtn").hidden = !loggedIn;
+
  $("#copyProfileId").hidden = !loggedIn;
  $("#logoutBtn").hidden = !loggedIn;
  $("#mySocialStats").hidden = !loggedIn;
@@ -731,15 +731,19 @@ async function loadConversations(quiet=false){
 async function loadConversation(id,quiet=false){
  if(chatBusy)return;chatBusy=true;
  try{
+  const previousInput=quiet?$("#messageInput"):null,draft=previousInput?.value||"";
+  const previousBody=quiet?$("#messagesThreadBody"):null,wasNearBottom=previousBody?previousBody.scrollHeight-previousBody.scrollTop-previousBody.clientHeight<90:true;
   const data=await apiRequest("/api/messages/"+encodeURIComponent(id));
   activeConversationId=id;
   $("#messagesThread").innerHTML='<div class="messages-thread-head">'+escapeHtml(data.conversation.otherName)+'</div><div class="messages-thread-body" id="messagesThreadBody"></div><form class="messages-compose" id="messageCompose"><textarea id="messageInput" maxlength="2000" rows="1" placeholder="اكتب رسالتك..." required></textarea><button type="submit">إرسال</button></form>';
   const body=$("#messagesThreadBody");
   body.innerHTML=data.messages.length?data.messages.map(m=>'<div class="chat-bubble '+(m.sender_id===accountProfile.id?'mine':'theirs')+'">'+escapeHtml(m.body)+'<small class="chat-time">'+new Date(m.created_at).toLocaleString("ar",{hour:"2-digit",minute:"2-digit",day:"numeric",month:"short"})+'</small></div>').join(""):'<div class="messages-empty">ابدأ أول رسالة بينكما 👋</div>';
-  body.scrollTop=body.scrollHeight;
+  if(quiet){$("#messageInput").value=draft;if(wasNearBottom)body.scrollTop=body.scrollHeight;else body.scrollTop=previousBody?.scrollTop||0}
+  else body.scrollTop=body.scrollHeight;
   $("#messageCompose").addEventListener("submit",sendChatMessage);
   $("#messagesList").querySelectorAll("[data-chat-id]").forEach(b=>b.classList.toggle("active",b.dataset.chatId===id));
   if(!quiet)$("#messageInput").focus();
+  if(!quiet)loadConversations(true);
  }catch(e){if(!quiet)$("#messagesThread").innerHTML='<div class="messages-empty">'+escapeHtml(e.message)+'</div>'}
  finally{chatBusy=false}
 }
