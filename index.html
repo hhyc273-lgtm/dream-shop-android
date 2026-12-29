@@ -442,6 +442,7 @@ body{width:100%;min-width:320px;min-height:100dvh;overflow-x:hidden;padding-bott
   </div>
  </section>
 </div>
+<div class="conversation-actions" id="conversationActions" role="dialog" aria-modal="true"><div class="conversation-actions-card"><h3 id="conversationActionsTitle">خيارات المحادثة</h3><button type="button" id="toggleMuteConversation">كتم المحادثة</button><button type="button" id="deleteConversation" class="danger">حذف المحادثة من قائمتي</button><button type="button" id="blockConversation" class="danger">حظر هذا المستخدم</button><button type="button" id="cancelConversationActions">إلغاء</button></div></div>
 <script>
 const $=s=>document.querySelector(s), modal=$('#adModal'), menu=$('#menuPop'), toast=$('#toast');
 function showToast(msg){toast.textContent=msg;toast.classList.add('show');clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>toast.classList.remove('show'),2600)}
@@ -840,7 +841,6 @@ setInterval(()=>{if(accountProfile&&!$("#messagesModal").classList.contains("ope
 
 $("#closeMessages").addEventListener("click",()=>{closeMessagesModal();returnToMarketplace()});
 
-<div class="conversation-actions" id="conversationActions" role="dialog" aria-modal="true"><div class="conversation-actions-card"><h3 id="conversationActionsTitle">خيارات المحادثة</h3><button type="button" id="toggleMuteConversation">كتم المحادثة</button><button type="button" id="deleteConversation" class="danger">حذف المحادثة من قائمتي</button><button type="button" id="blockConversation" class="danger">حظر هذا المستخدم</button><button type="button" id="cancelConversationActions">إلغاء</button></div></div>
 function escapeHtml(value) {
  return String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
