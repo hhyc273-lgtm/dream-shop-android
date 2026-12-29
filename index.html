@@ -637,12 +637,6 @@ $("#profileEditForm").addEventListener("submit", async e => {
  } catch (error) { showToast(error.message || "تعذّر حفظ الاسم"); }
 });
 
-$("#copyIdBtn").addEventListener("click", async () => {
- if (!accountProfile) return;
- try { await navigator.clipboard.writeText(accountProfile.id); showToast("تم نسخ رقم ID"); }
- catch (e) { showToast("رقم حسابك: " + accountProfile.id); }
-});
-
 async function loadMarketplaceAds() {
  try {
   const {ads}=await apiRequest("/api/ads");
