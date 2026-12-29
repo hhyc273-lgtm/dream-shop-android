@@ -187,7 +187,13 @@ body{width:100%;min-width:320px;min-height:100dvh;overflow-x:hidden;padding-bott
  </div>
  <div class="left-tools"><div class="balance"><span class="coin">₲</span><span id="balance">100</span></div></div>
  <div class="menu-pop" id="menuPop" hidden>
-  <button data-section="الرئيسية">الرئيسية</button><button data-section="إعلاناتي">إعلاناتي</button><button data-section="المفضلة">المفضلة</button><button data-section="تسجيل الدخول">تسجيل الدخول</button>
+  <button data-section="الرئيسية">الرئيسية</button>
+  <button data-section="إعلاناتي">إعلاناتي</button>
+  <button data-section="المفضلة">المفضلة</button>
+  <button data-section="مشترياتي">مشترياتي</button>
+  <button data-section="محفظتي">محفظتي</button>
+  <button data-section="الدعم الفني">الدعم الفني</button>
+  <button data-section="الحساب">تسجيل الدخول</button>
  </div>
 </header>
 <main class="page">
@@ -330,7 +336,47 @@ modal.addEventListener('click',e=>{if(e.target===modal)closeModal()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal();menu.hidden=true}});
 $('#menuBtn').addEventListener('click',()=>menu.hidden=!menu.hidden);
 document.addEventListener('click',e=>{if(!menu.contains(e.target)&&!$('#menuBtn').contains(e.target))menu.hidden=true});
-menu.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.section==='تسجيل الدخول'){openAuthModal('login')}else{showToast(b.dataset.section)}menu.hidden=true}));
+function showMenuSection(section) {
+ const home = section === 'الرئيسية';
+ $('#listing').style.display = home ? 'block' : 'none';
+ $('#topupScreen').classList.remove('visible');
+ $('#currencyScreen').classList.remove('visible');
+ $('#profileScreen').classList.remove('visible');
+ $('#emptyState').classList.toggle('show', !home);
+ document.querySelectorAll('.nav-item').forEach(x=>x.classList.toggle('active', home && x.dataset.tab==='home'));
+ if (home) { $('#emptyState').textContent='لا توجد إعلانات في هذا القسم حالياً.'; return; }
+ const balance = Number(accountProfile?.balance || 0).toLocaleString('en-US');
+ const content = {
+  'إعلاناتي': ['إعلاناتي', 'لم تنشر أي إعلانات بعد. عندما تصبح خاصية نشر الإعلانات وحفظها مفعّلة، ستظهر إعلاناتك هنا.'],
+  'المفضلة': ['المفضلة', 'قائمة المفضلة فارغة حالياً. يمكنك حفظ الإعلانات المفضلة هنا عند تفعيل عرض الإعلانات.'],
+  'مشترياتي': ['مشترياتي', 'لا توجد عمليات شراء مسجلة في حسابك حالياً.'],
+  'محفظتي': ['محفظتي', accountProfile ? 'رصيدك الحالي: ' + balance + ' عملة. سجل حركات المحفظة لم يتم تفعيله بعد.' : 'سجّل الدخول إلى حسابك لعرض رصيد محفظتك.'],
+  'الدعم الفني': ['الدعم الفني', 'قناة التواصل مع الدعم الفني لم تُحدد بعد. يرجى العودة لاحقاً حتى لا نعرض لك وسيلة تواصل غير معتمدة.']
+ }[section];
+ $('#emptyState').innerHTML = '<h2 style="color:var(--gold);margin:0 0 12px;font-size:21px"></h2><p style="line-height:1.9;margin:0 auto 20px;max-width:420px"></p><button id="menuBackHome" type="button" style="border:0;border-radius:12px;background:var(--gold);color:#211808;padding:12px 22px;font:inherit;font-weight:bold">العودة للرئيسية</button>';
+ $('#emptyState').querySelector('h2').textContent = content[0];
+ $('#emptyState').querySelector('p').textContent = content[1];
+ $('#menuBackHome').addEventListener('click',()=>showMenuSection('الرئيسية'));
+}
+menu.querySelectorAll('button').forEach(b=>b.addEventListener('click',async()=>{
+ const section=b.dataset.section;
+ menu.hidden=true;
+ if(section==='الحساب'){
+  if(!accountProfile){openAuthModal();return;}
+  try {
+   const response=await fetch('/api/auth/logout',{method:'POST',credentials:'same-origin'});
+   if(!response.ok) throw new Error('تعذّر تسجيل الخروج.');
+   accountProfile=null;renderProfile();showToast('تم تسجيل الخروج من حسابك');
+   b.textContent='تسجيل الدخول';
+  } catch(error){showToast(error.message||'تعذّر تسجيل الخروج');}
+  return;
+ }
+ showMenuSection(section);
+}));
+function refreshMenuAccountLabel(){
+ const accountButton=menu.querySelector('[data-section="الحساب"]');
+ if(accountButton) accountButton.textContent=accountProfile?'تسجيل الخروج':'تسجيل الدخول';
+}
 $('#photos').addEventListener('change',e=>{const n=e.target.files.length;e.target.setCustomValidity(n<5?'يرجى اختيار خمس صور على الأقل':'');if(n)showToast('تم اختيار '+n+' صور')});
 $('#adForm').addEventListener('submit',e=>{e.preventDefault();const files=$('#photos').files;if(files.length<5){showToast('يجب إرفاق خمس صور على الأقل');return}showToast('تم استلام بيانات الإعلان للمعاينة. ربط النشر وقاعدة البيانات سيكون في الخطوة التالية.');closeModal();e.target.reset()});
 $('#cartBtn').addEventListener('click',()=>showToast('ميزة الشراء ستُفعّل بعد ربط نظام الطلبات والدفع.'));
@@ -407,6 +453,7 @@ async function loadCurrentUser() {
   showToast("تعذّر الاتصال بخدمة الحسابات. تحقق من اتصال الإنترنت.");
  }
  renderProfile();
+ refreshMenuAccountLabel();
 }
 
 function openAuthModal() {
@@ -434,7 +481,7 @@ if (authParams.get("login") === "success") {
  history.replaceState({}, "", location.pathname);
 }
 renderProfile();
-loadCurrentUser();
+loadCurrentUser().then(refreshMenuAccountLabel);
 
 $("#editProfileBtn").addEventListener("click", () => {
  if (!accountProfile) return openAuthModal("register");
