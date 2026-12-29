@@ -14,15 +14,25 @@ export async function onRequestGet({request,env,params}) {
  const uid=auth.user.user_id,id=String(params.id||"").slice(0,80);
  const conversation=await getConversation(env.USERS_DB,id,uid);
  if(!conversation)return json({error:"المحادثة غير موجودة."},404);
+ const blocked=await env.USERS_DB.prepare("SELECT 1 AS yes FROM user_blocks WHERE (blocker_id=? AND blocked_id=?) OR (blocker_id=? AND blocked_id=?) LIMIT 1").bind(uid,conversation.other_id,conversation.other_id,uid).first();
+ if(blocked)return json({error:"لا يمكن فتح هذه المحادثة بسبب إعدادات الحظر."},403);
  await env.USERS_DB.prepare("UPDATE messages SET read_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE conversation_id=? AND sender_id<>? AND read_at IS NULL").bind(id,uid).run();
- const rows=await env.USERS_DB.prepare("SELECT id,sender_id,body,created_at,read_at FROM messages WHERE conversation_id=? ORDER BY created_at DESC LIMIT 100").bind(id).all();
- return json({conversation:{id:conversation.id,otherId:conversation.other_id,otherName:conversation.other_name},messages:(rows.results||[]).reverse()});
+ const [rows,presence,mute]=await Promise.all([
+  env.USERS_DB.prepare("SELECT id,sender_id,body,created_at,read_at FROM messages WHERE conversation_id=? ORDER BY created_at DESC LIMIT 100").bind(id).all(),
+  env.USERS_DB.prepare("SELECT 1 AS online FROM user_presence WHERE user_id=? AND last_seen>=strftime('%Y-%m-%dT%H:%M:%fZ','now','-60 seconds')").bind(conversation.other_id).first(),
+  env.USERS_DB.prepare("SELECT 1 AS muted FROM conversation_mutes WHERE user_id=? AND conversation_id=?").bind(uid,id).first()
+ ]);
+ const otherOnline=!!presence;
+ const messages=(rows.results||[]).reverse().map(m=>({...m,receipt:m.sender_id!==uid?null:(m.read_at?"read":otherOnline?"delivered":"sent")}));
+ return json({conversation:{id:conversation.id,otherId:conversation.other_id,otherName:conversation.other_name,otherOnline,isMuted:!!mute},messages});
 }
 export async function onRequestPost({request,env,params}) {
  const auth=await requireUser(request,env);if(auth.error)return auth.error;
  const uid=auth.user.user_id,id=String(params.id||"").slice(0,80);
  const conversation=await getConversation(env.USERS_DB,id,uid);
  if(!conversation)return json({error:"المحادثة غير موجودة."},404);
+ const blocked=await env.USERS_DB.prepare("SELECT 1 AS yes FROM user_blocks WHERE (blocker_id=? AND blocked_id=?) OR (blocker_id=? AND blocked_id=?) LIMIT 1").bind(uid,conversation.other_id,conversation.other_id,uid).first();
+ if(blocked)return json({error:"لا يمكن إرسال رسائل بين هذين الحسابين."},403);
  let data;try{data=await readJson(request)}catch{return json({error:"بيانات غير صالحة."},400)}
  const body=String(data.body||"").trim();
  if(!body||body.length>2000)return json({error:"اكتب رسالة من حرف واحد إلى 2000 حرف."},400);
