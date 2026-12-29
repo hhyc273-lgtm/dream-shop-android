@@ -279,6 +279,11 @@ body{width:100%;min-width:320px;min-height:100dvh;overflow-x:hidden;padding-bott
 .user-search-result .mini-avatar{width:42px;height:42px;flex:0 0 42px;border-radius:50%;display:grid;place-items:center;background:#30394b;color:var(--gold);font-weight:bold}
 .user-search-result small{display:block;color:var(--muted);font-size:11px;margin-top:4px}
 @media(max-width:430px){.public-profile-screen{padding-inline:14px}.public-user-card{padding:15px}.public-user-avatar{width:54px;height:54px;flex-basis:54px}.public-user-name{font-size:18px}.user-search-box{padding:15px}}
+/* Messenger page 1 / page 2 layout */
+.messages-modal:not(.thread-open) .messages-list{display:block!important;width:100%!important;min-width:0!important}
+.messages-modal:not(.thread-open) .messages-thread{display:none!important}
+.messages-modal.thread-open .messages-list{display:none!important}
+.messages-modal.thread-open .messages-thread{display:flex!important;width:100%!important}
 </style>
 </head>
 <body>
