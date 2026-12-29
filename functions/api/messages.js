@@ -15,7 +15,9 @@ export async function onRequestGet({request,env}) {
    WHERE c.user_low=? OR c.user_high=?
    ORDER BY c.last_message_at DESC LIMIT 100`
  ).bind(uid,uid,uid,uid,uid).all();
- return json({conversations:rows.results||[]});
+ const conversations=rows.results||[];
+ const unreadCount=conversations.reduce((sum,c)=>sum+Number(c.unread||0),0);
+ return json({conversations,unreadCount});
 }
 
 export async function onRequestPost({request,env}) {
