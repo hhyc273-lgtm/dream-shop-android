@@ -22,5 +22,6 @@ export async function onRequestGet({request,env,params}) {
     FROM ads a WHERE a.seller_id=? AND a.status='active' ORDER BY a.created_at DESC LIMIT 12`
   ).bind(id).all()
  ]);
- return json({profile:{id:user.user_id,username:user.username,createdAt:user.created_at,followers:Number(counts?.followers||0),following:Number(counts?.following||0),isFollowing:!!follow,canFollow:!viewer || viewer.user_id!==id},ads:ads.results||[]});
+ const presence=await env.USERS_DB.prepare("SELECT 1 AS online FROM user_presence WHERE user_id=? AND last_seen>=strftime('%Y-%m-%dT%H:%M:%fZ','now','-60 seconds')").bind(id).first();
+ return json({profile:{id:user.user_id,username:user.username,createdAt:user.created_at,isOnline:!!presence,followers:Number(counts?.followers||0),following:Number(counts?.following||0),isFollowing:!!follow,canFollow:!viewer || viewer.user_id!==id},ads:ads.results||[]});
 }
