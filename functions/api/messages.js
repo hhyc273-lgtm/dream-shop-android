@@ -18,7 +18,7 @@ export async function onRequestGet({request,env}) {
     AND NOT EXISTS(SELECT 1 FROM user_blocks b WHERE (b.blocker_id=? AND b.blocked_id=(CASE WHEN c.user_low=? THEN c.user_high ELSE c.user_low END)) OR (b.blocker_id=(CASE WHEN c.user_low=? THEN c.user_high ELSE c.user_low END) AND b.blocked_id=?))
     AND NOT EXISTS(SELECT 1 FROM conversation_hidden h WHERE h.user_id=? AND h.conversation_id=c.id AND h.hidden_at>=c.last_message_at)
    ORDER BY c.last_message_at DESC LIMIT 100`
- ).bind(uid,uid,uid,uid,uid,uid,uid,uid,uid,uid,uid,uid,uid).all();
+ ).bind(uid,uid,uid,uid,uid,uid,uid,uid,uid,uid,uid,uid).all();
  const conversations=rows.results||[];
  const unread=await env.USERS_DB.prepare(
   "SELECT COUNT(*) AS total FROM messages m JOIN conversations c ON c.id=m.conversation_id WHERE (c.user_low=? OR c.user_high=?) AND m.sender_id<>? AND m.read_at IS NULL AND NOT EXISTS(SELECT 1 FROM user_blocks b WHERE (b.blocker_id=? AND b.blocked_id=(CASE WHEN c.user_low=? THEN c.user_high ELSE c.user_low END)) OR (b.blocker_id=(CASE WHEN c.user_low=? THEN c.user_high ELSE c.user_low END) AND b.blocked_id=?))"
