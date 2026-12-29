@@ -14,9 +14,9 @@ export async function onRequestGet({request,env}) {
    FROM users u
    LEFT JOIN user_settings s ON s.user_id=u.user_id
    WHERE COALESCE(s.public_profile,1)=1
-    AND (u.user_id=? OR u.username LIKE ? ESCAPE '\\')
+    AND (u.user_id=? OR u.username LIKE ?)
    ORDER BY CASE WHEN u.user_id=? THEN 0 ELSE 1 END,u.username COLLATE NOCASE
    LIMIT 20`
- ).bind(id,"%"+query.replace(/[\\%_]/g,"\\$&")+"%",id).all();
+ ).bind(id,"%"+query+"%",id).all();
  return json({users:(rows.results||[]).map(u=>({id:u.user_id,username:u.username,createdAt:u.created_at,followers:Number(u.followers_count||0),following:Number(u.following_count||0)}))});
 }
