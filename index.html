@@ -178,6 +178,8 @@ body{width:100%;min-width:320px;min-height:100dvh;overflow-x:hidden;padding-bott
 
 .google-auth-button{transition:transform .15s,background .15s}.google-auth-button:active{transform:scale(.98)}.google-auth-button:hover{background:#f2f2f2!important}
 
+
+.my-social-stats{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}.my-social-stats>div{background:#0e1422;border:1px solid var(--line);border-radius:12px;text-align:center;padding:10px}.my-social-stats strong{display:block;color:var(--gold);font-size:19px}.my-social-stats small{display:block;color:var(--muted);font-size:11px;margin-top:3px}
 /* Public user profiles, search and followers */
 .public-profile-screen{display:none;width:100%;max-width:760px;margin:16px auto 40px;padding:0 clamp(14px,4vw,28px)}
 .public-profile-screen.visible{display:block}
@@ -290,6 +292,7 @@ body{width:100%;min-width:320px;min-height:100dvh;overflow-x:hidden;padding-bott
     <button class="profile-edit" id="authOpenBtn" type="button">تسجيل / دخول</button><button class="profile-edit" id="editProfileBtn" type="button" hidden>تعديل</button>
    </div>
    <div class="profile-balance"><div><small>رصيد محفظتك</small><strong><span id="profileBalance">0</span> ₲</strong></div><button class="profile-edit" id="copyIdBtn" type="button" hidden>نسخ ID</button></div>
+  <div class="my-social-stats" id="mySocialStats" hidden><div><strong id="myFollowers">0</strong><small>المتابعون</small></div><div><strong id="myFollowing">0</strong><small>يتابع</small></div></div>
   </div>
   <h2 class="profile-section-title">إدارة حسابك</h2>
   <div class="profile-menu">
@@ -503,9 +506,20 @@ function renderProfile() {
  $("#authOpenBtn").hidden = loggedIn;
  $("#copyIdBtn").hidden = !loggedIn;
  $("#logoutBtn").hidden = !loggedIn;
+ $("#mySocialStats").hidden = !loggedIn;
  $("#profileNote").textContent = loggedIn
   ? "حسابك مرتبط بـ Google، واسمك ورقم ID ورصيدك محفوظة في قاعدة بيانات DREAM SHOP."
   : "أنشئ حساباً أو سجّل الدخول مباشرة باستخدام Google.";
+}
+
+
+async function refreshMySocialCounts(){
+ if(!accountProfile)return;
+ try{
+  const result=await apiRequest("/api/users/"+encodeURIComponent(accountProfile.id));
+  $("#myFollowers").textContent=result.profile.followers.toLocaleString("en-US");
+  $("#myFollowing").textContent=result.profile.following.toLocaleString("en-US");
+ }catch(e){}
 }
 
 async function loadCurrentUser() {
@@ -524,6 +538,7 @@ async function loadCurrentUser() {
  }
  renderProfile();
  refreshMenuAccountLabel();
+ if(accountProfile)refreshMySocialCounts();
 }
 
 function openAuthModal() {
