@@ -21,8 +21,8 @@ export async function onRequestGet({request,env}) {
  ).bind(uid,uid,uid,uid,uid,uid,uid,uid,uid,uid,uid,uid).all();
  const conversations=rows.results||[];
  const unread=await env.USERS_DB.prepare(
-  "SELECT COUNT(*) AS total FROM messages m JOIN conversations c ON c.id=m.conversation_id WHERE (c.user_low=? OR c.user_high=?) AND m.sender_id<>? AND m.read_at IS NULL AND NOT EXISTS(SELECT 1 FROM user_blocks b WHERE (b.blocker_id=? AND b.blocked_id=(CASE WHEN c.user_low=? THEN c.user_high ELSE c.user_low END)) OR (b.blocker_id=(CASE WHEN c.user_low=? THEN c.user_high ELSE c.user_low END) AND b.blocked_id=?))"
- ).bind(uid,uid,uid,uid,uid,uid,uid).first();
+  "SELECT COUNT(*) AS total FROM messages m JOIN conversations c ON c.id=m.conversation_id WHERE (c.user_low=? OR c.user_high=?) AND m.sender_id<>? AND m.read_at IS NULL AND NOT EXISTS(SELECT 1 FROM conversation_mutes cm WHERE cm.user_id=? AND cm.conversation_id=c.id) AND NOT EXISTS(SELECT 1 FROM user_blocks b WHERE (b.blocker_id=? AND b.blocked_id=(CASE WHEN c.user_low=? THEN c.user_high ELSE c.user_low END)) OR (b.blocker_id=(CASE WHEN c.user_low=? THEN c.user_high ELSE c.user_low END) AND b.blocked_id=?))"
+ ).bind(uid,uid,uid,uid,uid,uid,uid,uid).first();
  return json({conversations,unreadCount:Number(unread?.total||0)});
 }
 
