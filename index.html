@@ -602,7 +602,7 @@ async function loadCurrentUser() {
  }
  renderProfile();
  refreshMenuAccountLabel();
- if(accountProfile)refreshMySocialCounts();
+ if(accountProfile){refreshMySocialCounts();refreshUnreadBadge()}else updateMessagesBadge(0);
 }
 
 function openAuthModal() {
@@ -792,7 +792,7 @@ async function refreshUnreadBadge(){
 }
 setInterval(()=>{if(accountProfile&&!$("#messagesModal").classList.contains("open"))refreshUnreadBadge()},7000);
 
-$("#closeMessages").addEventListener("click",closeMessagesModal);
+$("#closeMessages").addEventListener("click",()=>{closeMessagesModal();returnToMarketplace()});
 
 function escapeHtml(value) {
  return String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
