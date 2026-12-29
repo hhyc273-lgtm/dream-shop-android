@@ -513,18 +513,52 @@ $("#copyIdBtn").addEventListener("click", async () => {
  catch (e) { showToast("رقم حسابك: " + accountProfile.id); }
 });
 
-document.querySelectorAll("[data-profile-action]").forEach(button => button.addEventListener("click", () => {
- if (!accountProfile) { openAuthModal("register"); return; }
- const labels = {
-  ads: "لا توجد إعلانات منشورة في حسابك حالياً.",
-  purchases: "لا توجد مشتريات مسجلة حالياً.",
-  wallet: "رصيدك الحالي " + Number(accountProfile.balance || 0) + " عملة.",
-  favorites: "قائمة المفضلة فارغة حالياً.",
-  settings: "إعدادات الحساب ستتوفر في تحديث لاحق.",
-  support: "سيتم تفعيل التواصل مع الدعم الفني لاحقاً."
- };
- showToast(labels[button.dataset.profileAction]);
-}));
+function escapeHtml(value) {
+ return String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function showAccountPanel(title, body) {
+ $("#listing").style.display="none";$("#topupScreen").classList.remove("visible");$("#currencyScreen").classList.remove("visible");$("#profileScreen").classList.remove("visible");
+ const box=$("#emptyState");box.classList.add("show");
+ box.innerHTML='<div style="text-align:right;max-width:620px;margin:auto"><button id="panelBack" class="profile-edit" style="margin-bottom:18px">← العودة إلى الحساب</button><h2 style="color:var(--gold);margin:0 0 18px;font-size:22px">'+escapeHtml(title)+'</h2><div id="panelContent">'+body+'</div></div>';
+ $("#panelBack").addEventListener("click",()=>{box.classList.remove("show");$("#profileScreen").classList.add("visible");});
+}
+async function apiRequest(url, options={}) {
+ const response=await fetch(url,{credentials:"same-origin",cache:"no-store",...options});
+ const data=await response.json().catch(()=>({}));
+ if(!response.ok)throw new Error(data.error||"تعذّر إكمال العملية.");
+ return data;
+}
+async function openProfileSection(section) {
+ if(!accountProfile){openAuthModal();return;}
+ const panel=$("#emptyState");
+ showAccountPanel("جارٍ التحميل…","<p style='color:var(--muted)'>يرجى الانتظار</p>");
+ try {
+  if(section==="ads"){
+   const {ads}=await apiRequest("/api/ads?mine=1");
+   showAccountPanel("إعلاناتي",ads.length?ads.map(a=>'<article style="background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:15px;margin:10px 0"><b>'+escapeHtml(a.title)+'</b><p>المستوى: '+a.account_level+' · السكنات: '+a.skins_count+' · السعر: '+a.price+' ₲</p><p style="color:var(--muted)">الحالة: '+escapeHtml(a.status)+'</p><button data-delete-ad="'+escapeHtml(a.id)+'" class="profile-edit">حذف الإعلان</button></article>').join(""):"<p>لم تنشر أي إعلانات بعد.</p>");
+   document.querySelectorAll("[data-delete-ad]").forEach(b=>b.onclick=async()=>{if(!confirm("هل تريد حذف هذا الإعلان؟"))return;try{await apiRequest("/api/ads/"+encodeURIComponent(b.dataset.deleteAd),{method:"DELETE"});showToast("تم حذف الإعلان");openProfileSection("ads")}catch(e){showToast(e.message)}});
+  } else if(section==="purchases"){
+   const {purchases}=await apiRequest("/api/purchases");
+   showAccountPanel("مشترياتي",purchases.length?purchases.map(p=>'<article style="background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:15px;margin:10px 0"><b>'+escapeHtml(p.title)+'</b><p>المبلغ: '+p.amount+' ₲</p><small style="color:var(--muted)">'+escapeHtml(p.created_at)+' · '+escapeHtml(p.status)+'</small></article>').join(""):"<p>لا توجد مشتريات مسجلة حتى الآن.</p>");
+  } else if(section==="wallet"){
+   const {balance,transactions}=await apiRequest("/api/wallet");
+   showAccountPanel("محفظتي",'<div style="background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:18px;margin-bottom:14px"><small>رصيدك الحالي</small><h2 style="color:var(--gold);margin:8px 0">'+balance.toLocaleString("en-US")+' ₲</h2></div>'+(transactions.length?transactions.map(t=>'<article style="border-bottom:1px solid var(--line);padding:12px 2px"><b>'+escapeHtml(t.note)+'</b><strong style="float:left;color:'+(t.amount<0?'#ff9b9b':'#9bd49b')+'">'+(t.amount>0?'+':'')+t.amount+' ₲</strong><small style="display:block;color:var(--muted);margin-top:6px">'+escapeHtml(t.created_at)+'</small></article>').join(""):"<p>لا توجد حركات مالية حتى الآن.</p>"));
+  } else if(section==="favorites"){
+   const {favorites}=await apiRequest("/api/favorites");
+   showAccountPanel("المفضلة",favorites.length?favorites.map(a=>'<article style="background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:15px;margin:10px 0"><b>'+escapeHtml(a.title)+'</b><p>المستوى: '+a.account_level+' · السعر: '+a.price+' ₲</p><button data-remove-fav="'+escapeHtml(a.id)+'" class="profile-edit">إزالة من المفضلة</button></article>').join(""):"<p>قائمة المفضلة فارغة حالياً.</p>");
+   document.querySelectorAll("[data-remove-fav]").forEach(b=>b.onclick=async()=>{try{await apiRequest("/api/favorites",{method:"DELETE",headers:{"Content-Type":"application/json"},body:JSON.stringify({adId:b.dataset.removeFav})});showToast("تمت الإزالة");openProfileSection("favorites")}catch(e){showToast(e.message)}});
+  } else if(section==="settings"){
+   const {settings}=await apiRequest("/api/settings");
+   showAccountPanel("الإعدادات",'<form id="settingsForm" style="background:var(--panel);padding:16px;border-radius:15px"><label style="display:block;padding:12px 0"><input type="checkbox" id="settingNotifications" '+(settings.notifications?'checked':'')+'> تفعيل الإشعارات</label><label style="display:block;padding:12px 0"><input type="checkbox" id="settingPublic" '+(settings.publicProfile?'checked':'')+'> إظهار ملفي الشخصي للآخرين</label><button class="submit" style="width:100%;padding:13px;border:0;border-radius:12px;margin-top:14px">حفظ الإعدادات</button></form>');
+   $("#settingsForm").onsubmit=async e=>{e.preventDefault();try{await apiRequest("/api/settings",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({notifications:$("#settingNotifications").checked,publicProfile:$("#settingPublic").checked})});showToast("تم حفظ الإعدادات")}catch(err){showToast(err.message)}};
+  } else if(section==="support"){
+   const {tickets}=await apiRequest("/api/support");
+   showAccountPanel("الدعم الفني",'<form id="supportForm" style="background:var(--panel);padding:15px;border-radius:15px"><label class="field">عنوان الرسالة<input id="supportSubject" maxlength="100" required></label><label class="field">تفاصيل المشكلة<textarea id="supportMessage" rows="4" minlength="10" maxlength="3000" required></textarea></label><button class="submit" style="width:100%;padding:13px;border:0;border-radius:12px">إرسال إلى الدعم</button></form><h3 style="margin-top:22px">طلباتي السابقة</h3><div id="ticketList">'+(tickets.length?tickets.map(t=>'<article style="border-bottom:1px solid var(--line);padding:12px 0"><b>'+escapeHtml(t.subject)+'</b><p>'+escapeHtml(t.message)+'</p><small style="color:var(--muted)">الحالة: '+escapeHtml(t.status)+'</small>'+(t.reply?'<p>رد الدعم: '+escapeHtml(t.reply)+'</p>':'')+'</article>').join(""):"<p>لم ترسل أي طلب دعم بعد.</p>")+'</div>');
+   $("#supportForm").onsubmit=async e=>{e.preventDefault();try{await apiRequest("/api/support",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({subject:$("#supportSubject").value,message:$("#supportMessage").value})});showToast("تم إرسال طلبك للدعم");openProfileSection("support")}catch(err){showToast(err.message)}};
+  }
+ } catch(error){showAccountPanel("تعذّر التحميل",'<p>'+escapeHtml(error.message)+'</p>');}
+}
+document.querySelectorAll("[data-profile-action]").forEach(button=>button.addEventListener("click",()=>openProfileSection(button.dataset.profileAction)));
 
 $("#logoutBtn").addEventListener("click", async () => {
  try {
