@@ -537,17 +537,44 @@ $("#copyIdBtn").addEventListener("click", async () => {
  catch (e) { showToast("رقم حسابك: " + accountProfile.id); }
 });
 
+let activeGalleryImages=[],activeGalleryIndex=0;
+function openAdGallery(images,startIndex=0){
+ activeGalleryImages=images.filter(Boolean);activeGalleryIndex=Math.max(0,Math.min(startIndex,activeGalleryImages.length-1));
+ if(!activeGalleryImages.length)return;
+ let modal=$("#adGalleryModal");
+ if(!modal){
+  modal=document.createElement("div");modal.id="adGalleryModal";
+  modal.style.cssText="position:fixed;inset:0;z-index:10050;background:rgba(0,0,0,.94);display:none;align-items:center;justify-content:center;padding:14px;box-sizing:border-box";
+  modal.innerHTML='<div style="width:min(100%,900px);max-height:100%;display:flex;flex-direction:column;gap:12px;align-items:center"><div style="width:100%;display:flex;align-items:center;justify-content:space-between;color:white"><span id="galleryCounter" style="font-size:14px"></span><button id="galleryClose" aria-label="إغلاق" style="background:#292929;color:white;border:0;border-radius:50%;width:42px;height:42px;font-size:25px">×</button></div><div style="width:100%;display:flex;align-items:center;justify-content:center;gap:8px;min-height:0;flex:1"><button id="galleryPrev" aria-label="الصورة السابقة" style="flex:none;background:#333;color:white;border:0;border-radius:12px;padding:12px;font-size:22px">‹</button><img id="galleryMainImage" alt="صورة الحساب للفحص" style="max-width:calc(100% - 90px);max-height:65vh;object-fit:contain;border-radius:10px"><button id="galleryNext" aria-label="الصورة التالية" style="flex:none;background:#333;color:white;border:0;border-radius:12px;padding:12px;font-size:22px">›</button></div><div id="galleryThumbs" style="display:flex;gap:8px;overflow-x:auto;max-width:100%;padding:4px"></div><div style="color:#ddd;font-size:13px">اضغط على أي صورة لمعاينتها بحجم كبير</div></div>';
+  document.body.appendChild(modal);
+  $("#galleryClose").onclick=()=>modal.style.display="none";
+  modal.addEventListener("click",e=>{if(e.target===modal)modal.style.display="none"});
+  $("#galleryPrev").onclick=()=>{activeGalleryIndex=(activeGalleryIndex-1+activeGalleryImages.length)%activeGalleryImages.length;renderAdGallery()};
+  $("#galleryNext").onclick=()=>{activeGalleryIndex=(activeGalleryIndex+1)%activeGalleryImages.length;renderAdGallery()};
+  document.addEventListener("keydown",e=>{if(modal.style.display!=="flex")return;if(e.key==="Escape")modal.style.display="none";if(e.key==="ArrowLeft")$("#galleryNext").click();if(e.key==="ArrowRight")$("#galleryPrev").click()});
+ }
+ modal.style.display="flex";renderAdGallery();
+}
+function renderAdGallery(){
+ const main=$("#galleryMainImage"),thumbs=$("#galleryThumbs");
+ main.src=activeGalleryImages[activeGalleryIndex];
+ $("#galleryCounter").textContent="الصورة "+(activeGalleryIndex+1)+" من "+activeGalleryImages.length;
+ $("#galleryPrev").disabled=activeGalleryImages.length<2;$("#galleryNext").disabled=activeGalleryImages.length<2;
+ thumbs.innerHTML="";
+ activeGalleryImages.forEach((src,i)=>{const b=document.createElement("button"),img=document.createElement("img");b.type="button";b.style.cssText="padding:2px;border:2px solid "+(i===activeGalleryIndex?"#d6b45c":"#555")+";border-radius:8px;background:transparent;flex:none";img.src=src;img.alt="الصورة "+(i+1);img.style.cssText="width:62px;height:62px;object-fit:cover;border-radius:5px;display:block";b.appendChild(img);b.onclick=()=>{activeGalleryIndex=i;renderAdGallery()};thumbs.appendChild(b)});
+}
 async function loadMarketplaceAds() {
  try {
   const {ads}=await apiRequest("/api/ads");
   const root=$("#listing");
   if(!ads.length){root.innerHTML='<div style="background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:28px;text-align:center;color:var(--muted)">لا توجد إعلانات منشورة حالياً. كن أول من ينشر إعلاناً!</div>';return;}
   root.style.cssText="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px;width:100%;max-width:100%;";
-  root.innerHTML=ads.map(a=>{
+  root.innerHTML=ads.map((a,i)=>{
    const pics=String(a.images||"").split("|").filter(Boolean);
-   const cover=pics[0]?'<img src="'+escapeHtml(pics[0])+'" alt="صورة الإعلان" style="width:100%;height:180px;object-fit:cover;border-radius:14px">':'<div style="height:180px;border-radius:14px;background:#101625;display:grid;place-items:center;color:var(--muted)">لا توجد صورة</div>';
+   const cover=pics[0]?'<button type="button" data-open-gallery="'+i+'" aria-label="عرض صور الحساب الخمس" style="position:relative;display:block;width:100%;padding:0;border:0;background:transparent;cursor:zoom-in"><img src="'+escapeHtml(pics[0])+'" alt="اضغط لمشاهدة صور الحساب" style="width:100%;height:180px;object-fit:cover;border-radius:14px;display:block"><span style="position:absolute;bottom:9px;left:9px;background:rgba(0,0,0,.78);color:white;padding:6px 10px;border-radius:8px;font-size:12px">عرض الصور '+pics.length+' ⤢</span></button>':'<div style="height:180px;border-radius:14px;background:#101625;display:grid;place-items:center;color:var(--muted)">لا توجد صورة</div>';
    return '<article style="background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:14px;min-width:0">'+cover+'<h3 style="margin:13px 0 8px">'+escapeHtml(a.title)+'</h3><p style="color:var(--muted);margin:0 0 10px">البائع: '+escapeHtml(a.seller_name||"مستخدم")+'</p><p style="line-height:1.8;margin:0">المستوى: '+a.account_level+'<br>السكنات: '+a.skins_count+'<br>الأسلحة المطورة: '+a.upgraded_weapons+' · الماكس: '+a.max_weapons+'</p><p style="color:var(--muted);line-height:1.7">'+escapeHtml(a.description||"")+'</p><strong style="display:block;color:var(--gold);font-size:22px;margin:10px 0">'+a.price+' ₲</strong><div style="display:flex;gap:8px"><button data-buy-ad="'+escapeHtml(a.id)+'" class="submit" style="flex:1;border:0;border-radius:10px;padding:12px">شراء</button><button data-fav-ad="'+escapeHtml(a.id)+'" class="cancel" style="border:0;border-radius:10px;padding:12px">♡</button></div></article>';
   }).join("");
+  document.querySelectorAll("[data-open-gallery]").forEach(b=>b.onclick=()=>{const ad=ads[Number(b.dataset.openGallery)];openAdGallery(String(ad?.images||"").split("|").filter(Boolean))});
   document.querySelectorAll("[data-buy-ad]").forEach(b=>b.onclick=async()=>{if(!accountProfile){openAuthModal();return}if(!confirm("تأكيد شراء الإعلان بهذا السعر؟"))return;b.disabled=true;try{const r=await apiRequest("/api/purchases",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({adId:b.dataset.buyAd})});accountProfile.balance=r.balance;renderProfile();showToast("تم الشراء بنجاح");await loadMarketplaceAds()}catch(e){showToast(e.message)}finally{b.disabled=false}});
   document.querySelectorAll("[data-fav-ad]").forEach(b=>b.onclick=async()=>{if(!accountProfile){openAuthModal();return}try{await apiRequest("/api/favorites",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({adId:b.dataset.favAd})});showToast("تمت إضافة الإعلان إلى المفضلة")}catch(e){showToast(e.message)}});
  }catch(e){showToast("تعذّر تحميل الإعلانات");}
