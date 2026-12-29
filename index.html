@@ -181,6 +181,31 @@ body{width:100%;min-width:320px;min-height:100dvh;overflow-x:hidden;padding-bott
 
 .my-social-stats[hidden]{display:none}.my-social-stats{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}.my-social-stats>div{background:#0e1422;border:1px solid var(--line);border-radius:12px;text-align:center;padding:10px}.my-social-stats strong{display:block;color:var(--gold);font-size:19px}.my-social-stats small{display:block;color:var(--muted);font-size:11px;margin-top:3px}
 
+.messages-launch{position:relative;color:var(--gold)}
+.messages-launch svg{width:30px;height:30px}
+.messages-badge{position:absolute;top:-5px;right:-5px;min-width:21px;height:21px;padding:0 5px;border-radius:20px;background:#ef3340;color:#fff;border:2px solid var(--bg);font-size:10px;font-weight:bold;display:grid;place-items:center;line-height:1}
+.messages-badge[hidden]{display:none!important}
+.messages-modal{display:none;position:fixed;inset:0;z-index:60;background:var(--bg);align-items:stretch;justify-content:stretch;padding:0}
+.messages-modal.open{display:flex}
+.messages-shell{width:100%;height:100%;max-height:100dvh;background:var(--bg);border:0;border-radius:0;display:flex;flex-direction:column;overflow:hidden;box-shadow:none}
+.messages-top{height:62px;flex:0 0 62px;padding:0 16px;gap:12px;background:#171e30}
+.messages-top h2{flex:1}
+.messages-top .messages-home-btn{border:1px solid var(--line);border-radius:11px;background:#252e43;color:var(--white);padding:9px 12px;font:inherit;font-size:12px;cursor:pointer}
+.messages-content{display:flex;min-height:0;flex:1;background:var(--bg)}
+.messages-list{width:100%;min-width:0;border:0;padding:14px;overflow:auto}
+.messages-thread{display:none;flex:1;min-width:0;flex-direction:column}
+.messages-modal.thread-open .messages-list{display:none}
+.messages-modal.thread-open .messages-thread{display:flex}
+.messages-thread-head{display:flex;align-items:center;gap:10px;padding:13px 15px;background:#171e30;border-bottom:1px solid var(--line)}
+.messages-thread-back{border:1px solid var(--line);border-radius:10px;background:#252e43;color:var(--white);padding:8px 11px;font:inherit;cursor:pointer}
+.messages-thread-name{font-weight:bold;flex:1}
+.messages-list-item{display:flex;align-items:center;gap:12px;min-height:76px;text-align:right;background:#151d2d;border-radius:15px;padding:12px;margin-bottom:9px}
+.messages-list-avatar{width:45px;height:45px;flex:0 0 45px;border-radius:50%;display:grid;place-items:center;background:#30394b;color:var(--gold);font-weight:bold;font-size:18px}
+.messages-list-info{flex:1;min-width:0}
+.messages-list-info b{display:block;font-size:14px}
+.messages-list-info small{display:block;color:var(--muted);font-size:11px;margin-top:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.messages-list-unread{min-width:21px;height:21px;border-radius:50%;background:#ef3340;color:#fff;font-size:10px;font-weight:bold;display:grid;place-items:center;padding:0 5px}
+.messages-list-unread:empty{display:none}
 /* Compact ID copy and private chat */
 .id-copy-btn[hidden]{display:none!important}.profile-id-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.id-copy-btn{width:25px;height:25px;display:inline-grid;place-items:center;border:1px solid var(--line);border-radius:8px;background:#202a40;color:var(--gold);padding:4px;cursor:pointer;vertical-align:middle}.id-copy-btn svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.public-id-line{display:flex;align-items:center;gap:7px;direction:ltr;justify-content:flex-start;margin-top:5px;color:var(--muted);font-size:11px;flex-wrap:wrap}.profile-id-row .id-copy-btn{width:23px;height:23px}
 .public-message-btn{background:#202d49;color:var(--white);border:1px solid #42547b!important}
@@ -206,7 +231,7 @@ body{width:100%;min-width:320px;min-height:100dvh;overflow-x:hidden;padding-bott
 .messages-compose button{border:0;border-radius:12px;background:var(--gold);color:#211808;padding:0 17px;font:inherit;font-weight:bold;cursor:pointer}
 .messages-empty{margin:auto;text-align:center;color:var(--muted);padding:20px;font-size:13px}
 .messages-empty button{margin-top:12px;border:0;border-radius:10px;background:#29334b;color:white;padding:10px 14px;font:inherit}
-@media(max-width:560px){.messages-modal{padding:0}.messages-shell{width:100%;height:100dvh;border-radius:0}.messages-list{width:35%;min-width:112px;padding:6px}.messages-list-item{padding:9px 7px;font-size:12px}.messages-thread-head{padding:10px;font-size:13px}.chat-bubble{max-width:90%}.messages-compose button{padding:0 12px}}
+@media(max-width:560px){.messages-list{padding:10px}.messages-list-item{padding:10px;font-size:12px}.messages-thread-head{padding:10px;font-size:13px}.chat-bubble{max-width:90%}.messages-compose button{padding:0 12px}.messages-top{padding-inline:12px}}
 /* Public user profiles, search and followers */
 .public-profile-screen{display:none;width:100%;max-width:760px;margin:16px auto 40px;padding:0 clamp(14px,4vw,28px)}
 .public-profile-screen.visible{display:block}
@@ -242,14 +267,11 @@ body{width:100%;min-width:320px;min-height:100dvh;overflow-x:hidden;padding-bott
 <body>
 <header class="topbar">
  <div class="right-tools">
-  <button class="icon-btn" id="menuBtn" aria-label="القائمة"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  <button class="icon-btn messages-launch" id="messagesBtn" type="button" aria-label="المحادثات" title="المحادثات"><svg viewBox="0 0 24 24"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-6.5A7.5 7.5 0 1 1 20 11.5Z"/><path d="M8 11h8M8 14h5"/></svg><span id="messagesBadge" class="messages-badge" hidden></span></button>
   <button class="add-btn" id="addBtn"><span>أضف إعلانك</span><b>＋</b></button>
  </div>
  <div class="left-tools"><button class="icon-btn" id="searchUsersBtn" type="button" aria-label="البحث عن مستخدم" title="البحث عن مستخدم"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg></button><div class="balance"><span class="coin">₲</span><span id="balance">100</span></div></div>
- <div class="menu-pop" id="menuPop" hidden>
-  <button data-section="الرئيسية">الرئيسية</button>
-  <button data-section="الحساب">تسجيل الدخول</button>
- </div>
+
 </header>
 <main class="page">
  <section class="listing" id="listing">
@@ -331,7 +353,6 @@ body{width:100%;min-width:320px;min-height:100dvh;overflow-x:hidden;padding-bott
    <button class="profile-action" data-profile-action="support"><svg viewBox="0 0 24 24"><path d="M4 13v-2a8 8 0 0 1 16 0v2M4 13H3v4h4v-4H4Zm16 0h1v4h-4v-4h3ZM17 20h-5"/></svg><span>الدعم الفني<small>مساعدة وملاحظات</small></span></button>
   </div>
   <button class="profile-action" id="viewPublicProfileBtn" type="button" style="width:100%;justify-content:center;margin-top:12px"><span>عرض صفحتي الشخصية العامة</span></button>
-  <button class="profile-action" id="openMessagesBtn" type="button" style="width:100%;justify-content:center;margin-top:9px"><span>رسائلي الخاصة</span></button>
   <p class="profile-note" id="profileNote">أنشئ حساباً ليُحفظ اسمك ورقم ID ورصيدك في قاعدة بيانات DREAM SHOP، ويمكنك الدخول من أجهزة أخرى.</p>
   <button class="profile-action" id="logoutBtn" type="button" hidden style="width:100%;justify-content:center;color:#ff9b9b;margin-top:10px"><svg viewBox="0 0 24 24" style="stroke:#ff9b9b"><path d="M10 17l5-5-5-5M15 12H3M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/></svg><span>تسجيل الخروج</span></button>
  </section>
@@ -393,10 +414,10 @@ body{width:100%;min-width:320px;min-height:100dvh;overflow-x:hidden;padding-bott
 </div>
 <div class="messages-modal" id="messagesModal" role="dialog" aria-modal="true" aria-labelledby="messagesTitle">
  <section class="messages-shell">
-  <header class="messages-top"><h2 id="messagesTitle">الرسائل الخاصة</h2><button class="close" id="closeMessages" type="button" aria-label="إغلاق">×</button></header>
+  <header class="messages-top"><button class="messages-home-btn" id="closeMessages" type="button">← الرئيسية</button><h2 id="messagesTitle">المحادثات</h2><span style="width:70px"></span></header>
   <div class="messages-content">
    <aside class="messages-list" id="messagesList"><div class="messages-empty">جارٍ تحميل المحادثات…</div></aside>
-   <section class="messages-thread" id="messagesThread"><div class="messages-empty">اختر محادثة أو ابدأ مراسلة مستخدم.</div></section>
+   <section class="messages-thread" id="messagesThread"><div class="messages-empty">اختر محادثة من القائمة.</div></section>
   </div>
  </section>
 </div>
@@ -409,9 +430,8 @@ $('#addBtn').addEventListener('click',openModal);
 $('#closeModal').addEventListener('click',closeModal);
 $('#cancelBtn').addEventListener('click',closeModal);
 modal.addEventListener('click',e=>{if(e.target===modal)closeModal()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal();menu.hidden=true;if($('#messagesModal').classList.contains('open'))closeMessagesModal();if($('#userSearchModal').classList.contains('open'))closeUserSearch()}});
-$('#menuBtn').addEventListener('click',()=>menu.hidden=!menu.hidden);
-document.addEventListener('click',e=>{if(!menu.contains(e.target)&&!$('#menuBtn').contains(e.target))menu.hidden=true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal();if($('#messagesModal').classList.contains('open'))closeMessagesModal();if($('#userSearchModal').classList.contains('open'))closeUserSearch()}});
+$('#messagesBtn').addEventListener('click',openMessagesModal);
 function showMenuSection(section) {
  const home = section === 'الرئيسية';
  $('#listing').style.display = home ? 'block' : 'none';
@@ -680,7 +700,7 @@ async function openUserProfile(id,updateUrl=true){
   const result=await apiRequest("/api/users/"+encodeURIComponent(id));const p=result.profile,ads=result.ads||[];
   if(updateUrl)history.pushState({userId:p.id},"","?user="+encodeURIComponent(p.id));
   const memberDate=p.createdAt?new Date(p.createdAt).toLocaleDateString("ar",{year:"numeric",month:"long"}):"—";
-  screen.innerHTML='<button type="button" class="public-back-btn" id="publicProfileBack" style="border:0;border-radius:11px;padding:10px 14px;margin-bottom:12px;background:#29334b;color:white;font:inherit">← العودة للمتجر</button><div class="public-user-card"><div class="public-user-head"><div class="public-user-avatar">'+escapeHtml((p.username||"م").slice(0,1))+'</div><div style="min-width:0"><div class="public-user-name">'+escapeHtml(p.username)+'</div><div class="public-id-line"><span>ID: '+escapeHtml(p.id)+'</span><button type="button" class="id-copy-btn" data-copy-id="'+escapeHtml(p.id)+'" title="نسخ ID" aria-label="نسخ ID"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button></div><small style="display:block;color:var(--muted);margin-top:6px">عضو منذ '+escapeHtml(memberDate)+'</small></div></div><div class="public-user-stats"><div class="public-user-stat"><strong id="publicFollowers">'+p.followers.toLocaleString("en-US")+'</strong><small>المتابعون</small></div><div class="public-user-stat"><strong>'+p.following.toLocaleString("en-US")+'</strong><small>يتابع</small></div></div>'+(p.canFollow?'<div class="public-user-actions"><button type="button" id="publicFollowBtn" class="public-follow-btn '+(p.isFollowing?'following':'')+'">'+(p.isFollowing?'إلغاء المتابعة':'＋ متابعة')+'</button><button type="button" class="public-message-btn" id="publicMessageBtn">مراسلة</button><button type="button" class="public-back-btn" id="publicSearchAgain">بحث عن مستخدم</button></div>':'<p style="color:var(--muted);text-align:center;margin:13px 0 0">هذه صفحتك الشخصية العامة.</p>')+'</div><h3 class="public-list-title">إعلانات '+escapeHtml(p.username)+'</h3>'+
+  screen.innerHTML='<button type="button" class="public-back-btn" id="publicProfileBack" style="border:0;border-radius:11px;padding:10px 14px;margin-bottom:12px;background:#29334b;color:white;font:inherit">← العودة للمتجر</button><div class="public-user-card"><div class="public-user-head"><div class="public-user-avatar">'+escapeHtml((p.username||"م").slice(0,1))+'</div><div style="min-width:0"><div class="public-user-name">'+escapeHtml(p.username)+'</div><div class="public-id-line"><span>ID: '+escapeHtml(p.id)+'</span><button type="button" class="id-copy-btn" data-copy-id="'+escapeHtml(p.id)+'" title="نسخ ID" aria-label="نسخ ID"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button></div><small style="display:block;color:var(--muted);margin-top:6px">عضو منذ '+escapeHtml(memberDate)+'</small></div></div><div class="public-user-stats"><div class="public-user-stat"><strong id="publicFollowers">'+p.followers.toLocaleString("en-US")+'</strong><small>المتابعون</small></div><div class="public-user-stat"><strong>'+p.following.toLocaleString("en-US")+'</strong><small>يتابع</small></div></div>'+(p.canFollow?'<div class="public-user-actions"><button type="button" id="publicFollowBtn" class="public-follow-btn '+(p.isFollowing?'following':'')+'">'+(p.isFollowing?'إلغاء المتابعة':'＋ متابعة')+'</button><button type="button" class="public-message-btn" id="publicMessageBtn">مراسلة</button></div>':'<p style="color:var(--muted);text-align:center;margin:13px 0 0">هذه صفحتك الشخصية العامة.</p>')+'</div><h3 class="public-list-title">إعلانات '+escapeHtml(p.username)+'</h3>'+
   (ads.length?'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:13px">'+ads.map(a=>{const pics=String(a.images||"").split("|").filter(Boolean);const cover=pics.length?'<div style="display:flex;width:100%;height:165px;overflow-x:auto;scroll-snap-type:x mandatory;direction:rtl;border-radius:12px;background:#080d18">'+pics.map((src,n)=>'<div style="flex:0 0 100%;height:100%;scroll-snap-align:start"><img src="'+escapeHtml(src)+'" alt="صورة الإعلان '+(n+1)+'" loading="lazy" style="width:100%;height:100%;object-fit:contain"></div>').join("")+'</div>':'<div style="height:120px;display:grid;place-items:center;color:var(--muted)">لا توجد صور</div>';return '<article style="background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:12px;min-width:0">'+cover+'<h3 style="font-size:16px;margin:12px 0 7px">'+escapeHtml(a.title)+'</h3><p style="color:var(--muted);font-size:12px;line-height:1.8">المستوى: '+a.account_level+' · السكنات: '+a.skins_count+'<br>الأسلحة المطورة: '+a.upgraded_weapons+' · الماكس: '+a.max_weapons+'</p>'+(a.description?'<p style="font-size:12px;line-height:1.7">'+escapeHtml(a.description)+'</p>':'')+'<strong style="display:block;color:var(--gold);font-size:20px;margin-top:10px">'+Number(a.price).toLocaleString("en-US")+' ₲</strong></article>'}).join("")+'</div>':'<div class="public-user-card" style="text-align:center;color:var(--muted)">لا توجد إعلانات نشطة لهذا المستخدم حالياً.</div>');
   $("#publicProfileBack").addEventListener("click",returnToMarketplace);$("#publicSearchAgain")?.addEventListener("click",openUserSearch);
   $("#publicMessageBtn")?.addEventListener("click",()=>openChatWith(p.id));
@@ -705,10 +725,11 @@ async function copyUserId(id,button){
 }
 $("#copyProfileId").addEventListener("click",()=>{if(accountProfile)copyUserId(accountProfile.id,$("#copyProfileId"))});
 let activeConversationId=null,chatPoller=null,chatBusy=false;
-function closeMessagesModal(){ $("#messagesModal").classList.remove("open");if(chatPoller){clearInterval(chatPoller);chatPoller=null}activeConversationId=null}
+function closeMessagesModal(){ $("#messagesModal").classList.remove("open","thread-open");if(chatPoller){clearInterval(chatPoller);chatPoller=null}activeConversationId=null}
+function showMessagesInbox(){ $("#messagesModal").classList.remove("thread-open");activeConversationId=null;loadConversations(true)}
 async function openMessagesModal(){
  if(!accountProfile){openAuthModal();return}
- $("#messagesModal").classList.add("open");$("#messagesList").innerHTML='<div class="messages-empty">جارٍ تحميل المحادثات…</div>';$("#messagesThread").innerHTML='<div class="messages-empty">اختر محادثة من القائمة.</div>';
+ $("#messagesModal").classList.add("open");$("#messagesModal").classList.remove("thread-open");$("#messagesList").innerHTML='<div class="messages-empty">جارٍ تحميل المحادثات…</div>';$("#messagesThread").innerHTML='<div class="messages-empty">اختر محادثة من القائمة.</div>';
  await loadConversations();
  if(chatPoller)clearInterval(chatPoller);
  chatPoller=setInterval(()=>{loadConversations(true);if(activeConversationId)loadConversation(activeConversationId,true)},5000);
@@ -718,7 +739,9 @@ async function loadConversations(quiet=false){
   const data=await apiRequest("/api/messages");
   const list=$("#messagesList");
   if(!data.conversations.length){list.innerHTML='<div class="messages-empty">لا توجد محادثات بعد.</div>';return}
-  list.innerHTML=data.conversations.map(c=>'<button type="button" class="messages-list-item '+(c.id===activeConversationId?'active':'')+'" data-chat-id="'+escapeHtml(c.id)+'"><b>'+escapeHtml(c.other_name)+'</b><small>'+escapeHtml(c.last_message||"ابدأ المحادثة")+'</small>'+(Number(c.unread)>0?'<small style="color:var(--gold)">'+Number(c.unread)+' رسائل جديدة</small>':'')+'</button>').join("");
+  updateMessagesBadge(data.unreadCount||0);
+  if(!data.conversations.length){list.innerHTML='<div class="messages-empty">لا توجد محادثات بعد.<br>عندما يراسلك أحد ستظهر محادثتك هنا.</div>';return}
+  list.innerHTML=data.conversations.map(c=>'<button type="button" class="messages-list-item '+(c.id===activeConversationId?'active':'')+'" data-chat-id="'+escapeHtml(c.id)+'"><span class="messages-list-avatar">'+escapeHtml((c.other_name||"م").slice(0,1))+'</span><span class="messages-list-info"><b>'+escapeHtml(c.other_name)+'</b><small>'+escapeHtml(c.last_message||"ابدأ المحادثة")+'</small></span>'+(Number(c.unread)>0?'<span class="messages-list-unread">'+(Number(c.unread)>5?'+5':Number(c.unread))+'</span>':'')+'</button>').join("");
   list.querySelectorAll("[data-chat-id]").forEach(b=>b.addEventListener("click",()=>loadConversation(b.dataset.chatId)));
  }catch(e){if(!quiet)$("#messagesList").innerHTML='<div class="messages-empty">'+escapeHtml(e.message)+'</div>'}
 }
@@ -729,7 +752,9 @@ async function loadConversation(id,quiet=false){
   const previousBody=quiet?$("#messagesThreadBody"):null,wasNearBottom=previousBody?previousBody.scrollHeight-previousBody.scrollTop-previousBody.clientHeight<90:true;
   const data=await apiRequest("/api/messages/"+encodeURIComponent(id));
   activeConversationId=id;
-  $("#messagesThread").innerHTML='<div class="messages-thread-head">'+escapeHtml(data.conversation.otherName)+'</div><div class="messages-thread-body" id="messagesThreadBody"></div><form class="messages-compose" id="messageCompose"><textarea id="messageInput" maxlength="2000" rows="1" placeholder="اكتب رسالتك..." required></textarea><button type="submit">إرسال</button></form>';
+  $("#messagesModal").classList.add("thread-open");
+  $("#messagesThread").innerHTML='<div class="messages-thread-head"><button type="button" class="messages-thread-back" id="backToMessages">→ المحادثات</button><span class="messages-thread-name">'+escapeHtml(data.conversation.otherName)+'</span></div><div class="messages-thread-body" id="messagesThreadBody"></div><form class="messages-compose" id="messageCompose"><textarea id="messageInput" maxlength="2000" rows="1" placeholder="اكتب رسالتك..." required></textarea><button type="submit">إرسال</button></form>';
+  $("#backToMessages").addEventListener("click",showMessagesInbox);
   const body=$("#messagesThreadBody");
   body.innerHTML=data.messages.length?data.messages.map(m=>'<div class="chat-bubble '+(m.sender_id===accountProfile.id?'mine':'theirs')+'">'+escapeHtml(m.body)+'<small class="chat-time">'+new Date(m.created_at).toLocaleString("ar",{hour:"2-digit",minute:"2-digit",day:"numeric",month:"short"})+'</small></div>').join(""):'<div class="messages-empty">ابدأ أول رسالة بينكما 👋</div>';
   if(quiet){$("#messageInput").value=draft;if(wasNearBottom)body.scrollTop=body.scrollHeight;else body.scrollTop=previousBody?.scrollTop||0}
@@ -753,9 +778,18 @@ async function openChatWith(userId){
  try{const data=await apiRequest("/api/messages",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({userId})});await openMessagesModal();await loadConversation(data.conversationId)}
  catch(e){showToast(e.message)}
 }
-$("#openMessagesBtn").addEventListener("click",openMessagesModal);
+function updateMessagesBadge(count){
+ const badge=$("#messagesBadge");const n=Math.max(0,Number(count)||0);
+ badge.textContent=n>5?"+5":String(n);badge.hidden=n===0;
+}
+async function refreshUnreadBadge(){
+ if(!accountProfile)return;
+ try{const data=await apiRequest("/api/messages");updateMessagesBadge(data.unreadCount||0)}
+ catch(e){}
+}
+setInterval(()=>{if(accountProfile&&!$("#messagesModal").classList.contains("open"))refreshUnreadBadge()},7000);
+
 $("#closeMessages").addEventListener("click",closeMessagesModal);
-$("#messagesModal").addEventListener("click",e=>{if(e.target.id==="messagesModal")closeMessagesModal()});
 
 function escapeHtml(value) {
  return String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
