@@ -376,6 +376,7 @@ function showMenuSection(section) {
  $('#topupScreen').classList.remove('visible');
  $('#currencyScreen').classList.remove('visible');
  $('#profileScreen').classList.remove('visible');
+ $('#publicProfileScreen').classList.remove('visible');
  $('#emptyState').classList.toggle('show', !home);
  document.querySelectorAll('.nav-item').forEach(x=>x.classList.toggle('active', home && x.dataset.tab==='home'));
  if (home) { $('#emptyState').textContent='لا توجد إعلانات في هذا القسم حالياً.'; return; }
@@ -607,8 +608,8 @@ async function loadMarketplaceAds() {
 function hideMainSectionsForPublicProfile(){
  $("#listing").style.display="none";$("#topupScreen").classList.remove("visible");$("#currencyScreen").classList.remove("visible");$("#profileScreen").classList.remove("visible");$("#emptyState").classList.remove("show");$("#publicProfileScreen").classList.add("visible");
 }
-function returnToMarketplace(){
- $("#publicProfileScreen").classList.remove("visible");$("#listing").style.display="block";$("#topupScreen").classList.remove("visible");$("#currencyScreen").classList.remove("visible");$("#profileScreen").classList.remove("visible");$("#emptyState").classList.remove("show");history.pushState({},"",location.pathname);
+function returnToMarketplace(updateUrl=true){
+ $("#publicProfileScreen").classList.remove("visible");$("#listing").style.display="block";$("#topupScreen").classList.remove("visible");$("#currencyScreen").classList.remove("visible");$("#profileScreen").classList.remove("visible");$("#emptyState").classList.remove("show");if(updateUrl)history.pushState({},"",location.pathname);
 }
 function openUserSearch(){
  $("#userSearchModal").classList.add("open");$("#userSearchInput").value="";$("#userSearchResults").innerHTML='<p style="color:var(--muted);text-align:center">ابحث باستخدام رقم ID أو اسم المستخدم.</p>';setTimeout(()=>$("#userSearchInput").focus(),30);
@@ -699,7 +700,7 @@ $("#logoutBtn").addEventListener("click", async () => {
 });
 
 renderProfile();
-loadCurrentUser().then(()=>loadMarketplaceAds());
+loadCurrentUser().then(()=>{loadMarketplaceAds();const sharedUserId=new URLSearchParams(location.search).get('user');if(sharedUserId)openUserProfile(sharedUserId,false)});
  
 </script>
 </body></html>
