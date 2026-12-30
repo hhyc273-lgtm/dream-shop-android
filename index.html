@@ -782,7 +782,7 @@ async function openMessagesModal(){
  $("#messagesModal").classList.add("open");$("#messagesModal").classList.remove("thread-open");$("#messagesList").innerHTML='<div class="messages-empty">جارٍ تحميل المحادثات…</div>';$("#messagesThread").innerHTML='<div class="messages-empty">اختر محادثة من القائمة.</div>';
  await loadConversations();
  if(chatPoller)clearInterval(chatPoller);
- chatPoller=setInterval(()=>{loadConversations(true);if(activeConversationId)loadConversation(activeConversationId,true)},5000);
+ chatPoller=setInterval(()=>{if(document.visibilityState!=="visible"||!$("#messagesModal").classList.contains("open"))return;loadConversations(true);if(activeConversationId)loadConversation(activeConversationId,true)},2000);
 }
 let selectedActionConversation=null;
 function closeConversationActions(){$("#conversationActions").classList.remove("open");selectedActionConversation=null}
@@ -919,19 +919,26 @@ async function sendChatImage(e){
 }
 async function sendChatMessage(e){
  e.preventDefault();const input=$("#messageInput"),button=e.submitter,body=input.value.trim();if(!body||chatSending)return;
- const conversationId=activeConversationId;
+ const conversationId=activeConversationId,replySnapshot=replyTarget,thread=$("#messagesThreadBody"),tempId="pending-"+Date.now();
  chatSending=true;button.disabled=true;
+ const pending={id:tempId,sender_id:accountProfile.id,body,created_at:new Date().toISOString(),receipt:"sent",reply_to_id:replySnapshot?.id||null,reply_body:replySnapshot?.body||null,reply_sender_name:replySnapshot?(replySnapshot.sender_id===accountProfile.id?"أنت":$("#messagesThread .messages-thread-name")?.childNodes[0]?.textContent?.trim()):null};
+ if(thread&&activeConversationId===conversationId){thread.insertAdjacentHTML("beforeend",renderChatMessage(pending));thread.scrollTop=thread.scrollHeight}
+ input.value="";clearReplyTarget();
  try{
-  await apiRequest("/api/messages/"+encodeURIComponent(conversationId),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({body,replyToId:replyTarget?.id||null})});
-  input.value="";clearReplyTarget();
-  const thread=$("#messagesThreadBody");
-  if(thread&&activeConversationId===conversationId){
-   thread.insertAdjacentHTML("beforeend",'<div class="chat-bubble mine">'+escapeHtml(body)+'<small class="chat-time">'+new Date().toLocaleTimeString("ar",{hour:"2-digit",minute:"2-digit"})+'<span class="message-receipt sent">✓</span></small></div>');
-   thread.scrollTop=thread.scrollHeight;
+  const result=await apiRequest("/api/messages/"+encodeURIComponent(conversationId),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({body,replyToId:replySnapshot?.id||null})});
+  const bubble=thread?.querySelector('[data-message-id="'+CSS.escape(tempId)+'"]');
+  if(bubble&&activeConversationId===conversationId){
+   const confirmed={...result.message,receipt:"sent",reply_to_id:replySnapshot?.id||null,reply_body:replySnapshot?.body||null,reply_sender_name:pending.reply_sender_name};
+   bubble.outerHTML=renderChatMessage(confirmed);
+   const quote=document.querySelector('.chat-bubble[data-message-id="'+CSS.escape(result.message.id)+'"] [data-reply-target]');
+   if(quote)quote.addEventListener("click",()=>jumpToMessage(quote.dataset.replyTarget));
   }
-  await loadConversations(true);
- }catch(err){showToast(err.message)}
- finally{chatSending=false;if(button.isConnected)button.disabled=false}
+  loadConversations(true);
+ }catch(err){
+  thread?.querySelector('[data-message-id="'+CSS.escape(tempId)+'"]')?.remove();
+  if(activeConversationId===conversationId){input.value=body;if(replySnapshot)setReplyTarget(replySnapshot,pending.reply_sender_name)}
+  showToast(err.message);
+ }finally{chatSending=false;if(button.isConnected)button.disabled=false}
 }
 async function openChatWith(userId){
  if(!accountProfile){openAuthModal();return}
