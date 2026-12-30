@@ -44,7 +44,7 @@ export async function onRequestPost({request,env,params}) {
  const storedBody=imageUrl?"[[IMAGE]]"+imageUrl:body;
  const messageId=newId("MSG");
  await env.USERS_DB.batch([
-  env.USERS_DB.prepare("INSERT INTO messages(id,conversation_id,sender_id,body) VALUES(?,?,?,?)").bind(messageId,id,uid,body),
+  env.USERS_DB.prepare("INSERT INTO messages(id,conversation_id,sender_id,body) VALUES(?,?,?,?)").bind(messageId,id,uid,storedBody),
   env.USERS_DB.prepare("UPDATE conversations SET last_message_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?").bind(id)
  ]);
  const message=await env.USERS_DB.prepare("SELECT id,sender_id,body,created_at,read_at FROM messages WHERE id=?").bind(messageId).first();
