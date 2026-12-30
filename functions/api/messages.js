@@ -7,7 +7,7 @@ export async function onRequestGet({request,env}) {
   `SELECT c.id,c.last_message_at,
     CASE WHEN c.user_low=? THEN u2.user_id ELSE u1.user_id END AS other_id,
     CASE WHEN c.user_low=? THEN u2.username ELSE u1.username END AS other_name,
-    (SELECT body FROM messages m WHERE m.conversation_id=c.id ORDER BY m.created_at DESC LIMIT 1) AS last_message,
+    (SELECT CASE WHEN body LIKE '[[IMAGE]]%' THEN '📷 صورة' ELSE body END FROM messages m WHERE m.conversation_id=c.id ORDER BY m.created_at DESC LIMIT 1) AS last_message,
     (SELECT COUNT(*) FROM messages m WHERE m.conversation_id=c.id AND m.sender_id<>? AND m.read_at IS NULL) AS unread,
     EXISTS(SELECT 1 FROM conversation_mutes cm WHERE cm.user_id=? AND cm.conversation_id=c.id) AS is_muted,
     EXISTS(SELECT 1 FROM user_presence p WHERE p.user_id=(CASE WHEN c.user_low=? THEN c.user_high ELSE c.user_low END) AND p.last_seen>=strftime('%Y-%m-%dT%H:%M:%fZ','now','-60 seconds')) AS other_online
