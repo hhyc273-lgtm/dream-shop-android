@@ -241,6 +241,9 @@ body{width:100%;min-width:320px;min-height:100dvh;overflow-x:hidden;padding-bott
 .messages-thread-head{padding:12px 14px;border-bottom:1px solid var(--line);font-weight:bold}
 .messages-thread-body{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:9px;background:#0d1422}
 .chat-bubble{max-width:82%;padding:10px 12px;border-radius:14px;line-height:1.7;font-size:13px;overflow-wrap:anywhere;white-space:pre-wrap}
+.chat-bubble.message-enter{animation:chatMessageEnter .2s cubic-bezier(.2,.75,.25,1) both;will-change:opacity,transform}
+@keyframes chatMessageEnter{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.chat-bubble.message-enter{animation:none}}
 .chat-bubble.mine{align-self:flex-start;background:#34466c;border-bottom-left-radius:4px}
 .chat-bubble.theirs{align-self:flex-end;background:#202b40;border-bottom-right-radius:4px}
 .chat-time{display:block;color:#b7c0d4;font-size:9px;margin-top:4px;text-align:left}
@@ -923,7 +926,7 @@ async function sendChatMessage(e){
  const conversationId=activeConversationId,replySnapshot=replyTarget,thread=$("#messagesThreadBody"),tempId="pending-"+Date.now();
  chatSending=true;button.disabled=true;
  const pending={id:tempId,sender_id:accountProfile.id,body,created_at:new Date().toISOString(),receipt:"sent",reply_to_id:replySnapshot?.id||null,reply_body:replySnapshot?.body||null,reply_sender_name:replySnapshot?(replySnapshot.sender_id===accountProfile.id?"أنت":$("#messagesThread .messages-thread-name")?.childNodes[0]?.textContent?.trim()):null};
- if(thread&&activeConversationId===conversationId){thread.insertAdjacentHTML("beforeend",renderChatMessage(pending));thread.scrollTop=thread.scrollHeight}
+ if(thread&&activeConversationId===conversationId){thread.insertAdjacentHTML("beforeend",renderChatMessage(pending).replace('class="chat-bubble','class="chat-bubble message-enter'));thread.scrollTop=thread.scrollHeight}
  input.value="";clearReplyTarget();
  try{
   const result=await apiRequest("/api/messages/"+encodeURIComponent(conversationId),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({body,replyToId:replySnapshot?.id||null})});
