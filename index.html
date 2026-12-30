@@ -210,6 +210,7 @@ body{width:100%;min-width:320px;min-height:100dvh;overflow-x:hidden;padding-bott
 .user-online-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#39d98a;box-shadow:0 0 0 3px #39d98a22;margin-inline:3px;vertical-align:middle}
 .user-offline-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#778196;margin-inline:3px;vertical-align:middle}
 .conversation-muted{font-size:10px;color:var(--gold);margin-inline-start:5px}
+.message-actions{position:fixed;inset:0;z-index:95;background:#050812cc;display:none;align-items:flex-end;justify-content:center;padding:14px}.message-actions.open{display:flex}.message-actions-card{width:min(100%,480px);background:#182238;border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:0 20px 70px #000b}.message-actions-card h3{margin:3px 0 14px;color:var(--gold);font-size:16px}.message-actions-card button{display:block;width:100%;text-align:right;padding:14px;margin-top:8px;border:1px solid var(--line);border-radius:12px;background:#222f49;color:#fff;font:inherit}.message-actions-card button.danger{color:#ff9999}.chat-bubble{touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .conversation-actions{position:fixed;inset:0;z-index:90;background:#050812cc;display:none;align-items:flex-end;justify-content:center;padding:14px}
 .conversation-actions.open{display:flex}
 .conversation-actions-card{width:min(100%,480px);background:#182238;border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:0 20px 70px #000b}
@@ -448,6 +449,7 @@ body{width:100%;min-width:320px;min-height:100dvh;overflow-x:hidden;padding-bott
   </div>
  </section>
 </div>
+<div class="message-actions" id="messageActions" role="dialog" aria-modal="true"><div class="message-actions-card"><h3>خيارات الرسالة</h3><button type="button" id="deleteMessageForMe">حذف لدي</button><button type="button" id="deleteMessageForEveryone" class="danger">حذف لدى الجميع</button><button type="button" id="cancelMessageActions">إلغاء</button></div></div>
 <div class="conversation-actions" id="conversationActions" role="dialog" aria-modal="true"><div class="conversation-actions-card"><h3 id="conversationActionsTitle">خيارات المحادثة</h3><button type="button" id="toggleMuteConversation">كتم المحادثة</button><button type="button" id="deleteConversation" class="danger">حذف المحادثة من قائمتي</button><button type="button" id="blockConversation" class="danger">حظر هذا المستخدم</button><button type="button" id="cancelConversationActions">إلغاء</button></div></div>
 <script>
 const $=s=>document.querySelector(s), modal=$('#adModal'), menu=$('#menuPop'), toast=$('#toast');
@@ -808,6 +810,12 @@ async function loadConversation(id,quiet=false){
   $("#visitChatProfile").addEventListener("click",()=>{closeMessagesModal();openUserProfile(data.conversation.otherId)});
   const body=$("#messagesThreadBody");
   body.innerHTML=data.messages.length?data.messages.map(renderChatMessage).join(""):'<div class="messages-empty">ابدأ أول رسالة بينكما 👋</div>';
+  let messageHoldTimer=null,longMessagePressed=false;
+  body.querySelectorAll("[data-message-id]").forEach(b=>{
+   b.addEventListener("pointerdown",()=>{longMessagePressed=false;messageHoldTimer=setTimeout(()=>{longMessagePressed=true;openMessageActions(b.dataset.messageId,b.dataset.messageMine==="1")},550)});
+   ["pointerup","pointerleave","pointercancel"].forEach(ev=>b.addEventListener(ev,()=>{if(messageHoldTimer)clearTimeout(messageHoldTimer)}));
+   b.addEventListener("contextmenu",e=>{e.preventDefault();longMessagePressed=true;openMessageActions(b.dataset.messageId,b.dataset.messageMine==="1")});
+  });
   if(quiet){$("#messageInput").value=draft;if(wasNearBottom)body.scrollTop=body.scrollHeight;else body.scrollTop=previousBody?.scrollTop||0}
   else body.scrollTop=body.scrollHeight;
   $("#messageCompose").addEventListener("submit",sendChatMessage);$("#chatImageButton").addEventListener("click",()=>$("#chatImageInput").click());$("#chatImageInput").addEventListener("change",sendChatImage);
@@ -817,10 +825,33 @@ async function loadConversation(id,quiet=false){
  }catch(e){if(!quiet)$("#messagesThread").innerHTML='<div class="messages-empty">'+escapeHtml(e.message)+'</div>'}
  finally{chatBusy=false}
 }
+let selectedMessageId=null,selectedMessageMine=false;
+function openMessageActions(messageId,isMine){
+ selectedMessageId=messageId;selectedMessageMine=isMine;
+ $("#deleteMessageForEveryone").style.display=isMine?"block":"none";
+ $("#messageActions").classList.add("open");
+}
+function closeMessageActions(){$("#messageActions").classList.remove("open");selectedMessageId=null;selectedMessageMine=false}
+$("#cancelMessageActions").addEventListener("click",closeMessageActions);
+$("#messageActions").addEventListener("click",e=>{if(e.target.id==="messageActions")closeMessageActions()});
+async function deleteChatMessage(scope){
+ const messageId=selectedMessageId,conversationId=activeConversationId;if(!messageId||!conversationId)return;
+ const question=scope==="everyone"?"سيتم حذف الرسالة لدى الجميع، ولن يستطيع أي طرف رؤيتها. هل تريد المتابعة؟":"سيتم حذف الرسالة من محادثتك فقط. هل تريد المتابعة؟";
+ if(!confirm(question))return;
+ try{
+  await apiRequest("/api/messages/"+encodeURIComponent(conversationId),{method:"DELETE",headers:{"Content-Type":"application/json"},body:JSON.stringify({messageId,scope})});
+  closeMessageActions();
+  await loadConversation(conversationId,true);
+  await loadConversations(true);
+  showToast(scope==="everyone"?"تم حذف الرسالة لدى الجميع":"تم حذف الرسالة من محادثتك");
+ }catch(e){showToast(e.message)}
+}
+$("#deleteMessageForMe").addEventListener("click",()=>deleteChatMessage("me"));
+$("#deleteMessageForEveryone").addEventListener("click",()=>deleteChatMessage("everyone"));
 function renderChatMessage(m){
  const mine=m.sender_id===accountProfile.id,isImage=String(m.body||"").startsWith("[[IMAGE]]"),value=isImage?m.body.slice(9):m.body;
  const content=isImage&&/^https:\/\/(?:api\.getpronto\.io|cdn\.getpronto\.io)\//.test(value)?'<a href="'+escapeHtml(value)+'" target="_blank" rel="noopener noreferrer"><img class="chat-image" src="'+escapeHtml(value)+'" alt="صورة مرسلة" loading="lazy"></a>':escapeHtml(value);
- return '<div class="chat-bubble '+(mine?'mine':'theirs')+'">'+content+'<small class="chat-time">'+new Date(m.created_at).toLocaleString("ar",{hour:"2-digit",minute:"2-digit",day:"numeric",month:"short"})+(m.receipt?'<span class="message-receipt '+m.receipt+'">'+(m.receipt==="sent"?'✓':'✓✓')+'</span>':'')+'</small></div>';
+ return '<div class="chat-bubble '+(mine?'mine':'theirs')+'" data-message-id="'+escapeHtml(m.id)+'" data-message-mine="'+(mine?'1':'0')+'">'+content+'<small class="chat-time">'+new Date(m.created_at).toLocaleString("ar",{hour:"2-digit",minute:"2-digit",day:"numeric",month:"short"})+(m.receipt?'<span class="message-receipt '+m.receipt+'">'+(m.receipt==="sent"?'✓':'✓✓')+'</span>':'')+'</small></div>';
 }
 async function sendChatImage(e){
  const input=e.currentTarget,file=input.files?.[0];if(!file)return;
