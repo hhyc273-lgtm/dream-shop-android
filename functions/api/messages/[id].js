@@ -18,7 +18,7 @@ export async function onRequestGet({request,env,params}) {
  if(blocked)return json({error:"لا يمكن فتح هذه المحادثة بسبب إعدادات الحظر."},403);
  await env.USERS_DB.prepare("UPDATE messages SET read_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE conversation_id=? AND sender_id<>? AND read_at IS NULL").bind(id,uid).run();
  const [rows,presence,mute]=await Promise.all([
-  env.USERS_DB.prepare("SELECT id,sender_id,body,created_at,read_at FROM messages WHERE conversation_id=? ORDER BY created_at DESC LIMIT 100").bind(id).all(),
+  env.USERS_DB.prepare("SELECT id,sender_id,body,created_at,read_at FROM messages WHERE conversation_id=? AND NOT EXISTS(SELECT 1 FROM message_hidden mh WHERE mh.message_id=messages.id AND mh.user_id=?) ORDER BY created_at DESC LIMIT 100").bind(id,uid).all(),
   env.USERS_DB.prepare("SELECT 1 AS online FROM user_presence WHERE user_id=? AND last_seen>=strftime('%Y-%m-%dT%H:%M:%fZ','now','-60 seconds')").bind(conversation.other_id).first(),
   env.USERS_DB.prepare("SELECT 1 AS muted FROM conversation_mutes WHERE user_id=? AND conversation_id=?").bind(uid,id).first()
  ]);
@@ -49,4 +49,24 @@ export async function onRequestPost({request,env,params}) {
  ]);
  const message=await env.USERS_DB.prepare("SELECT id,sender_id,body,created_at,read_at FROM messages WHERE id=?").bind(messageId).first();
  return json({success:true,message},201);
+}
+
+export async function onRequestDelete({request,env,params}) {
+ const auth=await requireUser(request,env);if(auth.error)return auth.error;
+ const uid=auth.user.user_id,id=String(params.id||"").slice(0,80);
+ const conversation=await getConversation(env.USERS_DB,id,uid);
+ if(!conversation)return json({error:"المحادثة غير موجودة."},404);
+ let data;try{data=await readJson(request)}catch{return json({error:"بيانات غير صالحة."},400)}
+ const messageId=String(data.messageId||"").slice(0,80),scope=String(data.scope||"");
+ if(!messageId||!["me","everyone"].includes(scope))return json({error:"طلب الحذف غير صالح."},400);
+ const message=await env.USERS_DB.prepare("SELECT id,sender_id FROM messages WHERE id=? AND conversation_id=? LIMIT 1").bind(messageId,id).first();
+ if(!message)return json({error:"الرسالة غير موجودة."},404);
+ if(scope==="everyone"){
+  if(message.sender_id!==uid)return json({error:"يمكنك حذف رسائلك أنت لدى الجميع فقط."},403);
+  await env.USERS_DB.prepare("DELETE FROM messages WHERE id=? AND conversation_id=?").bind(messageId,id).run();
+  await env.USERS_DB.prepare("UPDATE conversations SET last_message_at=COALESCE((SELECT MAX(created_at) FROM messages WHERE conversation_id=?),created_at) WHERE id=?").bind(id,id).run();
+ }else{
+  await env.USERS_DB.prepare("INSERT OR IGNORE INTO message_hidden(user_id,message_id) VALUES(?,?)").bind(uid,messageId).run();
+ }
+ return json({success:true});
 }
