@@ -241,8 +241,8 @@ body{width:100%;min-width:320px;min-height:100dvh;overflow-x:hidden;padding-bott
 .messages-thread-head{padding:12px 14px;border-bottom:1px solid var(--line);font-weight:bold}
 .messages-thread-body{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:9px;background:#0d1422}
 .chat-bubble{max-width:82%;padding:10px 12px;border-radius:14px;line-height:1.7;font-size:13px;overflow-wrap:anywhere;white-space:pre-wrap}
-.chat-bubble.message-enter{animation:chatMessageEnter .2s cubic-bezier(.2,.75,.25,1) both;will-change:opacity,transform}
-@keyframes chatMessageEnter{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.chat-bubble.message-enter{animation:chatMessageEnter .65s cubic-bezier(.18,.72,.22,1) both;will-change:opacity,transform}
+@keyframes chatMessageEnter{0%{opacity:0;transform:translateY(12px) scale(.985)}65%{opacity:1}100%{opacity:1;transform:translateY(0) scale(1)}}
 @media(prefers-reduced-motion:reduce){.chat-bubble.message-enter{animation:none}}
 .chat-bubble.mine{align-self:flex-start;background:#34466c;border-bottom-left-radius:4px}
 .chat-bubble.theirs{align-self:flex-end;background:#202b40;border-bottom-right-radius:4px}
@@ -840,7 +840,7 @@ async function loadConversation(id,quiet=false){
   $("#cancelReply").addEventListener("click",clearReplyTarget);
   if(quiet){$("#messageInput").value=draft;if(wasNearBottom)body.scrollTop=body.scrollHeight;else body.scrollTop=previousBody?.scrollTop||0}
   else body.scrollTop=body.scrollHeight;
-  $("#messageCompose").addEventListener("submit",sendChatMessage);$("#chatImageButton").addEventListener("click",()=>$("#chatImageInput").click());$("#chatImageInput").addEventListener("change",sendChatImage);
+  $("#messageCompose").addEventListener("submit",sendChatMessage);$("#messageCompose").querySelector("button[type=submit]").addEventListener("pointerdown",e=>e.preventDefault());$("#chatImageButton").addEventListener("click",()=>$("#chatImageInput").click());$("#chatImageInput").addEventListener("change",sendChatImage);
   $("#messagesList").querySelectorAll("[data-chat-id]").forEach(b=>b.classList.toggle("active",b.dataset.chatId===id));
   if(!quiet)$("#messageInput").focus();
   if(!quiet)loadConversations(true);
@@ -942,7 +942,7 @@ async function sendChatMessage(e){
   thread?.querySelector('[data-message-id="'+CSS.escape(tempId)+'"]')?.remove();
   if(activeConversationId===conversationId){input.value=body;if(replySnapshot)setReplyTarget(replySnapshot,pending.reply_sender_name)}
   showToast(err.message);
- }finally{chatSending=false;if(button.isConnected)button.disabled=false}
+ }finally{chatSending=false;if(button.isConnected)button.disabled=false;if(activeConversationId===conversationId)input.focus({preventScroll:true})}
 }
 async function openChatWith(userId){
  if(!accountProfile){openAuthModal();return}
