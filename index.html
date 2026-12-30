@@ -834,6 +834,7 @@ async function sendChatImage(e){
   const compressed=await compressAdImage(file);
   const uploaded=await apiRequest("/api/upload",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({image:compressed,folderName:"dream-shop-chat"})});
   await apiRequest("/api/messages/"+encodeURIComponent(conversationId),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({imageUrl:uploaded.imageUrl})});
+  chatSending=false;
   if(activeConversationId===conversationId)await loadConversation(conversationId,true);
   await loadConversations(true);
   showToast("تم إرسال الصورة");
