@@ -59,7 +59,7 @@ export async function onRequestPost({request, env}) {
    filename,
    mimetype: mimeType,
    size: binary.byteLength,
-   folderName: "dream-shop-ads"
+   folderName: data.folderName === "dream-shop-chat" ? "dream-shop-chat" : "dream-shop-ads"
   });
   const uploadUrl = presign.uploadUrl || presign.data?.uploadUrl;
   const pendingUploadId = presign.pendingUploadId || presign.data?.pendingUploadId;
