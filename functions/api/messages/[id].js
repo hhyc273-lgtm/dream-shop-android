@@ -18,7 +18,7 @@ export async function onRequestGet({request,env,params}) {
  if(blocked)return json({error:"لا يمكن فتح هذه المحادثة بسبب إعدادات الحظر."},403);
  await env.USERS_DB.prepare("UPDATE messages SET read_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE conversation_id=? AND sender_id<>? AND read_at IS NULL").bind(id,uid).run();
  const [rows,presence,mute]=await Promise.all([
-  env.USERS_DB.prepare("SELECT id,sender_id,body,created_at,read_at FROM messages WHERE conversation_id=? AND NOT EXISTS(SELECT 1 FROM message_hidden mh WHERE mh.message_id=messages.id AND mh.user_id=?) ORDER BY created_at DESC LIMIT 100").bind(id,uid).all(),
+  env.USERS_DB.prepare("SELECT messages.id,messages.sender_id,messages.body,messages.created_at,messages.read_at,messages.reply_to_id,rm.body AS reply_body,ru.username AS reply_sender_name FROM messages LEFT JOIN messages rm ON rm.id=messages.reply_to_id LEFT JOIN users ru ON ru.user_id=rm.sender_id WHERE messages.conversation_id=? AND NOT EXISTS(SELECT 1 FROM message_hidden mh WHERE mh.message_id=messages.id AND mh.user_id=?) ORDER BY messages.created_at DESC LIMIT 100").bind(id,uid).all(),
   env.USERS_DB.prepare("SELECT 1 AS online FROM user_presence WHERE user_id=? AND last_seen>=strftime('%Y-%m-%dT%H:%M:%fZ','now','-60 seconds')").bind(conversation.other_id).first(),
   env.USERS_DB.prepare("SELECT 1 AS muted FROM conversation_mutes WHERE user_id=? AND conversation_id=?").bind(uid,id).first()
  ]);
@@ -36,6 +36,8 @@ export async function onRequestPost({request,env,params}) {
  let data;try{data=await readJson(request)}catch{return json({error:"بيانات غير صالحة."},400)}
  const body=String(data.body||"").trim();
  const imageUrl=String(data.imageUrl||"").trim();
+ const replyToId=String(data.replyToId||"").slice(0,80)||null;
+ if(replyToId){const target=await env.USERS_DB.prepare("SELECT id FROM messages WHERE id=? AND conversation_id=? LIMIT 1").bind(replyToId,id).first();if(!target)return json({error:"الرسالة التي تريد الرد عليها غير موجودة."},404)}
  const validImage=!imageUrl || (()=>{try{const u=new URL(imageUrl);return u.protocol==="https:"&&(u.hostname==="api.getpronto.io"||u.hostname==="cdn.getpronto.io")&&u.pathname.length>1}catch{return false}})();
  if(!validImage)return json({error:"رابط الصورة غير صالح."},400);
  if(imageUrl&&body)return json({error:"أرسل صورة أو رسالة نصية في كل مرة."},400);
@@ -44,10 +46,10 @@ export async function onRequestPost({request,env,params}) {
  const storedBody=imageUrl?"[[IMAGE]]"+imageUrl:body;
  const messageId=newId("MSG");
  await env.USERS_DB.batch([
-  env.USERS_DB.prepare("INSERT INTO messages(id,conversation_id,sender_id,body) VALUES(?,?,?,?)").bind(messageId,id,uid,storedBody),
+  env.USERS_DB.prepare("INSERT INTO messages(id,conversation_id,sender_id,body,reply_to_id) VALUES(?,?,?,?,?)").bind(messageId,id,uid,storedBody,replyToId),
   env.USERS_DB.prepare("UPDATE conversations SET last_message_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?").bind(id)
  ]);
- const message=await env.USERS_DB.prepare("SELECT id,sender_id,body,created_at,read_at FROM messages WHERE id=?").bind(messageId).first();
+ const message=await env.USERS_DB.prepare("SELECT id,sender_id,body,created_at,read_at,reply_to_id FROM messages WHERE id=?").bind(messageId).first();
  return json({success:true,message},201);
 }
 
