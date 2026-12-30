@@ -532,7 +532,14 @@ $('#adForm').addEventListener('submit',async e=>{
  const adData={level:nums[0]?.value,skins:nums[1]?.value,upgraded:nums[2]?.value,max:nums[3]?.value,price:nums[4]?.value,description};
  submit.disabled=true;submit.textContent='جارٍ نشر الإعلان…';
  try {
-  const images=await Promise.all(files.map(compressAdImage));
+  const compressed=await Promise.all(files.map(compressAdImage));
+  const images=[];
+  for(let i=0;i<compressed.length;i++){
+   submit.textContent='جارٍ رفع الصورة '+(i+1)+' من 5…';
+   const uploaded=await apiRequest('/api/upload',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image:compressed[i]})});
+   images.push(uploaded.imageUrl);
+  }
+  submit.textContent='جارٍ حفظ الإعلان…';
   const result=await apiRequest('/api/ads',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...adData,images})});
   closeModal();form.reset();showToast('تم نشر إعلانك بنجاح');await loadMarketplaceAds();
  } catch(error){showToast(error.message||'تعذّر نشر الإعلان');}
