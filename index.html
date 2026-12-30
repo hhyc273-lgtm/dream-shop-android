@@ -837,7 +837,7 @@ async function openMessagesModal(){
  $("#messagesModal").classList.add("open");$("#messagesModal").classList.remove("thread-open");$("#messagesList").innerHTML='<div class="messages-empty">جارٍ تحميل المحادثات…</div>';$("#messagesThread").innerHTML='<div class="messages-empty">اختر محادثة من القائمة.</div>';
  await loadConversations();
  if(chatPoller)clearInterval(chatPoller);
- chatPoller=setInterval(()=>{if(document.visibilityState!=="visible"||!$("#messagesModal").classList.contains("open"))return;loadConversations(true);if(activeConversationId)loadConversation(activeConversationId,true)},2000);
+ chatPoller=setInterval(()=>{if(document.visibilityState!=="visible"||!$("#messagesModal").classList.contains("open"))return;loadConversations(true);if(activeConversationId)loadConversation(activeConversationId,true)},6000);
 }
 let selectedActionConversation=null;
 function closeConversationActions(){$("#conversationActions").classList.remove("open");selectedActionConversation=null}
@@ -1014,14 +1014,14 @@ function updateMessagesBadge(count){
  badge.textContent=n>5?"+5":String(n);badge.hidden=n===0;
 }
 async function sendPresenceHeartbeat(){if(!accountProfile||document.visibilityState==="hidden")return;try{await apiRequest("/api/presence",{method:"POST"})}catch(e){}}
-setInterval(sendPresenceHeartbeat,25000);
+setInterval(sendPresenceHeartbeat,40000);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")sendPresenceHeartbeat()});
 async function refreshUnreadBadge(){
  if(!accountProfile)return;
  try{const data=await apiRequest("/api/messages");updateMessagesBadge(data.unreadCount||0)}
  catch(e){}
 }
-setInterval(()=>{if(accountProfile&&!$("#messagesModal").classList.contains("open"))refreshUnreadBadge()},7000);
+setInterval(()=>{if(accountProfile&&!$("#messagesModal").classList.contains("open"))refreshUnreadBadge()},20000);
 
 $("#closeMessages").addEventListener("click",()=>{closeMessagesModal();returnToMarketplace()});
 
