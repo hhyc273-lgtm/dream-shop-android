@@ -301,6 +301,22 @@ body{width:100%;min-width:320px;min-height:100dvh;overflow-x:hidden;padding-bott
 .messages-modal:not(.thread-open) .messages-thread{display:none!important}
 .messages-modal.thread-open .messages-list{display:none!important}
 .messages-modal.thread-open .messages-thread{display:flex!important;width:100%!important}
+
+/* DREAM SHOP native-style confirmation replacement */
+.ds-confirm-backdrop{position:fixed;inset:0;z-index:1000;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(3,7,15,.78);backdrop-filter:blur(5px)}
+.ds-confirm-backdrop.open{display:flex;animation:dsConfirmFade .16s ease-out}
+.ds-confirm-box{width:min(100%,390px);background:linear-gradient(155deg,#202a40,#131b2c);border:1px solid #65502c;border-radius:22px;padding:23px;box-shadow:0 24px 75px #000a;text-align:right;animation:dsConfirmPop .2s ease-out}
+.ds-confirm-mark{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;background:#ffb9431c;border:1px solid #8a642c;color:var(--gold);font-size:24px;margin-bottom:14px}
+.ds-confirm-title{margin:0 0 9px;color:var(--gold);font-size:19px}
+.ds-confirm-message{margin:0;color:#d7ddec;font-size:14px;line-height:1.8}
+.ds-confirm-actions{display:flex;gap:10px;margin-top:22px}
+.ds-confirm-actions button{flex:1;min-height:46px;border:0;border-radius:12px;font:inherit;font-weight:bold;cursor:pointer}
+.ds-confirm-cancel{background:#2a354c;color:#e8edf7}
+.ds-confirm-accept{background:linear-gradient(135deg,#ffd16b,#f4a928);color:#241807}
+.ds-confirm-actions button:active{transform:scale(.98)}
+@keyframes dsConfirmFade{from{opacity:0}to{opacity:1}}
+@keyframes dsConfirmPop{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){.ds-confirm-backdrop.open,.ds-confirm-box{animation:none}}
 </style>
 </head>
 <body>
@@ -443,6 +459,16 @@ body{width:100%;min-width:320px;min-height:100dvh;overflow-x:hidden;padding-bott
   </a>
   <button type="button" class="cancel" id="closeAuthModal" style="width:100%;padding:13px;border:0;border-radius:12px">إغلاق</button>
   <p style="color:var(--muted);font-size:11px;line-height:1.7;text-align:center;margin:14px 0 0">لن نطلب منك كلمة مرور أو إنشاء بريد جديد داخل المتجر.</p>
+ </section>
+</div>
+
+
+<div class="ds-confirm-backdrop" id="dsConfirmModal" role="alertdialog" aria-modal="true" aria-labelledby="dsConfirmTitle" aria-describedby="dsConfirmMessage">
+ <section class="ds-confirm-box">
+  <div class="ds-confirm-mark" aria-hidden="true">?</div>
+  <h2 class="ds-confirm-title" id="dsConfirmTitle">تأكيد العملية</h2>
+  <p class="ds-confirm-message" id="dsConfirmMessage"></p>
+  <div class="ds-confirm-actions"><button type="button" class="ds-confirm-cancel" id="dsConfirmCancel">إلغاء</button><button type="button" class="ds-confirm-accept" id="dsConfirmAccept">تأكيد</button></div>
  </section>
 </div>
 
@@ -710,6 +736,32 @@ $("#profileEditForm").addEventListener("submit", async e => {
  } catch (error) { showToast(error.message || "تعذّر حفظ الاسم"); }
 });
 
+
+let dsConfirmResolver=null;
+function showStoreConfirm(message,options={}){
+ const modal=$("#dsConfirmModal"),accept=$("#dsConfirmAccept"),cancel=$("#dsConfirmCancel");
+ if(dsConfirmResolver)dsConfirmResolver(false);
+ $("#dsConfirmTitle").textContent=options.title||"تأكيد العملية";
+ $("#dsConfirmMessage").textContent=message;
+ accept.textContent=options.acceptText||"تأكيد";
+ cancel.textContent=options.cancelText||"إلغاء";
+ modal.classList.add("open");
+ return new Promise(resolve=>{
+  dsConfirmResolver=resolve;
+  const finish=value=>{
+   if(!dsConfirmResolver)return;
+   const done=dsConfirmResolver;dsConfirmResolver=null;
+   modal.classList.remove("open");done(value);
+  };
+  accept.onclick=()=>finish(true);
+  cancel.onclick=()=>finish(false);
+  modal.onclick=e=>{if(e.target===modal)finish(false)};
+  const onKey=e=>{if(e.key==="Escape"&&modal.classList.contains("open")){finish(false);document.removeEventListener("keydown",onKey)}};
+  document.addEventListener("keydown",onKey);
+  accept.focus();
+ });
+}
+
 async function loadMarketplaceAds() {
  try {
   const {ads}=await apiRequest("/api/ads");
@@ -721,7 +773,7 @@ async function loadMarketplaceAds() {
    const cover=pics.length?'<div aria-label="معرض صور الإعلان، اسحب يميناً أو يساراً" style="position:relative;width:100%;height:180px;border-radius:14px;overflow:hidden;background:#080d18"><div style="display:flex;width:100%;height:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:thin;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;direction:rtl">'+pics.map((src,n)=>'<div style="flex:0 0 100%;width:100%;height:100%;scroll-snap-align:start;display:grid;place-items:center"><img src="'+escapeHtml(src)+'" alt="صورة '+(n+1)+' من صور الحساب" loading="lazy" style="width:100%;height:100%;object-fit:contain;display:block"></div>').join('')+'</div><span style="position:absolute;bottom:8px;left:8px;background:rgba(0,0,0,.78);color:white;padding:5px 9px;border-radius:8px;font-size:11px;pointer-events:none">اسحب لمشاهدة الصور · '+pics.length+'</span></div>':'<div style="height:180px;border-radius:14px;background:#101625;display:grid;place-items:center;color:var(--muted)">لا توجد صورة</div>';
    return '<article style="background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:14px;min-width:0">'+cover+'<h3 style="margin:13px 0 8px">'+escapeHtml(a.title)+'</h3><p style="color:var(--muted);margin:0 0 10px">البائع: <button type="button" data-open-public-profile="'+escapeHtml(a.seller_id)+'" style="border:0;background:none;color:var(--gold);font:inherit;cursor:pointer;padding:0">'+escapeHtml(a.seller_name||"مستخدم")+'</button></p><p style="line-height:1.8;margin:0">المستوى: '+a.account_level+'<br>السكنات: '+a.skins_count+'<br>الأسلحة المطورة: '+a.upgraded_weapons+' · الماكس: '+a.max_weapons+'</p><p style="color:var(--muted);line-height:1.7">'+escapeHtml(a.description||"")+'</p><strong style="display:block;color:var(--gold);font-size:22px;margin:10px 0">'+a.price+' ₲</strong><div style="display:flex;gap:8px"><button data-buy-ad="'+escapeHtml(a.id)+'" class="submit" style="flex:1;border:0;border-radius:10px;padding:12px">شراء</button><button data-fav-ad="'+escapeHtml(a.id)+'" class="cancel" style="border:0;border-radius:10px;padding:12px">♡</button></div></article>';
   }).join("");
-  document.querySelectorAll("[data-buy-ad]").forEach(b=>b.onclick=async()=>{if(!accountProfile){openAuthModal();return}if(!confirm("تأكيد شراء الإعلان بهذا السعر؟"))return;b.disabled=true;try{const r=await apiRequest("/api/purchases",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({adId:b.dataset.buyAd})});accountProfile.balance=r.balance;renderProfile();showToast("تم الشراء بنجاح");await loadMarketplaceAds()}catch(e){showToast(e.message)}finally{b.disabled=false}});
+  document.querySelectorAll("[data-buy-ad]").forEach(b=>b.onclick=async()=>{if(!accountProfile){openAuthModal();return}if(!await showStoreConfirm("تأكيد شراء الإعلان بهذا السعر؟",{title:"تأكيد الشراء",acceptText:"شراء الآن"}))return;b.disabled=true;try{const r=await apiRequest("/api/purchases",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({adId:b.dataset.buyAd})});accountProfile.balance=r.balance;renderProfile();showToast("تم الشراء بنجاح");await loadMarketplaceAds()}catch(e){showToast(e.message)}finally{b.disabled=false}});
   document.querySelectorAll("[data-fav-ad]").forEach(b=>b.onclick=async()=>{if(!accountProfile){openAuthModal();return}try{await apiRequest("/api/favorites",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({adId:b.dataset.favAd})});showToast("تمت إضافة الإعلان إلى المفضلة")}catch(e){showToast(e.message)}});
  }catch(e){showToast("تعذّر تحميل الإعلانات");}
 }
@@ -792,7 +844,7 @@ function closeConversationActions(){$("#conversationActions").classList.remove("
 function showConversationActions(id,name,muted){selectedActionConversation=id;$("#conversationActionsTitle").textContent=name;$("#toggleMuteConversation").textContent=muted?"إلغاء كتم المحادثة":"كتم المحادثة";$("#conversationActions").classList.add("open")}
 $("#cancelConversationActions").addEventListener("click",closeConversationActions);
 $("#conversationActions").addEventListener("click",e=>{if(e.target.id==="conversationActions")closeConversationActions()});
-async function runConversationAction(action){const id=selectedActionConversation;if(!id)return;if(action==="delete"&&!confirm("سيتم إخفاء المحادثة من قائمتك فقط. هل تريد المتابعة؟"))return;if(action==="block"&&!confirm("سيُمنع هذا الحساب من مراسلتك وستُخفى المحادثة. هل تريد الحظر؟"))return;try{await apiRequest("/api/messages/actions",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action,conversationId:id})});closeConversationActions();if(action==="delete"||action==="block"){if(activeConversationId===id)showMessagesInbox();showToast(action==="delete"?"تم حذف المحادثة من قائمتك":"تم حظر المستخدم")}else showToast(action==="mute"?"تم كتم المحادثة":"تم إلغاء كتم المحادثة");await loadConversations(true)}catch(e){showToast(e.message)}}
+async function runConversationAction(action){const id=selectedActionConversation;if(!id)return;if(action==="delete"&&!await showStoreConfirm("سيتم إخفاء المحادثة من قائمتك فقط. هل تريد المتابعة؟",{title:"حذف المحادثة",acceptText:"حذف"}))return;if(action==="block"&&!await showStoreConfirm("سيُمنع هذا الحساب من مراسلتك وستُخفى المحادثة. هل تريد الحظر؟",{title:"حظر المستخدم",acceptText:"حظر"}))return;try{await apiRequest("/api/messages/actions",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action,conversationId:id})});closeConversationActions();if(action==="delete"||action==="block"){if(activeConversationId===id)showMessagesInbox();showToast(action==="delete"?"تم حذف المحادثة من قائمتك":"تم حظر المستخدم")}else showToast(action==="mute"?"تم كتم المحادثة":"تم إلغاء كتم المحادثة");await loadConversations(true)}catch(e){showToast(e.message)}}
 $("#toggleMuteConversation").addEventListener("click",()=>runConversationAction($("#toggleMuteConversation").textContent.includes("إلغاء كتم")?"unmute":"mute"));
 $("#deleteConversation").addEventListener("click",()=>runConversationAction("delete"));
 $("#blockConversation").addEventListener("click",()=>runConversationAction("block"));
@@ -996,7 +1048,7 @@ async function openProfileSection(section) {
   if(section==="ads"){
    const {ads}=await apiRequest("/api/ads?mine=1");
    showAccountPanel("إعلاناتي",ads.length?ads.map(a=>'<article style="background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:15px;margin:10px 0"><b>'+escapeHtml(a.title)+'</b><p>المستوى: '+a.account_level+' · السكنات: '+a.skins_count+' · السعر: '+a.price+' ₲</p><p style="color:var(--muted)">الحالة: '+escapeHtml(a.status)+'</p><button data-delete-ad="'+escapeHtml(a.id)+'" class="profile-edit">حذف الإعلان</button></article>').join(""):"<p>لم تنشر أي إعلانات بعد.</p>");
-   document.querySelectorAll("[data-delete-ad]").forEach(b=>b.onclick=async()=>{if(!confirm("هل تريد حذف هذا الإعلان؟"))return;try{await apiRequest("/api/ads/"+encodeURIComponent(b.dataset.deleteAd),{method:"DELETE"});showToast("تم حذف الإعلان");openProfileSection("ads")}catch(e){showToast(e.message)}});
+   document.querySelectorAll("[data-delete-ad]").forEach(b=>b.onclick=async()=>{if(!await showStoreConfirm("هل تريد حذف هذا الإعلان؟",{title:"حذف الإعلان",acceptText:"حذف"}))return;try{await apiRequest("/api/ads/"+encodeURIComponent(b.dataset.deleteAd),{method:"DELETE"});showToast("تم حذف الإعلان");openProfileSection("ads")}catch(e){showToast(e.message)}});
   } else if(section==="purchases"){
    const {purchases}=await apiRequest("/api/purchases");
    showAccountPanel("مشترياتي",purchases.length?purchases.map(p=>'<article style="background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:15px;margin:10px 0"><b>'+escapeHtml(p.title)+'</b><p>المبلغ: '+p.amount+' ₲</p><small style="color:var(--muted)">'+escapeHtml(p.created_at)+' · '+escapeHtml(p.status)+'</small></article>').join(""):"<p>لا توجد مشتريات مسجلة حتى الآن.</p>");
