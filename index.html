@@ -837,7 +837,7 @@ async function openMessagesModal(){
  $("#messagesModal").classList.add("open");$("#messagesModal").classList.remove("thread-open");$("#messagesList").innerHTML='<div class="messages-empty">جارٍ تحميل المحادثات…</div>';$("#messagesThread").innerHTML='<div class="messages-empty">اختر محادثة من القائمة.</div>';
  await loadConversations();
  if(chatPoller)clearInterval(chatPoller);
- chatPoller=setInterval(()=>{if(document.visibilityState!=="visible"||!$("#messagesModal").classList.contains("open"))return;loadConversations(true);if(activeConversationId)loadConversation(activeConversationId,true)},6000);
+ chatPoller=setInterval(()=>{if(document.visibilityState!=="visible"||!$("#messagesModal").classList.contains("open"))return;loadConversations(true);if(activeConversationId)loadConversation(activeConversationId,true)},2500);
 }
 let selectedActionConversation=null;
 function closeConversationActions(){$("#conversationActions").classList.remove("open");selectedActionConversation=null}
