@@ -815,7 +815,8 @@ async function loadConversation(id,quiet=false){
   const previousInput=quiet?$("#messageInput"):null,draft=previousInput?.value||"";
   const previousBody=quiet?$("#messagesThreadBody"):null,wasNearBottom=previousBody?previousBody.scrollHeight-previousBody.scrollTop-previousBody.clientHeight<90:true;
   const data=await apiRequest("/api/messages/"+encodeURIComponent(id));
-  if(quiet&&chatSending)return;
+  // لا تعِد بناء واجهة المحادثة أثناء الكتابة حتى لا يفقد حقل الرسالة تركيزه ويُغلق كيبورد الهاتف.
+  if(quiet&&(chatSending||document.activeElement?.id==="messageInput"))return;
   if(activeConversationId&&activeConversationId!==id)clearReplyTarget();
   activeConversationId=id;
   $("#messagesModal").classList.add("thread-open");
