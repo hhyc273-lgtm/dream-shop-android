@@ -35,7 +35,13 @@ export async function onRequestPost({request,env,params}) {
  if(blocked)return json({error:"لا يمكن إرسال رسائل بين هذين الحسابين."},403);
  let data;try{data=await readJson(request)}catch{return json({error:"بيانات غير صالحة."},400)}
  const body=String(data.body||"").trim();
- if(!body||body.length>2000)return json({error:"اكتب رسالة من حرف واحد إلى 2000 حرف."},400);
+ const imageUrl=String(data.imageUrl||"").trim();
+ const validImage=!imageUrl || (()=>{try{const u=new URL(imageUrl);return u.protocol==="https:"&&(u.hostname==="api.getpronto.io"||u.hostname==="cdn.getpronto.io")&&u.pathname.length>1}catch{return false}})();
+ if(!validImage)return json({error:"رابط الصورة غير صالح."},400);
+ if(imageUrl&&body)return json({error:"أرسل صورة أو رسالة نصية في كل مرة."},400);
+ if(imageUrl&&imageUrl.length>1000)return json({error:"رابط الصورة طويل جداً."},400);
+ if(!imageUrl&&(!body||body.length>2000))return json({error:"اكتب رسالة من حرف واحد إلى 2000 حرف."},400);
+ const storedBody=imageUrl?"[[IMAGE]]"+imageUrl:body;
  const messageId=newId("MSG");
  await env.USERS_DB.batch([
   env.USERS_DB.prepare("INSERT INTO messages(id,conversation_id,sender_id,body) VALUES(?,?,?,?)").bind(messageId,id,uid,body),
