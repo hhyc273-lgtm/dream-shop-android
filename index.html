@@ -245,6 +245,18 @@ body{width:100%;min-width:320px;min-height:100dvh;overflow-x:hidden;padding-bott
 .chat-bubble.theirs{align-self:flex-end;background:#202b40;border-bottom-right-radius:4px}
 .chat-time{display:block;color:#b7c0d4;font-size:9px;margin-top:4px;text-align:left}
 .messages-compose{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line);background:var(--panel)}
+.messages-compose{flex-wrap:wrap}
+.reply-compose-preview{display:none;flex:1 0 100%;min-width:0;align-items:center;gap:10px;background:#202b40;border-inline-start:3px solid var(--gold);border-radius:10px;padding:9px 11px}
+.reply-compose-preview.open{display:flex}
+.reply-compose-preview-text{flex:1;min-width:0;overflow:hidden}
+.reply-compose-preview-text strong{display:block;color:var(--gold);font-size:11px;margin-bottom:3px}
+.reply-compose-preview-text span{display:block;color:#cbd1e0;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.reply-compose-preview button{width:30px;height:30px;padding:0!important;background:#303b52!important;color:#fff!important;border-radius:9px!important}
+.chat-reply-quote{display:block;width:100%;text-align:right;background:#0e1422;border-inline-start:3px solid var(--gold);border-radius:8px;padding:7px 9px;margin-bottom:7px;color:#cbd1e0;font:inherit;cursor:pointer;overflow:hidden}
+.chat-reply-quote strong{display:block;color:var(--gold);font-size:11px;margin-bottom:3px}
+.chat-reply-quote span{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat-bubble.reply-highlight{outline:2px solid var(--gold);outline-offset:3px;transition:outline .2s}
+
 .chat-image-button{flex:0 0 42px;border:1px solid var(--line);border-radius:12px;background:#202b40;color:white;display:grid;place-items:center;cursor:pointer}.chat-camera-icon{width:22px;height:22px;display:block}.chat-image-button:disabled{opacity:.5}.chat-image{display:block;max-width:min(100%,260px);max-height:320px;object-fit:contain;border-radius:10px}.chat-bubble:has(.chat-image){padding:7px}
 .messages-compose textarea{flex:1;min-width:0;max-height:100px;resize:none;border:1px solid var(--line);border-radius:12px;background:#0e1422;color:white;padding:10px;font:inherit;outline:none}
 .messages-compose button{border:0;border-radius:12px;background:var(--gold);color:#211808;padding:0 17px;font:inherit;font-weight:bold;cursor:pointer}
@@ -806,17 +818,21 @@ async function loadConversation(id,quiet=false){
   if(quiet&&chatSending)return;
   activeConversationId=id;
   $("#messagesModal").classList.add("thread-open");
-  $("#messagesThread").innerHTML='<div class="messages-thread-head"><button type="button" class="messages-thread-back" id="backToMessages">→ المحادثات</button><span class="messages-thread-name">'+escapeHtml(data.conversation.otherName)+'<small class="messages-thread-status">'+(data.conversation.otherOnline?'<span class="user-online-dot"></span>متصل الآن':'غير متصل')+'</small></span><button type="button" class="messages-thread-profile" id="visitChatProfile">◉ الملف الشخصي</button></div><div class="messages-thread-body" id="messagesThreadBody"></div><form class="messages-compose" id="messageCompose"><input id="chatImageInput" type="file" accept="image/jpeg,image/png,image/webp" hidden><button type="button" id="chatImageButton" class="chat-image-button" aria-label="إرسال صورة" title="إرسال صورة"><svg class="chat-camera-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h-4L8.5 6H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-3.5L14 4Z"/><circle cx="12" cy="12.5" r="3.2"/></svg></button><textarea id="messageInput" maxlength="2000" rows="1" placeholder="اكتب رسالتك..."></textarea><button type="submit">إرسال</button></form>';
+  $("#messagesThread").innerHTML='<div class="messages-thread-head"><button type="button" class="messages-thread-back" id="backToMessages">→ المحادثات</button><span class="messages-thread-name">'+escapeHtml(data.conversation.otherName)+'<small class="messages-thread-status">'+(data.conversation.otherOnline?'<span class="user-online-dot"></span>متصل الآن':'غير متصل')+'</small></span><button type="button" class="messages-thread-profile" id="visitChatProfile">◉ الملف الشخصي</button></div><div class="messages-thread-body" id="messagesThreadBody"></div><form class="messages-compose" id="messageCompose"><div class="reply-compose-preview" id="replyComposePreview"><div class="reply-compose-preview-text"><strong id="replyComposeName"></strong><span id="replyComposeText"></span></div><button type="button" id="cancelReply" aria-label="إلغاء الرد">×</button></div><input id="chatImageInput" type="file" accept="image/jpeg,image/png,image/webp" hidden><button type="button" id="chatImageButton" class="chat-image-button" aria-label="إرسال صورة" title="إرسال صورة"><svg class="chat-camera-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h-4L8.5 6H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-3.5L14 4Z"/><circle cx="12" cy="12.5" r="3.2"/></svg></button><textarea id="messageInput" maxlength="2000" rows="1" placeholder="اكتب رسالتك..."></textarea><button type="submit">إرسال</button></form>';
   $("#backToMessages").addEventListener("click",showMessagesInbox);
   $("#visitChatProfile").addEventListener("click",()=>{closeMessagesModal();openUserProfile(data.conversation.otherId)});
   const body=$("#messagesThreadBody");
   body.innerHTML=data.messages.length?data.messages.map(renderChatMessage).join(""):'<div class="messages-empty">ابدأ أول رسالة بينكما 👋</div>';
-  let messageHoldTimer=null,longMessagePressed=false;
+  const messageLookup=new Map((data.messages||[]).map(m=>[m.id,m]));
+  let messageHoldTimer=null,swipeStart=null,longMessagePressed=false;
   body.querySelectorAll("[data-message-id]").forEach(b=>{
-   b.addEventListener("pointerdown",()=>{longMessagePressed=false;messageHoldTimer=setTimeout(()=>{longMessagePressed=true;openMessageActions(b.dataset.messageId,b.dataset.messageMine==="1")},550)});
-   ["pointerup","pointerleave","pointercancel"].forEach(ev=>b.addEventListener(ev,()=>{if(messageHoldTimer)clearTimeout(messageHoldTimer)}));
+   b.addEventListener("pointerdown",e=>{longMessagePressed=false;swipeStart={x:e.clientX,y:e.clientY};messageHoldTimer=setTimeout(()=>{longMessagePressed=true;openMessageActions(b.dataset.messageId,b.dataset.messageMine==="1")},550)});
+   b.addEventListener("pointerup",e=>{if(messageHoldTimer)clearTimeout(messageHoldTimer);if(!swipeStart||longMessagePressed)return;const dx=e.clientX-swipeStart.x,dy=e.clientY-swipeStart.y;swipeStart=null;if(Math.abs(dx)>58&&Math.abs(dx)>Math.abs(dy)*1.25){const target=messageLookup.get(b.dataset.messageId);if(target)setReplyTarget(target,data.conversation.otherName)}});
+   ["pointerleave","pointercancel"].forEach(ev=>b.addEventListener(ev,()=>{if(messageHoldTimer)clearTimeout(messageHoldTimer);swipeStart=null}));
    b.addEventListener("contextmenu",e=>{e.preventDefault();longMessagePressed=true;openMessageActions(b.dataset.messageId,b.dataset.messageMine==="1")});
   });
+  body.querySelectorAll("[data-reply-target]").forEach(q=>q.addEventListener("click",()=>jumpToMessage(q.dataset.replyTarget)));
+  $("#cancelReply").addEventListener("click",clearReplyTarget);
   if(quiet){$("#messageInput").value=draft;if(wasNearBottom)body.scrollTop=body.scrollHeight;else body.scrollTop=previousBody?.scrollTop||0}
   else body.scrollTop=body.scrollHeight;
   $("#messageCompose").addEventListener("submit",sendChatMessage);$("#chatImageButton").addEventListener("click",()=>$("#chatImageInput").click());$("#chatImageInput").addEventListener("change",sendChatImage);
@@ -860,10 +876,26 @@ $("#confirmMessageDelete").addEventListener("click",async()=>{
 });
 $("#deleteMessageForMe").addEventListener("click",()=>deleteChatMessage("me"));
 $("#deleteMessageForEveryone").addEventListener("click",()=>deleteChatMessage("everyone"));
+function replyPreviewText(body){return String(body||"").startsWith("[[IMAGE]]")?"📷 صورة":String(body||"").slice(0,120)}
 function renderChatMessage(m){
  const mine=m.sender_id===accountProfile.id,isImage=String(m.body||"").startsWith("[[IMAGE]]"),value=isImage?m.body.slice(9):m.body;
  const content=isImage&&/^https:\/\/(?:api\.getpronto\.io|cdn\.getpronto\.io)\//.test(value)?'<a href="'+escapeHtml(value)+'" target="_blank" rel="noopener noreferrer"><img class="chat-image" src="'+escapeHtml(value)+'" alt="صورة مرسلة" loading="lazy"></a>':escapeHtml(value);
- return '<div class="chat-bubble '+(mine?'mine':'theirs')+'" data-message-id="'+escapeHtml(m.id)+'" data-message-mine="'+(mine?'1':'0')+'">'+content+'<small class="chat-time">'+new Date(m.created_at).toLocaleString("ar",{hour:"2-digit",minute:"2-digit",day:"numeric",month:"short"})+(m.receipt?'<span class="message-receipt '+m.receipt+'">'+(m.receipt==="sent"?'✓':'✓✓')+'</span>':'')+'</small></div>';
+ const quote=m.reply_to_id?'<button type="button" class="chat-reply-quote" data-reply-target="'+escapeHtml(m.reply_to_id)+'"><strong>'+escapeHtml(m.reply_sender_name||"رسالة مقتبسة")+'</strong><span>'+escapeHtml(replyPreviewText(m.reply_body||""))+'</span></button>':"";
+ return '<div class="chat-bubble '+(mine?'mine':'theirs')+'" data-message-id="'+escapeHtml(m.id)+'" data-message-mine="'+(mine?'1':'0')+'">'+quote+content+'<small class="chat-time">'+new Date(m.created_at).toLocaleString("ar",{hour:"2-digit",minute:"2-digit",day:"numeric",month:"short"})+(m.receipt?'<span class="message-receipt '+m.receipt+'">'+(m.receipt==="sent"?'✓':'✓✓')+'</span>':'')+'</small></div>';
+}
+let replyTarget=null;
+function setReplyTarget(message,otherName){
+ replyTarget=message;
+ const mine=message.sender_id===accountProfile.id;
+ $("#replyComposeName").textContent=mine?"أنت":(otherName||"الطرف الآخر");
+ $("#replyComposeText").textContent=replyPreviewText(message.body);
+ $("#replyComposePreview").classList.add("open");
+ $("#messageInput").focus();
+}
+function clearReplyTarget(){replyTarget=null;const p=$("#replyComposePreview");if(p)p.classList.remove("open")}
+function jumpToMessage(id){
+ const el=document.querySelector('.chat-bubble[data-message-id="'+CSS.escape(id)+'"]');if(!el)return;
+ el.scrollIntoView({behavior:"smooth",block:"center"});el.classList.add("reply-highlight");setTimeout(()=>el.classList.remove("reply-highlight"),1400);
 }
 async function sendChatImage(e){
  const input=e.currentTarget,file=input.files?.[0];if(!file)return;
@@ -876,7 +908,7 @@ async function sendChatImage(e){
   showToast("جارٍ تجهيز الصورة…");
   const compressed=await compressAdImage(file);
   const uploaded=await apiRequest("/api/upload",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({image:compressed,folderName:"dream-shop-chat"})});
-  await apiRequest("/api/messages/"+encodeURIComponent(conversationId),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({imageUrl:uploaded.imageUrl})});
+  await apiRequest("/api/messages/"+encodeURIComponent(conversationId),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({imageUrl:uploaded.imageUrl,replyToId:replyTarget?.id||null})});clearReplyTarget();
   chatSending=false;
   if(activeConversationId===conversationId)await loadConversation(conversationId,true);
   await loadConversations(true);
@@ -889,8 +921,8 @@ async function sendChatMessage(e){
  const conversationId=activeConversationId;
  chatSending=true;button.disabled=true;
  try{
-  await apiRequest("/api/messages/"+encodeURIComponent(conversationId),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({body})});
-  input.value="";
+  await apiRequest("/api/messages/"+encodeURIComponent(conversationId),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({body,replyToId:replyTarget?.id||null})});
+  input.value="";clearReplyTarget();
   const thread=$("#messagesThreadBody");
   if(thread&&activeConversationId===conversationId){
    thread.insertAdjacentHTML("beforeend",'<div class="chat-bubble mine">'+escapeHtml(body)+'<small class="chat-time">'+new Date().toLocaleTimeString("ar",{hour:"2-digit",minute:"2-digit"})+'<span class="message-receipt sent">✓</span></small></div>');
