@@ -210,7 +210,7 @@ body{width:100%;min-width:320px;min-height:100dvh;overflow-x:hidden;padding-bott
 .user-online-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#39d98a;box-shadow:0 0 0 3px #39d98a22;margin-inline:3px;vertical-align:middle}
 .user-offline-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#778196;margin-inline:3px;vertical-align:middle}
 .conversation-muted{font-size:10px;color:var(--gold);margin-inline-start:5px}
-.message-actions{position:fixed;inset:0;z-index:95;background:#050812cc;display:none;align-items:flex-end;justify-content:center;padding:14px}.message-actions.open{display:flex}.message-actions-card{width:min(100%,480px);background:#182238;border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:0 20px 70px #000b}.message-actions-card h3{margin:3px 0 14px;color:var(--gold);font-size:16px}.message-actions-card button{display:block;width:100%;text-align:right;padding:14px;margin-top:8px;border:1px solid var(--line);border-radius:12px;background:#222f49;color:#fff;font:inherit}.message-actions-card button.danger{color:#ff9999}.chat-bubble{touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.message-actions{position:fixed;inset:0;z-index:95;background:#050812cc;display:none;align-items:flex-end;justify-content:center;padding:14px}.message-actions.open{display:flex}.message-actions-card{width:min(100%,480px);background:#182238;border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:0 20px 70px #000b}.message-actions-card h3{margin:3px 0 14px;color:var(--gold);font-size:16px}.message-actions-card button{display:block;width:100%;text-align:right;padding:14px;margin-top:8px;border:1px solid var(--line);border-radius:12px;background:#222f49;color:#fff;font:inherit}.message-actions-card button.danger{color:#ff9999}.message-delete-confirm{position:fixed;inset:0;z-index:110;background:#050812d9;display:none;align-items:center;justify-content:center;padding:18px}.message-delete-confirm.open{display:flex}.message-delete-confirm-card{width:min(100%,420px);background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:0 24px 80px #000b;text-align:center}.message-delete-confirm-card h3{margin:0 0 12px;color:var(--gold);font-size:19px}.message-delete-confirm-card p{color:#cbd1e0;line-height:1.8;margin:0 0 18px;font-size:14px}.message-delete-confirm-actions{display:flex;gap:10px}.message-delete-confirm-actions button{flex:1;border:0;border-radius:12px;padding:13px;font:inherit;font-weight:bold;cursor:pointer}.message-delete-confirm-yes{background:#b94b55;color:white}.message-delete-confirm-no{background:#29334b;color:#e5e8f0}.chat-bubble{touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .conversation-actions{position:fixed;inset:0;z-index:90;background:#050812cc;display:none;align-items:flex-end;justify-content:center;padding:14px}
 .conversation-actions.open{display:flex}
 .conversation-actions-card{width:min(100%,480px);background:#182238;border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:0 20px 70px #000b}
@@ -450,6 +450,7 @@ body{width:100%;min-width:320px;min-height:100dvh;overflow-x:hidden;padding-bott
  </section>
 </div>
 <div class="message-actions" id="messageActions" role="dialog" aria-modal="true"><div class="message-actions-card"><h3>خيارات الرسالة</h3><button type="button" id="deleteMessageForMe">حذف لدي</button><button type="button" id="deleteMessageForEveryone" class="danger">حذف لدى الجميع</button><button type="button" id="cancelMessageActions">إلغاء</button></div></div>
+<div class="message-delete-confirm" id="messageDeleteConfirm" role="dialog" aria-modal="true" aria-labelledby="messageDeleteConfirmTitle"><div class="message-delete-confirm-card"><h3 id="messageDeleteConfirmTitle">تأكيد حذف الرسالة</h3><p id="messageDeleteConfirmText"></p><div class="message-delete-confirm-actions"><button type="button" class="message-delete-confirm-yes" id="confirmMessageDelete">تأكيد الحذف</button><button type="button" class="message-delete-confirm-no" id="cancelMessageDelete">إلغاء</button></div></div></div>
 <div class="conversation-actions" id="conversationActions" role="dialog" aria-modal="true"><div class="conversation-actions-card"><h3 id="conversationActionsTitle">خيارات المحادثة</h3><button type="button" id="toggleMuteConversation">كتم المحادثة</button><button type="button" id="deleteConversation" class="danger">حذف المحادثة من قائمتي</button><button type="button" id="blockConversation" class="danger">حظر هذا المستخدم</button><button type="button" id="cancelConversationActions">إلغاء</button></div></div>
 <script>
 const $=s=>document.querySelector(s), modal=$('#adModal'), menu=$('#menuPop'), toast=$('#toast');
@@ -834,18 +835,29 @@ function openMessageActions(messageId,isMine){
 function closeMessageActions(){$("#messageActions").classList.remove("open");selectedMessageId=null;selectedMessageMine=false}
 $("#cancelMessageActions").addEventListener("click",closeMessageActions);
 $("#messageActions").addEventListener("click",e=>{if(e.target.id==="messageActions")closeMessageActions()});
-async function deleteChatMessage(scope){
- const messageId=selectedMessageId,conversationId=activeConversationId;if(!messageId||!conversationId)return;
- const question=scope==="everyone"?"سيتم حذف الرسالة لدى الجميع، ولن يستطيع أي طرف رؤيتها. هل تريد المتابعة؟":"سيتم حذف الرسالة من محادثتك فقط. هل تريد المتابعة؟";
- if(!confirm(question))return;
+let pendingMessageDeleteScope=null;
+function deleteChatMessage(scope){
+ if(!selectedMessageId||!activeConversationId)return;
+ pendingMessageDeleteScope=scope;
+ $("#messageDeleteConfirmText").textContent=scope==="everyone"?"سيتم حذف الرسالة لدى الجميع، ولن يستطيع أي طرف رؤيتها. هل تريد المتابعة؟":"سيتم حذف الرسالة من محادثتك فقط. هل تريد المتابعة؟";
+ $("#messageDeleteConfirm").classList.add("open");
+}
+function closeMessageDeleteConfirm(){ $("#messageDeleteConfirm").classList.remove("open");pendingMessageDeleteScope=null; }
+$("#cancelMessageDelete").addEventListener("click",closeMessageDeleteConfirm);
+$("#messageDeleteConfirm").addEventListener("click",e=>{if(e.target.id==="messageDeleteConfirm")closeMessageDeleteConfirm()});
+$("#confirmMessageDelete").addEventListener("click",async()=>{
+ const scope=pendingMessageDeleteScope,messageId=selectedMessageId,conversationId=activeConversationId;
+ if(!scope||!messageId||!conversationId)return;
+ const button=$("#confirmMessageDelete");button.disabled=true;button.textContent="جارٍ الحذف…";
  try{
   await apiRequest("/api/messages/"+encodeURIComponent(conversationId),{method:"DELETE",headers:{"Content-Type":"application/json"},body:JSON.stringify({messageId,scope})});
-  closeMessageActions();
+  closeMessageDeleteConfirm();closeMessageActions();
   await loadConversation(conversationId,true);
   await loadConversations(true);
   showToast(scope==="everyone"?"تم حذف الرسالة لدى الجميع":"تم حذف الرسالة من محادثتك");
  }catch(e){showToast(e.message)}
-}
+ finally{button.disabled=false;button.textContent="تأكيد الحذف"}
+});
 $("#deleteMessageForMe").addEventListener("click",()=>deleteChatMessage("me"));
 $("#deleteMessageForEveryone").addEventListener("click",()=>deleteChatMessage("everyone"));
 function renderChatMessage(m){
