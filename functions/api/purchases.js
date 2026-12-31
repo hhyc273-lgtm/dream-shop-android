@@ -1,7 +1,7 @@
 import { json, readJson, requireUser, newId } from "../_lib/market.js";
 export async function onRequestGet({request,env}) {
  const a=await requireUser(request,env);if(a.error)return a.error;
- const r=await env.USERS_DB.prepare("SELECT p.*,a.title,a.account_level FROM purchases p JOIN ads a ON a.id=p.ad_id WHERE p.buyer_id=? ORDER BY p.created_at DESC").bind(a.user.user_id).all();
+ const r=await env.USERS_DB.prepare("SELECT p.*,a.title,a.account_level,a.delivery_note_1,a.delivery_note_2 FROM purchases p JOIN ads a ON a.id=p.ad_id WHERE p.buyer_id=? ORDER BY p.created_at DESC").bind(a.user.user_id).all();
  return json({purchases:r.results||[]});
 }
 export async function onRequestPost({request,env}) {
