@@ -21,6 +21,7 @@ export async function onRequestGet({request,env}) {
 
 export async function onRequestPost({request,env}) {
  const auth=await requireUser(request,env); if(auth.error)return auth.error;
+ if(auth.user.user_id!=="DS-181CA0127232379B")return json({error:"نشر الإعلانات متاح لحساب المطوّر فقط حالياً."},403);
  const length=Number(request.headers.get("Content-Length")||0);
  if(length>20000)return json({error:"بيانات الإعلان كبيرة جداً."},413);
  let data;try{data=await request.json()}catch{return json({error:"بيانات غير صالحة."},400)}
