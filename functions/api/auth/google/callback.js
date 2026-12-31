@@ -75,15 +75,15 @@ export async function onRequestGet({ request, env }) {
       }
     }
 
-    // One-time demo credit. Deterministic transaction ID prevents duplicate grants.
-    await env.USERS_DB.batch([
-      env.USERS_DB.prepare(
-        "INSERT OR IGNORE INTO wallet_transactions (id,user_id,amount,type,reference_id,note) VALUES (?,?,100,'adjustment','welcome-demo-v1','رصيد تجريبي غير قابل للسحب')"
-      ).bind("WELCOME-" + userId, userId),
-      env.USERS_DB.prepare(
-        "UPDATE users SET balance=balance+100, updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE user_id=? AND changes()=1"
-      ).bind(userId)
-    ]);
+    // One-time demo credit. Check the INSERT result explicitly before changing balance.
+    const welcomeGrant = await env.USERS_DB.prepare(
+      "INSERT OR IGNORE INTO wallet_transactions (id,user_id,amount,type,reference_id,note) VALUES (?,?,100,'adjustment','welcome-demo-v1','رصيد تجريبي غير قابل للسحب')"
+    ).bind("WELCOME-" + userId, userId).run();
+    if (Number(welcomeGrant.meta?.changes || 0) === 1) {
+      await env.USERS_DB.prepare(
+        "UPDATE users SET balance=balance+100, updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE user_id=?"
+      ).bind(userId).run();
+    }
 
     const session = await issueSession(env.USERS_DB, userId);
     const user = await env.USERS_DB.prepare(
