@@ -23,5 +23,5 @@ export async function onRequestGet({request,env,params}) {
   ).bind(id).all()
  ]);
  const presence=await env.USERS_DB.prepare("SELECT 1 AS online FROM user_presence WHERE user_id=? AND last_seen>=strftime('%Y-%m-%dT%H:%M:%fZ','now','-60 seconds')").bind(id).first();
- return json({profile:{id:user.user_id,username:user.username,createdAt:user.created_at,isOnline:!!presence,followers:Number(counts?.followers||0),following:Number(counts?.following||0),isFollowing:!!follow,canFollow:!viewer || viewer.user_id!==id},ads:ads.results||[]});
+ return json({profile:{id:user.user_id,username:user.username,createdAt:user.created_at,isOnline:!!presence,isDeveloper:user.user_id==="DS-181CA0127232379B",followers:Number(counts?.followers||0),following:Number(counts?.following||0),isFollowing:!!follow,canFollow:!viewer || viewer.user_id!==id},ads:ads.results||[]});
 }
