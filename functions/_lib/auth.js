@@ -138,6 +138,8 @@ export async function currentUser(request, env) {
 
 export function publicUser(user) {
   return {
+    role: user.user_id === "DS-181CA0127232379B" ? "developer" : "buyer",
+    isDeveloper: user.user_id === "DS-181CA0127232379B",
     id: user.user_id,
     username: user.username,
     email: user.email,
