@@ -343,7 +343,7 @@ body{width:100%;min-width:320px;min-height:100dvh;overflow-x:hidden;padding-bott
 <header class="topbar">
  <div class="right-tools">
   <button class="icon-btn messages-launch" id="messagesBtn" type="button" aria-label="المحادثات" title="المحادثات"><svg viewBox="0 0 24 24"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-6.5A7.5 7.5 0 1 1 20 11.5Z"/><path d="M8 11h8M8 14h5"/></svg><span id="messagesBadge" class="messages-badge" hidden></span></button>
-  <button class="add-btn" id="addBtn"><span>أضف إعلانك</span><b>＋</b></button>
+  <button class="add-btn" id="addBtn" hidden><span>أضف إعلانك</span><b>＋</b></button>
  </div>
  <div class="left-tools"><button class="icon-btn" id="searchUsersBtn" type="button" aria-label="البحث عن مستخدم" title="البحث عن مستخدم"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg></button><div class="balance"><span class="coin">₲</span><span id="balance">100</span></div></div>
 
@@ -516,7 +516,7 @@ body{width:100%;min-width:320px;min-height:100dvh;overflow-x:hidden;padding-bott
 <script>
 const $=s=>document.querySelector(s), modal=$('#adModal'), menu=$('#menuPop'), toast=$('#toast');
 function showToast(msg){toast.textContent=msg;toast.classList.add('show');clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>toast.classList.remove('show'),2600)}
-function openModal(){modal.classList.add('open');menu.hidden=true}
+function openModal(){if(!accountProfile||accountProfile.id!=="DS-181CA0127232379B"||accountProfile.isDeveloper!==true){showToast("نشر الإعلانات متاح لحساب المطوّر فقط حالياً.");return}modal.classList.add('open');menu.hidden=true}
 function closeModal(){modal.classList.remove('open')}
 $('#addBtn').addEventListener('click',openModal);
 $('#closeModal').addEventListener('click',closeModal);
@@ -658,14 +658,15 @@ function renderProfile() {
  const isDeveloper = loggedIn && accountProfile.id === "DS-181CA0127232379B" && accountProfile.isDeveloper === true;
  $("#profileScreen .profile-card")?.classList.toggle("developer-card", isDeveloper);
  $("#profileScreen .profile-avatar")?.classList.toggle("developer-avatar", isDeveloper);
+ $("#addBtn").hidden = !isDeveloper;
  let nameNode=$("#profileName");
  if(nameNode){
+  nameNode.textContent = loggedIn ? accountProfile.username : "زائر";
   nameNode.classList.toggle("developer-name-line",isDeveloper);
   const oldBadge=nameNode.parentElement?.querySelector(".developer-badge");
   if(oldBadge)oldBadge.remove();
   if(isDeveloper){const badge=document.createElement("span");badge.className="developer-badge";badge.innerHTML='<svg viewBox="0 0 24 24"><path d="m12 3 2.2 5.1 5.5.5-4.2 3.6 1.3 5.4-4.8-2.9-4.8 2.9 1.3-5.4-4.2-3.6 5.5-.5z"/></svg> المطوّر';nameNode.insertAdjacentElement("afterend",badge);}
  }
- $("#profileName").textContent = loggedIn ? accountProfile.username : "زائر";
  $("#profileId").textContent = loggedIn ? "ID: " + accountProfile.id : "سجّل باستخدام Google للحصول على رقم ID ثابت";
  $("#profileEmail").textContent = loggedIn ? accountProfile.email : "";
  $("#profileBalance").textContent = loggedIn ? Number(accountProfile.balance || 0).toLocaleString("en-US") : "0";
