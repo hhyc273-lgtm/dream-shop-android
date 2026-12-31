@@ -716,6 +716,30 @@ async function loadCurrentUser() {
  if(accountProfile){refreshMySocialCounts();refreshUnreadBadge();sendPresenceHeartbeat()}else updateMessagesBadge(0);
 }
 
+// Keep the displayed wallet balance in sync across devices without a page reload.
+let balanceSyncBusy = false;
+setInterval(async () => {
+ if (!accountProfile || document.visibilityState !== "visible" || balanceSyncBusy) return;
+ balanceSyncBusy = true;
+ try {
+  const response = await fetch("/api/auth/me", { credentials: "same-origin", cache: "no-store" });
+  if (!response.ok) return;
+  const result = await response.json();
+  if (!result.user || result.user.id !== accountProfile.id) return;
+  const nextBalance = Number(result.user.balance || 0);
+  if (nextBalance !== Number(accountProfile.balance || 0)) {
+   accountProfile.balance = nextBalance;
+   renderProfile();
+   const walletBalance = $("#walletBalanceValue");
+   if (walletBalance) walletBalance.textContent = nextBalance.toLocaleString("en-US") + " ₲";
+  }
+ } catch (error) {
+  // A temporary refresh failure must not interrupt the current session.
+ } finally {
+  balanceSyncBusy = false;
+ }
+}, 3000);
+
 function openAuthModal() {
  $("#authError").textContent = "";
  $("#authError").classList.remove("show");
@@ -1090,7 +1114,7 @@ async function openProfileSection(section) {
    showAccountPanel("مشترياتي",purchases.length?purchases.map(p=>'<article style="background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:15px;margin:10px 0"><b>'+escapeHtml(p.title)+'</b><p>المبلغ: '+p.amount+' ₲</p><small style="color:var(--muted)">'+escapeHtml(p.created_at)+' · '+escapeHtml(p.status)+'</small>'+(p.delivery_note_1?'<div style="margin-top:12px;padding:12px;background:#0e1422;border:1px solid var(--line);border-radius:12px"><b style="color:var(--gold)">معلومة التسليم 1</b><p style="white-space:pre-wrap;line-height:1.7;margin:7px 0 0">'+escapeHtml(p.delivery_note_1)+'</p></div>':"")+(p.delivery_note_2?'<div style="margin-top:8px;padding:12px;background:#0e1422;border:1px solid var(--line);border-radius:12px"><b style="color:var(--gold)">معلومة التسليم 2</b><p style="white-space:pre-wrap;line-height:1.7;margin:7px 0 0">'+escapeHtml(p.delivery_note_2)+'</p></div>':"")+'</article>').join(""):"<p>لا توجد مشتريات مسجلة حتى الآن.</p>");
   } else if(section==="wallet"){
    const {balance,transactions}=await apiRequest("/api/wallet");
-   showAccountPanel("محفظتي",'<div style="background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:18px;margin-bottom:14px"><small>رصيد تجريبي — غير قابل للسحب</small><h2 style="color:var(--gold);margin:8px 0">'+balance.toLocaleString("en-US")+' ₲</h2></div>'+(transactions.length?transactions.map(t=>'<article style="border-bottom:1px solid var(--line);padding:12px 2px"><b>'+escapeHtml(t.note)+'</b><strong style="float:left;color:'+(t.amount<0?'#ff9b9b':'#9bd49b')+'">'+(t.amount>0?'+':'')+t.amount+' ₲</strong><small style="display:block;color:var(--muted);margin-top:6px">'+escapeHtml(t.created_at)+'</small></article>').join(""):"<p>لا توجد حركات مالية حتى الآن.</p>"));
+   showAccountPanel("محفظتي",'<div style="background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:18px;margin-bottom:14px"><small>رصيد تجريبي — غير قابل للسحب</small><h2 id="walletBalanceValue" style="color:var(--gold);margin:8px 0">'+balance.toLocaleString("en-US")+' ₲</h2></div>'+(transactions.length?transactions.map(t=>'<article style="border-bottom:1px solid var(--line);padding:12px 2px"><b>'+escapeHtml(t.note)+'</b><strong style="float:left;color:'+(t.amount<0?'#ff9b9b':'#9bd49b')+'">'+(t.amount>0?'+':'')+t.amount+' ₲</strong><small style="display:block;color:var(--muted);margin-top:6px">'+escapeHtml(t.created_at)+'</small></article>').join(""):"<p>لا توجد حركات مالية حتى الآن.</p>"));
   } else if(section==="favorites"){
    const {favorites}=await apiRequest("/api/favorites");
    showAccountPanel("المفضلة",favorites.length?favorites.map(a=>'<article style="background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:15px;margin:10px 0"><b>'+escapeHtml(a.title)+'</b><p>المستوى: '+a.account_level+' · السعر: '+a.price+' ₲</p><button data-remove-fav="'+escapeHtml(a.id)+'" class="profile-edit">إزالة من المفضلة</button></article>').join(""):"<p>قائمة المفضلة فارغة حالياً.</p>");
