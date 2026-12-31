@@ -458,7 +458,7 @@ body{width:100%;min-width:320px;min-height:100dvh;overflow-x:hidden;padding-bott
     <label class="field">أسلحة الماكس<input type="number" min="0" placeholder="مثلاً 3" required></label>
    </div>
    <label class="field">السعر بالعملة داخل المتجر<input type="number" min="1" placeholder="حدد السعر" required></label>
-   <label class="field">تفاصيل إضافية<textarea rows="3" placeholder="اكتب معلومات إضافية عن الحساب..."></textarea></label>
+   <label class="field">وصف الحساب<textarea rows="3" placeholder="اكتب وصفاً تفصيلياً للحساب..."></textarea></label>
    <div class="field"><div class="upload">أرفق خمس صور للحساب بالضبط<input id="photos" type="file" accept="image/*" multiple required></div></div>
    <div class="actions"><button type="button" class="cancel" id="cancelBtn">إلغاء</button><button type="submit" class="submit">متابعة نشر الإعلان</button></div>
   </form>
@@ -1085,7 +1085,7 @@ async function openProfileSection(section) {
    showAccountPanel("مشترياتي",purchases.length?purchases.map(p=>'<article style="background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:15px;margin:10px 0"><b>'+escapeHtml(p.title)+'</b><p>المبلغ: '+p.amount+' ₲</p><small style="color:var(--muted)">'+escapeHtml(p.created_at)+' · '+escapeHtml(p.status)+'</small></article>').join(""):"<p>لا توجد مشتريات مسجلة حتى الآن.</p>");
   } else if(section==="wallet"){
    const {balance,transactions}=await apiRequest("/api/wallet");
-   showAccountPanel("محفظتي",'<div style="background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:18px;margin-bottom:14px"><small>رصيدك الحالي</small><h2 style="color:var(--gold);margin:8px 0">'+balance.toLocaleString("en-US")+' ₲</h2></div>'+(transactions.length?transactions.map(t=>'<article style="border-bottom:1px solid var(--line);padding:12px 2px"><b>'+escapeHtml(t.note)+'</b><strong style="float:left;color:'+(t.amount<0?'#ff9b9b':'#9bd49b')+'">'+(t.amount>0?'+':'')+t.amount+' ₲</strong><small style="display:block;color:var(--muted);margin-top:6px">'+escapeHtml(t.created_at)+'</small></article>').join(""):"<p>لا توجد حركات مالية حتى الآن.</p>"));
+   showAccountPanel("محفظتي",'<div style="background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:18px;margin-bottom:14px"><small>رصيد تجريبي — غير قابل للسحب</small><h2 style="color:var(--gold);margin:8px 0">'+balance.toLocaleString("en-US")+' ₲</h2></div>'+(transactions.length?transactions.map(t=>'<article style="border-bottom:1px solid var(--line);padding:12px 2px"><b>'+escapeHtml(t.note)+'</b><strong style="float:left;color:'+(t.amount<0?'#ff9b9b':'#9bd49b')+'">'+(t.amount>0?'+':'')+t.amount+' ₲</strong><small style="display:block;color:var(--muted);margin-top:6px">'+escapeHtml(t.created_at)+'</small></article>').join(""):"<p>لا توجد حركات مالية حتى الآن.</p>"));
   } else if(section==="favorites"){
    const {favorites}=await apiRequest("/api/favorites");
    showAccountPanel("المفضلة",favorites.length?favorites.map(a=>'<article style="background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:15px;margin:10px 0"><b>'+escapeHtml(a.title)+'</b><p>المستوى: '+a.account_level+' · السعر: '+a.price+' ₲</p><button data-remove-fav="'+escapeHtml(a.id)+'" class="profile-edit">إزالة من المفضلة</button></article>').join(""):"<p>قائمة المفضلة فارغة حالياً.</p>");
