@@ -613,7 +613,7 @@ const serverOptions=Array.from($("#adServer").options).filter(o=>o.value);const 
   for(let i=0;i<compressed.length;i++){
    submit.textContent='جارٍ رفع الصورة '+(i+1)+' من '+compressed.length+'…';
    const uploaded=await apiRequest('/api/upload',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image:compressed[i]})});
-   images.push(uploaded.imageUrl);
+   images.push({imageUrl:uploaded.imageUrl,fileId:uploaded.fileId||null});
   }
   submit.textContent='جارٍ حفظ الإعلان…';
   const result=await apiRequest('/api/ads',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...adData,images})});
