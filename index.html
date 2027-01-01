@@ -595,6 +595,7 @@ $('#adForm').addEventListener('submit',async e=>{
  const form=e.currentTarget;
  const files=Array.from($('#photos').files);
  if(files.length<1){showToast('اختر صورة واحدة على الأقل');return}
+ if(files.length>20){showToast('يمكنك رفع 20 صورة كحد أقصى');return}
  const nums=form.querySelectorAll('input[type="number"]');
  const textareas=form.querySelectorAll('textarea');
  const description=textareas[0]?.value||'';
@@ -804,7 +805,7 @@ function showStoreConfirm(message,options={}){
  if(dsConfirmResolver)dsConfirmResolver(false);if(dsConfirmTimer){clearInterval(dsConfirmTimer);dsConfirmTimer=null}
  $("#dsConfirmTitle").textContent=options.title||"تأكيد العملية";const msg=$("#dsConfirmMessage");
  accept.textContent=options.acceptText||"تأكيد";cancel.textContent=options.cancelText||"إلغاء";
- const countdown=options.countdown===false?0:3;let remaining=countdown;
+ const countdown=options.countdown===3?3:0;let remaining=countdown;
  if(countdown){accept.disabled=true;accept.style.opacity=".55";accept.style.cursor="not-allowed";msg.innerHTML=escapeHtml(message)+'<div id="dsPurchaseCountdown" style="margin:14px auto 0;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:#54252b;border:2px solid #d66b73;color:#ffb8bd;font-size:22px;font-weight:bold">3</div>'}
  else{accept.disabled=false;accept.style.opacity="";accept.style.cursor="";msg.textContent=message}
  modal.classList.add("open");
@@ -830,7 +831,7 @@ function openAdDetails(ad){
 }
 async function purchaseMarketplaceAd(adId){
  if(!accountProfile){openAuthModal();return}
- if(!await showStoreConfirm("راجع السعر وتفاصيل الإعلان قبل إتمام الشراء.",{title:"تأكيد الشراء",acceptText:"تأكيد الشراء"}))return;
+ if(!await showStoreConfirm("راجع السعر وتفاصيل الإعلان قبل إتمام الشراء.",{title:"تأكيد الشراء",acceptText:"تأكيد الشراء",countdown:3}))return;
  const button=document.querySelector('[data-detail-buy="'+CSS.escape(adId)+'"]');if(button)button.disabled=true;
  try{const r=await apiRequest("/api/purchases",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({adId})});applyWalletBalance(r.balance,"purchase");showToast("تم الشراء بنجاح");closeAdDetails();await loadMarketplaceAds()}
  catch(e){showToast(e.message)}finally{if(button)button.disabled=false}
