@@ -341,6 +341,8 @@ body{width:100%;min-width:320px;min-height:100dvh;overflow-x:hidden;padding-bott
 /* DREAM SHOP premium wallet effects */
 .wallet-effect-host.wallet-credit{animation:walletCreditGlow 1.25s ease-out}.wallet-effect-host.wallet-debit{animation:walletDebitGlow .9s ease-out}.wallet-float-coin{position:absolute;z-index:30;top:50%;left:50%;font-size:23px;pointer-events:none;animation:walletCoinBurst 1150ms cubic-bezier(.16,.72,.28,1) forwards}.wallet-number-pop{animation:walletNumberPop .48s ease-out}
 @keyframes walletCreditGlow{0%{box-shadow:0 0 0 0 #ffc65d00}35%{box-shadow:0 0 0 5px #ffc65d55,0 0 24px #ffc65d88}100%{box-shadow:0 0 0 0 #ffc65d00}}@keyframes walletDebitGlow{0%{filter:brightness(1)}45%{filter:brightness(1.24)}100%{filter:brightness(1)}}@keyframes walletCoinBurst{0%{opacity:0;transform:translate(-50%,-30%) scale(.45)}15%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--coin-x)),calc(-50% + var(--coin-y))) scale(.8) rotate(240deg)}}@keyframes walletNumberPop{0%{transform:translateY(5px);opacity:.35}65%{transform:translateY(-2px);opacity:1}100%{transform:translateY(0)}}@media(prefers-reduced-motion:reduce){.wallet-effect-host,.wallet-float-coin,.wallet-number-pop{animation:none!important}}
+
+.ad-compact-card{position:relative;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:12px;cursor:pointer;transition:border-color .16s,transform .16s}.ad-compact-card:active{transform:scale(.99)}.ad-compact-card:focus-visible{outline:2px solid var(--gold);outline-offset:2px}.ad-compact-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}.ad-compact-head b{font-size:14px;line-height:1.5}.ad-compact-head span{color:var(--gold);font-weight:bold;white-space:nowrap;font-size:14px}.ad-compact-seller{font-size:12px;color:var(--muted);margin:7px 0}.ad-compact-seller button,.ad-detail-seller button{border:0;background:none;color:var(--gold);font:inherit;padding:0;cursor:pointer}.ad-compact-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.ad-compact-stats span{background:#101625;border:1px solid #263149;border-radius:9px;padding:7px;font-size:11px;color:var(--muted)}.ad-compact-stats b{color:var(--white);margin-right:4px}.ad-compact-hint{display:block;color:var(--gold);font-size:10px;margin-top:9px}.ad-own-label{display:inline-block;color:#e8c77d;background:#4b381c;border:1px solid #85652e;border-radius:8px;padding:7px 10px;font-size:12px}.ad-details-modal{width:min(100%,620px)}.ad-detail-gallery{display:flex;gap:9px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 0 10px;overscroll-behavior-x:contain}.ad-detail-gallery img{flex:0 0 min(82%,420px);width:min(82%,420px);height:240px;object-fit:contain;background:#090e19;border-radius:13px;scroll-snap-align:center}.ad-no-image{height:130px;display:grid;place-items:center;color:var(--muted);background:#101625;border-radius:13px}.ad-detail-seller{color:var(--muted);font-size:13px}.ad-detail-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0}.ad-detail-stats div{background:#101625;border:1px solid var(--line);border-radius:11px;padding:10px}.ad-detail-stats small{display:block;color:var(--muted);font-size:11px;margin-bottom:5px}.ad-detail-stats b{font-size:15px}.ad-detail-description-title{color:var(--gold);font-size:15px;margin:16px 0 7px}.ad-detail-description{white-space:pre-wrap;line-height:1.8;color:#d9dfed;margin:0}.ad-detail-price{display:block;color:var(--gold);font-size:22px;margin:15px 0}.ad-detail-actions{display:flex;gap:9px}.ad-detail-actions button{flex:1;border:0;border-radius:11px;padding:12px;font:inherit;font-weight:bold}.ad-detail-actions .ad-own-label{flex:1;text-align:center}
 </style>
 </head>
 <body>
@@ -434,6 +436,7 @@ body{width:100%;min-width:320px;min-height:100dvh;overflow-x:hidden;padding-bott
  <button class="nav-item" data-tab="offers" aria-label="العروض"><svg viewBox="0 0 24 24"><path d="m13 2-9 12h7l-1 8 10-13h-7z"/></svg></button>
  <button class="nav-item active" data-tab="home" aria-label="الرئيسية"><svg viewBox="0 0 24 24"><path d="m3 11 9-8 9 8M5 10v11h14V10"/></svg></button>
 </div></nav>
+<div class="modal-backdrop" id="adDetailsModal"><section class="modal ad-details-modal" role="dialog" aria-modal="true" aria-labelledby="adDetailsTitle"><div class="modal-head"><h2 id="adDetailsTitle">تفاصيل الإعلان</h2><button class="close" id="closeAdDetails" aria-label="إغلاق">×</button></div><div id="adDetailsContent"></div></section></div>
 <div class="modal-backdrop" id="adModal">
  <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
   <div class="modal-head"><h2 id="modalTitle">إضافة إعلان فري فاير</h2><button class="close" id="closeModal" aria-label="إغلاق">×</button></div>
@@ -446,11 +449,12 @@ body{width:100%;min-width:320px;min-height:100dvh;overflow-x:hidden;padding-bott
     <label class="field">الأسلحة المطوّرة<input type="number" min="0" placeholder="مثلاً 9" required></label>
     <label class="field">أسلحة الماكس<input type="number" min="0" placeholder="مثلاً 3" required></label>
    </div>
+   <label class="field">السيرفر<select id="adServer" required><option value="">اختر السيرفر</option><option>الشرق الأوسط</option><option>أوروبا</option><option>آسيا</option><option>أمريكا الشمالية</option><option>أمريكا الجنوبية</option><option>الهند</option><option>إندونيسيا</option><option>تايلاند</option><option>باكستان</option><option>بنغلادش</option><option>فيتنام</option><option>أخرى</option></select></label>
    <label class="field">السعر بالعملة داخل المتجر<input type="number" min="1" placeholder="حدد السعر" required></label>
    <label class="field">وصف الحساب<textarea rows="3" placeholder="اكتب وصفاً تفصيلياً للحساب..."></textarea></label>
    <label class="field">معلومة التسليم 1<textarea rows="2" maxlength="2000" placeholder="معلومة تظهر للمشتري بعد الشراء فقط..."></textarea></label>
    <label class="field">معلومة التسليم 2<textarea rows="2" maxlength="2000" placeholder="معلومة تظهر للمشتري بعد الشراء فقط..."></textarea></label>
-   <div class="field"><div class="upload">أرفق خمس صور للحساب بالضبط<input id="photos" type="file" accept="image/*" multiple required></div></div>
+   <div class="field"><div class="upload">أرفق صورة واحدة على الأقل، ويمكنك إضافة المزيد<input id="photos" type="file" accept="image/*" multiple required></div></div>
    <div class="actions"><button type="button" class="cancel" id="cancelBtn">إلغاء</button><button type="submit" class="submit">متابعة نشر الإعلان</button></div>
   </form>
  </section>
@@ -567,7 +571,7 @@ function refreshMenuAccountLabel(){
  const accountButton=menu.querySelector('[data-section="الحساب"]');
  if(accountButton) accountButton.textContent=accountProfile?'تسجيل الخروج':'تسجيل الدخول';
 }
-$('#photos').addEventListener('change',e=>{const n=e.target.files.length;e.target.setCustomValidity(n!==5?'يرجى اختيار خمس صور بالضبط':'');if(n===5)showToast('تم اختيار الصور الخمس بنجاح');else if(n>0)showToast('اختر خمس صور بالضبط، وليس '+n);});
+$('#photos').addEventListener('change',e=>{const n=e.target.files.length;e.target.setCustomValidity(n<1?'يرجى اختيار صورة واحدة على الأقل':'');if(n>=1)showToast('تم اختيار '+n+' صورة');});
 async function compressAdImage(file) {
  const bitmap=await createImageBitmap(file),canvas=document.createElement("canvas");
  const maxSide=1200,scale=Math.min(1,maxSide/Math.max(bitmap.width,bitmap.height));
@@ -590,7 +594,7 @@ $('#adForm').addEventListener('submit',async e=>{
  e.preventDefault();
  const form=e.currentTarget;
  const files=Array.from($('#photos').files);
- if(files.length!==5){showToast('اختر خمس صور بالضبط');return}
+ if(files.length<1){showToast('اختر صورة واحدة على الأقل');return}
  const nums=form.querySelectorAll('input[type="number"]');
  const textareas=form.querySelectorAll('textarea');
  const description=textareas[0]?.value||'';
@@ -598,13 +602,13 @@ $('#adForm').addEventListener('submit',async e=>{
  const deliveryNote2=textareas[2]?.value.trim()||'';
  const submit=form.querySelector('button[type="submit"]');
  if(!submit){showToast('تعذّر العثور على زر النشر، حدّث الصفحة وحاول مجدداً');return}
- const adData={level:nums[0]?.value,skins:nums[1]?.value,upgraded:nums[2]?.value,max:nums[3]?.value,price:nums[4]?.value,description,deliveryNote1,deliveryNote2};
+ const adData={level:nums[0]?.value,skins:nums[1]?.value,upgraded:nums[2]?.value,max:nums[3]?.value,price:nums[4]?.value,server:$('#adServer').value,description,deliveryNote1,deliveryNote2};
  submit.disabled=true;submit.textContent='جارٍ نشر الإعلان…';
  try {
   const compressed=await Promise.all(files.map(compressAdImage));
   const images=[];
   for(let i=0;i<compressed.length;i++){
-   submit.textContent='جارٍ رفع الصورة '+(i+1)+' من 5…';
+   submit.textContent='جارٍ رفع الصورة '+(i+1)+' من '+compressed.length+'…';
    const uploaded=await apiRequest('/api/upload',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image:compressed[i]})});
    images.push(uploaded.imageUrl);
   }
@@ -794,51 +798,55 @@ $("#profileEditForm").addEventListener("submit", async e => {
 });
 
 
-let dsConfirmResolver=null;
+let dsConfirmResolver=null,dsConfirmTimer=null;
 function showStoreConfirm(message,options={}){
  const modal=$("#dsConfirmModal"),accept=$("#dsConfirmAccept"),cancel=$("#dsConfirmCancel");
- if(dsConfirmResolver)dsConfirmResolver(false);
- $("#dsConfirmTitle").textContent=options.title||"تأكيد العملية";
- $("#dsConfirmMessage").textContent=message;
- accept.textContent=options.acceptText||"تأكيد";
- cancel.textContent=options.cancelText||"إلغاء";
+ if(dsConfirmResolver)dsConfirmResolver(false);if(dsConfirmTimer){clearInterval(dsConfirmTimer);dsConfirmTimer=null}
+ $("#dsConfirmTitle").textContent=options.title||"تأكيد العملية";const msg=$("#dsConfirmMessage");
+ accept.textContent=options.acceptText||"تأكيد";cancel.textContent=options.cancelText||"إلغاء";
+ const countdown=options.countdown===false?0:3;let remaining=countdown;
+ if(countdown){accept.disabled=true;accept.style.opacity=".55";accept.style.cursor="not-allowed";msg.innerHTML=escapeHtml(message)+'<div id="dsPurchaseCountdown" style="margin:14px auto 0;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:#54252b;border:2px solid #d66b73;color:#ffb8bd;font-size:22px;font-weight:bold">3</div>'}
+ else{accept.disabled=false;accept.style.opacity="";accept.style.cursor="";msg.textContent=message}
  modal.classList.add("open");
- return new Promise(resolve=>{
-  dsConfirmResolver=resolve;
-  const finish=value=>{
-   if(!dsConfirmResolver)return;
-   const done=dsConfirmResolver;dsConfirmResolver=null;
-   modal.classList.remove("open");done(value);
-  };
-  accept.onclick=()=>finish(true);
-  cancel.onclick=()=>finish(false);
-  modal.onclick=e=>{if(e.target===modal)finish(false)};
-  const onKey=e=>{if(e.key==="Escape"&&modal.classList.contains("open")){finish(false);document.removeEventListener("keydown",onKey)}};
-  document.addEventListener("keydown",onKey);
-  accept.focus();
- });
+ return new Promise(resolve=>{dsConfirmResolver=resolve;const finish=value=>{if(!dsConfirmResolver)return;if(dsConfirmTimer){clearInterval(dsConfirmTimer);dsConfirmTimer=null}const done=dsConfirmResolver;dsConfirmResolver=null;accept.disabled=false;accept.style.opacity="";accept.style.cursor="";modal.classList.remove("open");done(value)};
+ accept.onclick=()=>{if(!accept.disabled)finish(true)};cancel.onclick=()=>finish(false);modal.onclick=e=>{if(e.target===modal)finish(false)};
+ if(countdown)dsConfirmTimer=setInterval(()=>{remaining--;const node=$("#dsPurchaseCountdown");if(remaining>0){if(node)node.textContent=remaining}else{clearInterval(dsConfirmTimer);dsConfirmTimer=null;if(node)node.textContent="✓";accept.disabled=false;accept.style.opacity="";accept.style.cursor="pointer"}},1000);
+ const onKey=e=>{if(e.key==="Escape"&&modal.classList.contains("open")){finish(false);document.removeEventListener("keydown",onKey)}};document.addEventListener("keydown",onKey);accept.focus()});
 }
 
 let marketplaceAdsFingerprint=null,marketplaceAdsRefreshBusy=false;
-async function loadMarketplaceAds(silent=false) {
- try {
-  const {ads}=await apiRequest("/api/ads");
-  const fingerprint=JSON.stringify(ads);
-  if(fingerprint===marketplaceAdsFingerprint)return;
-  marketplaceAdsFingerprint=fingerprint;
-  const root=$("#listing");
-  if(!ads.length){root.innerHTML='<div style="background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:28px;text-align:center;color:var(--muted)">لا توجد إعلانات منشورة حالياً. كن أول من ينشر إعلاناً!</div>';return;}
-  root.style.cssText="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px;width:100%;max-width:100%;";
-  root.innerHTML=ads.map((a,i)=>{
-   const pics=String(a.images||"").split("|").filter(Boolean);
-   const cover=pics.length?'<div aria-label="معرض صور الإعلان، اسحب يميناً أو يساراً" style="position:relative;width:100%;height:180px;border-radius:14px;overflow:hidden;background:#080d18"><div style="display:flex;width:100%;height:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:thin;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;direction:rtl">'+pics.map((src,n)=>'<div style="flex:0 0 100%;width:100%;height:100%;scroll-snap-align:start;display:grid;place-items:center"><img src="'+escapeHtml(src)+'" alt="صورة '+(n+1)+' من صور الحساب" loading="lazy" style="width:100%;height:100%;object-fit:contain;display:block"></div>').join('')+'</div><span style="position:absolute;bottom:8px;left:8px;background:rgba(0,0,0,.78);color:white;padding:5px 9px;border-radius:8px;font-size:11px;pointer-events:none">اسحب لمشاهدة الصور · '+pics.length+'</span></div>':'<div style="height:180px;border-radius:14px;background:#101625;display:grid;place-items:center;color:var(--muted)">لا توجد صورة</div>';
-   return '<article style="background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:14px;min-width:0">'+cover+'<h3 style="margin:13px 0 8px">'+escapeHtml(a.title)+'</h3><p style="color:var(--muted);margin:0 0 10px">البائع: <button type="button" data-open-public-profile="'+escapeHtml(a.seller_id)+'" style="border:0;background:none;color:var(--gold);font:inherit;cursor:pointer;padding:0">'+escapeHtml(a.seller_name||"مستخدم")+'</button></p><p style="line-height:1.8;margin:0">المستوى: '+a.account_level+'<br>السكنات: '+a.skins_count+'<br>الأسلحة المطورة: '+a.upgraded_weapons+' · الماكس: '+a.max_weapons+'</p><p style="color:var(--muted);line-height:1.7">'+escapeHtml(a.description||"")+'</p><strong style="display:block;color:var(--gold);font-size:22px;margin:10px 0">'+a.price+' ₲</strong><div style="display:flex;gap:8px"><button data-buy-ad="'+escapeHtml(a.id)+'" class="submit" style="flex:1;border:0;border-radius:10px;padding:12px">شراء</button><button data-fav-ad="'+escapeHtml(a.id)+'" class="cancel" style="border:0;border-radius:10px;padding:12px">♡</button></div></article>';
-  }).join("");
-  document.querySelectorAll("[data-buy-ad]").forEach(b=>b.onclick=async()=>{if(!accountProfile){openAuthModal();return}if(!await showStoreConfirm("تأكيد شراء الإعلان بهذا السعر؟",{title:"تأكيد الشراء",acceptText:"شراء الآن"}))return;b.disabled=true;try{const r=await apiRequest("/api/purchases",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({adId:b.dataset.buyAd})});applyWalletBalance(r.balance,"purchase");showToast("تم الشراء بنجاح");await loadMarketplaceAds()}catch(e){showToast(e.message)}finally{b.disabled=false}});
-  document.querySelectorAll("[data-fav-ad]").forEach(b=>b.onclick=async()=>{if(!accountProfile){openAuthModal();return}try{await apiRequest("/api/favorites",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({adId:b.dataset.favAd})});showToast("تمت إضافة الإعلان إلى المفضلة")}catch(e){showToast(e.message)}});
- }catch(e){if(!silent)showToast("تعذّر تحميل الإعلانات");}
+function closeAdDetails(){$("#adDetailsModal").classList.remove("open")}
+$("#closeAdDetails").addEventListener("click",closeAdDetails);
+$("#adDetailsModal").addEventListener("click",e=>{if(e.target.id==="adDetailsModal")closeAdDetails()});
+function openAdDetails(ad){
+ const pics=String(ad.images||"").split("|").filter(Boolean),gallery=pics.length?'<div class="ad-detail-gallery">'+pics.map((src,i)=>'<img src="'+escapeHtml(src)+'" alt="صورة الإعلان '+(i+1)+'" loading="lazy">').join("")+'</div>':'<div class="ad-no-image">لا توجد صور مرفقة</div>';
+ const isMine=!!accountProfile&&accountProfile.id===ad.seller_id;
+ $("#adDetailsTitle").textContent=ad.title||"تفاصيل الإعلان";
+ $("#adDetailsContent").innerHTML=gallery+'<p class="ad-detail-seller">البائع: <button type="button" data-detail-seller="'+escapeHtml(ad.seller_id)+'">'+escapeHtml(ad.seller_name||"مستخدم")+'</button></p><div class="ad-detail-stats"><div><small>المستوى</small><b>'+Number(ad.account_level||0)+'</b></div><div><small>السكنات</small><b>'+Number(ad.skins_count||0)+'</b></div><div><small>الأسلحة المطوّرة</small><b>'+Number(ad.upgraded_weapons||0)+'</b></div><div><small>أسلحة الماكس</small><b>'+Number(ad.max_weapons||0)+'</b></div><div><small>السيرفر</small><b>'+escapeHtml(ad.server||"غير محدد")+'</b></div></div><h3 class="ad-detail-description-title">وصف الحساب</h3><p class="ad-detail-description">'+escapeHtml(ad.description||"لا يوجد وصف إضافي.")+'</p><strong class="ad-detail-price">'+Number(ad.price||0).toLocaleString("en-US")+' ₲</strong><div class="ad-detail-actions">'+(isMine?'<span class="ad-own-label">هذا إعلانك</span>':'<button type="button" class="submit" data-detail-buy="'+escapeHtml(ad.id)+'">شراء</button>')+'<button type="button" class="cancel" id="detailFavorite">♡ المفضلة</button></div>';
+ $("#adDetailsModal").classList.add("open");
+ $("#adDetailsContent").querySelector("[data-detail-seller]")?.addEventListener("click",()=>{closeAdDetails();openUserProfile(ad.seller_id)});
+ $("#adDetailsContent").querySelector("[data-detail-buy]")?.addEventListener("click",()=>purchaseMarketplaceAd(ad.id));
+ $("#detailFavorite")?.addEventListener("click",async()=>{if(!accountProfile){openAuthModal();return}try{await apiRequest("/api/favorites",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({adId:ad.id})});showToast("تمت إضافة الإعلان إلى المفضلة")}catch(e){showToast(e.message)}});
 }
-
+async function purchaseMarketplaceAd(adId){
+ if(!accountProfile){openAuthModal();return}
+ if(!await showStoreConfirm("راجع السعر وتفاصيل الإعلان قبل إتمام الشراء.",{title:"تأكيد الشراء",acceptText:"تأكيد الشراء"}))return;
+ const button=document.querySelector('[data-detail-buy="'+CSS.escape(adId)+'"]');if(button)button.disabled=true;
+ try{const r=await apiRequest("/api/purchases",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({adId})});applyWalletBalance(r.balance,"purchase");showToast("تم الشراء بنجاح");closeAdDetails();await loadMarketplaceAds()}
+ catch(e){showToast(e.message)}finally{if(button)button.disabled=false}
+}
+async function loadMarketplaceAds(silent=false) {
+ try{
+  const {ads}=await apiRequest("/api/ads"),fingerprint=JSON.stringify(ads);
+  if(fingerprint===marketplaceAdsFingerprint)return;marketplaceAdsFingerprint=fingerprint;window.marketplaceAdsCache=ads;
+  const root=$("#listing");
+  if(!ads.length){root.innerHTML='<div style="background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:28px;text-align:center;color:var(--muted)">لا توجد إعلانات منشورة حالياً. كن أول من ينشر إعلاناً!</div>';return}
+  root.style.cssText="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;width:100%;max-width:100%";
+  root.innerHTML=ads.map(a=>{const mine=!!accountProfile&&accountProfile.id===a.seller_id;return '<article class="ad-compact-card" data-open-ad="'+escapeHtml(a.id)+'" tabindex="0" role="button" aria-label="عرض تفاصيل الإعلان"><div class="ad-compact-head"><b>'+escapeHtml(a.title)+'</b><span>'+Number(a.price||0).toLocaleString("en-US")+' ₲</span></div><p class="ad-compact-seller">البائع: <button type="button" data-open-public-profile="'+escapeHtml(a.seller_id)+'">'+escapeHtml(a.seller_name||"مستخدم")+'</button></p><div class="ad-compact-stats"><span>السكنات <b>'+Number(a.skins_count||0)+'</b></span><span>فل <b>'+Number(a.account_level||0)+'</b></span><span>أسلحة مطوّرة <b>'+Number(a.upgraded_weapons||0)+'</b></span><span>ماكس <b>'+Number(a.max_weapons||0)+'</b></span></div><small class="ad-compact-hint">اضغط لعرض التفاصيل والصور</small>'+(mine?'<span class="ad-own-label">إعلانك</span>':'')+'</article>'}).join("");
+  root.querySelectorAll("[data-open-ad]").forEach(card=>{const open=()=>{const ad=window.marketplaceAdsCache?.find(x=>x.id===card.dataset.openAd);if(ad)openAdDetails(ad)};card.addEventListener("click",e=>{if(e.target.closest("[data-open-public-profile]"))return;open()});card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open()}})});
+  root.querySelectorAll("[data-open-public-profile]").forEach(b=>b.addEventListener("click",e=>{e.stopPropagation();openUserProfile(b.dataset.openPublicProfile)}));
+ }catch(e){if(!silent)showToast("تعذّر تحميل الإعلانات")}
+}
 async function refreshMarketplaceAds(){
  if(marketplaceAdsRefreshBusy||document.visibilityState!=="visible")return;
  const listing=$("#listing");
