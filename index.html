@@ -357,22 +357,7 @@ body{width:100%;min-width:320px;min-height:100dvh;overflow-x:hidden;padding-bott
  </div>
 </header>
 <main class="page">
- <section class="listing" id="listing">
-  <div class="cover">
-   <span class="verified" title="حساب موثّق"><svg viewBox="0 0 24 24"><path d="M12 2 20 5v6c0 5-3.5 8.5-8 11-4.5-2.5-8-6-8-11V5l8-3Z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></svg></span>
-  </div>
-  <div class="listing-body">
-   <div class="stats">
-    <div class="stat"><span>9</span><svg viewBox="0 0 24 24"><path d="M3 13h7l3-4h8v4h-5l-2 3h-4v4H7v-4H3z"/></svg></div>
-    <div class="stat"><span>148</span><svg viewBox="0 0 24 24"><path d="m8 3 4 3 4-3 5 3-3 5-2-1v11H8V10l-2 1-3-5 5-3Z"/></svg></div>
-    <div class="stat"><span>72</span><svg viewBox="0 0 24 24"><path d="m12 2.5 3 6.2 6.8 1-4.9 4.8 1.2 6.8-6.1-3.2-6.1 3.2 1.2-6.8-4.9-4.8 6.8-1z"/></svg></div>
-   </div>
-   <div class="purchase">
-    <button class="cart" id="cartBtn" aria-label="شراء الإعلان"><svg viewBox="0 0 24 24"><path d="M2 3h2l2.5 12.5h12L21 7H5"/><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/></svg></button>
-    <div class="price"><span>850</span><span class="coin">₲</span></div>
-   </div>
-  </div>
- </section>
+ <section class="listing" id="listing" aria-live="polite" aria-busy="true"></section>
  <section class="topup-screen" id="topupScreen"><div class="topup-heading"><h1>شحن جواهر فري فاير</h1><p>اختر باقة الجواهر وأدخل رقم اللاعب للشحن</p></div><div class="player-id-box"><label for="playerId">أدخل ID حسابك في فري فاير</label><input id="playerId" type="text" inputmode="numeric" autocomplete="off" maxlength="20" placeholder="مثال: 123456789"></div><h2 class="topup-label">اختر باقة الجواهر</h2><div class="diamond-grid" id="diamondGrid"><button class="diamond-card selected" type="button" data-diamonds="100" data-price="1"><span class="selected-mark">✓</span><span class="diamond-art"><svg viewBox="0 0 100 75" aria-hidden="true"><path d="M27 8 73 8 92 29 50 68 8 29Z" fill="#55c9ff" stroke="#a8eaff" stroke-width="2"/><path d="M27 8 39 29 50 68 8 29Z" fill="#b5edff"/><path d="M73 8 61 29 50 68 92 29Z" fill="#168edb"/><path d="M8 29h84M27 8l12 21h22L73 8" fill="none" stroke="#e4f8ff" stroke-width="2"/></svg></span><span class="diamond-count">100</span><span class="diamond-word">جوهرة</span><span class="diamond-price"><span>1</span><span class="coin">₲</span></span></button>
 <button class="diamond-card" type="button" data-diamonds="500" data-price="5"><span class="selected-mark">✓</span><span class="diamond-art"><svg viewBox="0 0 100 75" aria-hidden="true"><path d="M27 8 73 8 92 29 50 68 8 29Z" fill="#55c9ff" stroke="#a8eaff" stroke-width="2"/><path d="M27 8 39 29 50 68 8 29Z" fill="#b5edff"/><path d="M73 8 61 29 50 68 92 29Z" fill="#168edb"/><path d="M8 29h84M27 8l12 21h22L73 8" fill="none" stroke="#e4f8ff" stroke-width="2"/><path d="M14 19 4 12m82 5 8-8" stroke="#70d9ff" stroke-width="3" stroke-linecap="round"/></svg></span><span class="diamond-count">500</span><span class="diamond-word">جوهرة</span><span class="diamond-price"><span>5</span><span class="coin">₲</span></span></button>
 <button class="diamond-card" type="button" data-diamonds="1000" data-price="10"><span class="selected-mark">✓</span><span class="diamond-art"><svg viewBox="0 0 100 75" aria-hidden="true"><path d="M27 8 73 8 92 29 50 68 8 29Z" fill="#55c9ff" stroke="#a8eaff" stroke-width="2"/><path d="M27 8 39 29 50 68 8 29Z" fill="#b5edff"/><path d="M73 8 61 29 50 68 92 29Z" fill="#168edb"/><path d="M8 29h84M27 8l12 21h22L73 8" fill="none" stroke="#e4f8ff" stroke-width="2"/><path d="m18 8 4-6m56 6 5-6" stroke="#70d9ff" stroke-width="3" stroke-linecap="round"/></svg></span><span class="diamond-count">1,000</span><span class="diamond-word">جوهرة</span><span class="diamond-price"><span>10</span><span class="coin">₲</span></span></button>
