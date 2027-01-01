@@ -15,6 +15,7 @@ export async function onRequestPost({request,env}) {
    env.USERS_DB.prepare("UPDATE users SET balance=balance-(SELECT amount FROM purchases WHERE id=?) WHERE user_id=? AND EXISTS(SELECT 1 FROM purchases WHERE id=?)").bind(purchaseId,buyer,purchaseId),
    env.USERS_DB.prepare("UPDATE users SET balance=balance+(SELECT amount FROM purchases WHERE id=?) WHERE user_id=(SELECT seller_id FROM purchases WHERE id=?) AND EXISTS(SELECT 1 FROM purchases WHERE id=?)").bind(purchaseId,purchaseId,purchaseId),
    env.USERS_DB.prepare("UPDATE ads SET status='sold',updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=(SELECT ad_id FROM purchases WHERE id=?) AND EXISTS(SELECT 1 FROM purchases WHERE id=?)").bind(purchaseId,purchaseId),
+   env.USERS_DB.prepare("INSERT INTO image_cleanup_queue(id,file_id,ad_id,run_after,status,attempts,created_at) SELECT 'CLN-'||lower(hex(randomblob(12))),file_id,ad_id,datetime('now','+1 hour'),'pending',0,strftime('%Y-%m-%dT%H:%M:%fZ','now') FROM ad_images WHERE ad_id=(SELECT ad_id FROM purchases WHERE id=?) AND file_id IS NOT NULL AND EXISTS(SELECT 1 FROM purchases WHERE id=?)").bind(purchaseId,purchaseId),
    env.USERS_DB.prepare("INSERT INTO wallet_transactions(id,user_id,amount,type,reference_id,note) SELECT ?,buyer_id,-amount,'purchase',id,'شراء إعلان' FROM purchases WHERE id=?").bind(newId("TX"),purchaseId),
    env.USERS_DB.prepare("INSERT INTO wallet_transactions(id,user_id,amount,type,reference_id,note) SELECT ?,seller_id,amount,'sale',id,'بيع إعلان' FROM purchases WHERE id=?").bind(newId("TX"),purchaseId)
   ]);
