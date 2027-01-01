@@ -20,7 +20,7 @@ export async function onRequestPatch({ request, env }) {
   ).bind(username, user.user_id).run();
 
   const updated = await env.USERS_DB.prepare(
-    "SELECT user_id, username, email, balance, created_at FROM users WHERE user_id = ?"
+    "SELECT u.user_id,u.username,u.email,u.balance,u.created_at,us.language,us.bio,us.avatar_url FROM users u LEFT JOIN user_settings us ON us.user_id=u.user_id WHERE u.user_id = ?"
   ).bind(user.user_id).first();
 
   return json({ user: publicUser(updated) });
