@@ -158,7 +158,7 @@ body{width:100%;min-width:320px;min-height:100dvh;overflow-x:hidden;padding-bott
 .profile-screen.visible{display:block}
 .profile-card{background:var(--panel);border:1px solid var(--line);border-radius:19px;padding:19px;margin-bottom:13px}
 .profile-identity{display:flex;align-items:center;gap:13px}
-.profile-avatar{width:62px;height:62px;flex:0 0 62px;border-radius:50%;display:grid;place-items:center;background:#30394b;color:var(--gold);border:1px solid #65502c;overflow:hidden;padding:0;cursor:pointer}.profile-avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.profile-avatar{width:62px;height:62px;flex:0 0 62px;border-radius:50%;display:grid;place-items:center;background:#30394b;color:var(--gold);border:1px solid #65502c;overflow:hidden;padding:0;cursor:pointer}.profile-avatar img{width:100%;height:100%;object-fit:contain;display:block;background:#0e1422}.profile-avatar{position:relative}.profile-avatar::after{content:"+";position:absolute;right:-1px;bottom:-1px;width:23px;height:23px;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:#211808;border:2px solid var(--panel);font-size:19px;font-weight:bold;line-height:1;box-shadow:0 2px 8px #0008}
 .profile-avatar svg{width:31px;height:31px;stroke:currentColor;fill:none;stroke-width:1.7}
 .profile-name{font-size:19px;font-weight:bold;margin-bottom:5px;overflow-wrap:anywhere}
 .profile-id{font-size:11px;color:var(--muted);direction:ltr;text-align:right}
@@ -287,11 +287,11 @@ body{width:100%;min-width:320px;min-height:100dvh;overflow-x:hidden;padding-bott
 .messages-empty button{margin-top:12px;border:0;border-radius:10px;background:#29334b;color:white;padding:10px 14px;font:inherit}
 @media(max-width:560px){.messages-list{padding:10px}.messages-list-item{padding:10px;font-size:12px}.messages-thread-head{padding:10px;font-size:13px}.chat-bubble{max-width:90%}.messages-compose button{padding:0 12px}.messages-top{padding-inline:12px}}
 /* Public user profiles, search and followers */
-.public-profile-screen{display:none;width:100%;max-width:760px;margin:16px auto 40px;padding:0 clamp(14px,4vw,28px)}
+.profile-image-viewer{display:none;position:fixed;inset:0;z-index:60;background:rgba(3,7,16,.94);align-items:center;justify-content:center;padding:22px}.profile-image-viewer.open{display:flex}.profile-image-viewer img{display:block;width:auto;height:auto;max-width:94vw;max-height:86vh;object-fit:contain;border-radius:14px;box-shadow:0 18px 70px #000b}.profile-image-close{position:absolute;top:18px;left:18px;width:44px;height:44px;border:1px solid #ffffff33;border-radius:50%;background:#202a40;color:white;font-size:28px;cursor:pointer}.public-profile-screen{display:none;width:100%;max-width:760px;margin:16px auto 40px;padding:0 clamp(14px,4vw,28px)}
 .public-profile-screen.visible{display:block}
 .public-user-card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:19px;margin-bottom:14px}
 .public-user-head{display:flex;align-items:center;gap:13px}
-.public-user-avatar{width:62px;height:62px;flex:0 0 62px;border-radius:50%;display:grid;place-items:center;background:#30394b;color:var(--gold);font-size:25px;font-weight:bold;border:1px solid #65502c}
+.public-user-avatar{width:62px;height:62px;flex:0 0 62px;border-radius:50%;display:grid;place-items:center;background:#30394b;color:var(--gold);font-size:25px;font-weight:bold;border:1px solid #65502c;overflow:hidden}.public-user-avatar img{width:100%;height:100%;object-fit:contain;border-radius:50%;display:block;background:#0e1422}.public-user-avatar:has(img){cursor:zoom-in}
 .public-user-name{font-size:20px;font-weight:bold;overflow-wrap:anywhere}
 .public-user-id{direction:ltr;text-align:right;color:var(--muted);font-size:11px;margin-top:5px}
 .public-user-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:17px}
@@ -464,6 +464,7 @@ body{width:100%;min-width:320px;min-height:100dvh;overflow-x:hidden;padding-bott
 <div class="profile-edit-modal" id="profileEditModal"><div class="profile-edit-box"><h3>تعديل الملف الشخصي</h3><form id="profileEditForm"><label class="field" style="margin:0 0 12px">الاسم الذي سيظهر للآخرين<input id="displayNameInput" maxlength="24" minlength="2" placeholder="اكتب اسمك" required></label><label class="field" style="margin:0 0 12px">اكتب ما تريد أن يظهر في ملفك الشخصي<textarea id="profileBioInput" rows="4" maxlength="500" placeholder="رسالة ترحيب، عبارة تحبها، أو أي كلام تريد مشاركته..."></textarea></label><div class="actions"><button type="button" class="cancel" id="cancelProfileEdit">إلغاء</button><button type="submit" class="submit">حفظ التعديلات</button></div></form></div></div>
 
 
+<div class="profile-image-viewer" id="profileImageViewer" role="dialog" aria-modal="true" aria-label="الصورة الشخصية المكبرة"><button type="button" class="profile-image-close" id="closeProfileImageViewer" aria-label="إغلاق">×</button><img id="profileImageViewerImage" alt="الصورة الشخصية بالحجم الكامل"></div>
 <div class="profile-auth-modal" id="profileAuthModal">
  <section class="profile-auth-box" role="dialog" aria-modal="true" aria-labelledby="authTitle">
   <h3 id="authTitle">حسابك في DREAM SHOP</h3>
@@ -573,6 +574,16 @@ function refreshMenuAccountLabel(){
  if(accountButton) accountButton.textContent=accountProfile?'تسجيل الخروج':'تسجيل الدخول';
 }
 $('#photos').addEventListener('change',e=>{const n=e.target.files.length;e.target.setCustomValidity(n<1?'يرجى اختيار صورة واحدة على الأقل':'');if(n>=1)showToast('تم اختيار '+n+' صورة');});
+async function compressProfileImage(file) {
+ const bitmap=await createImageBitmap(file),canvas=document.createElement("canvas");
+ const maxSide=2000,scale=Math.min(1,maxSide/Math.max(bitmap.width,bitmap.height));
+ canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+ const ctx=canvas.getContext("2d",{alpha:false});ctx.fillStyle="#fff";ctx.fillRect(0,0,canvas.width,canvas.height);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();
+ let quality=.92,data=canvas.toDataURL("image/jpeg",quality);
+ while(data.length>2700000&&quality>.72){quality-=.04;data=canvas.toDataURL("image/jpeg",quality)}
+ if(data.length>2700000)throw new Error("حجم الصورة كبير جداً، اختر صورة أصغر.");
+ return data;
+}
 async function compressAdImage(file) {
  const bitmap=await createImageBitmap(file),canvas=document.createElement("canvas");
  const maxSide=1200,scale=Math.min(1,maxSide/Math.max(bitmap.width,bitmap.height));
@@ -774,7 +785,7 @@ renderProfile();
 loadCurrentUser().then(()=>{refreshMenuAccountLabel();accountProfile.language="ar";applyStoreLanguage("ar")});
 
 $("#profileAvatarButton").addEventListener("click",()=>{if(!accountProfile){openAuthModal();return}$("#profileAvatarInput").click()});
-$("#profileAvatarInput").addEventListener("change",async e=>{const file=e.target.files?.[0];e.target.value="";if(!file)return;if(!["image/jpeg","image/png","image/webp"].includes(file.type)){showToast("اختر صورة JPG أو PNG أو WebP");return}try{const image=await compressAdImage(file);const uploaded=await apiRequest("/api/upload",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({image,folderName:"dream-shop-profile"})});const saved=await apiRequest("/api/settings",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({avatarUrl:uploaded.imageUrl,avatarFileId:uploaded.fileId||null})});accountProfile.avatarUrl=saved.settings.avatarUrl;renderProfile();showToast("تم تحديث الصورة الشخصية")}catch(err){showToast(err.message||"تعذّر رفع الصورة")} });
+$("#profileAvatarInput").addEventListener("change",async e=>{const file=e.target.files?.[0];e.target.value="";if(!file)return;if(!["image/jpeg","image/png","image/webp"].includes(file.type)){showToast("اختر صورة JPG أو PNG أو WebP");return}try{const image=await compressProfileImage(file);const uploaded=await apiRequest("/api/upload",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({image,folderName:"dream-shop-profile"})});const saved=await apiRequest("/api/settings",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({avatarUrl:uploaded.imageUrl,avatarFileId:uploaded.fileId||null})});accountProfile.avatarUrl=saved.settings.avatarUrl;renderProfile();showToast("تم تحديث الصورة الشخصية")}catch(err){showToast(err.message||"تعذّر رفع الصورة")} });
 $("#editProfileBtn").addEventListener("click", () => {
  if (!accountProfile) return openAuthModal("register");
  $("#displayNameInput").value = accountProfile.username || ""; $("#profileBioInput").value=accountProfile.bio||"";
@@ -888,6 +899,11 @@ async function searchPublicUsers(query){
   box.querySelectorAll("[data-open-user]").forEach(b=>b.addEventListener("click",()=>{closeUserSearch();openUserProfile(b.dataset.openUser)}));
  }catch(e){box.innerHTML='<p style="color:#ff9b9b;text-align:center">'+escapeHtml(e.message)+'</p>'}
 }
+function openProfileImageViewer(url){const viewer=$("#profileImageViewer"),img=$("#profileImageViewerImage");if(!viewer||!img||!url)return;img.src=url;viewer.classList.add("open");document.body.style.overflow="hidden";}
+function closeProfileImageViewer(){const viewer=$("#profileImageViewer"),img=$("#profileImageViewerImage");viewer?.classList.remove("open");if(img)img.src="";document.body.style.overflow="";}
+$("#closeProfileImageViewer")?.addEventListener("click",closeProfileImageViewer);
+$("#profileImageViewer")?.addEventListener("click",e=>{if(e.target.id==="profileImageViewer")closeProfileImageViewer()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeProfileImageViewer()});
 async function openUserProfile(id,updateUrl=true){
  const screen=$("#publicProfileScreen");hideMainSectionsForPublicProfile();screen.innerHTML='<div class="public-user-card" style="text-align:center;color:var(--muted)">جارٍ تحميل الصفحة الشخصية…</div>';
  try{
@@ -897,6 +913,7 @@ async function openUserProfile(id,updateUrl=true){
   screen.innerHTML='<button type="button" class="public-back-btn" id="publicProfileBack" style="border:0;border-radius:11px;padding:10px 14px;margin-bottom:12px;background:#29334b;color:white;font:inherit">← العودة للمتجر</button><div class="public-user-card '+(p.isDeveloper?'developer-public':'')+'"><div class="public-user-head"><div class="public-user-avatar '+(p.isDeveloper?'developer-avatar':'')+'">'+(p.avatarUrl?'<img src="'+escapeHtml(p.avatarUrl)+'" alt="Profile photo" style="width:100%;height:100%;object-fit:cover;border-radius:50%">':escapeHtml((p.username||"م").slice(0,1)))+'</div><div style="min-width:0"><div class="public-user-name">'+escapeHtml(p.username)+(p.isDeveloper?'<span class="developer-badge" style="margin-right:8px;vertical-align:middle">✦ المطوّر</span>':'')+'</div><div class="public-id-line"><span>ID: '+escapeHtml(p.id)+'</span><button type="button" class="id-copy-btn" data-copy-id="'+escapeHtml(p.id)+'" title="نسخ ID" aria-label="نسخ ID"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button></div><small style="display:block;color:var(--muted);margin-top:6px">عضو منذ '+escapeHtml(memberDate)+' · '+(p.isOnline?'<span class="user-online-dot"></span>متصل الآن':'<span class="user-offline-dot"></span>غير متصل')+'</small></div></div>'+(p.bio&&p.bio.trim()?'<p class="public-user-bio" style="white-space:pre-wrap;line-height:1.8;margin:14px 0 0;padding:12px 14px;border-radius:13px;background:#0e1422;border:1px solid var(--line)">'+escapeHtml(p.bio)+'</p>':'')+'<div class="public-user-stats"><div class="public-user-stat"><strong id="publicFollowers">'+p.followers.toLocaleString("en-US")+'</strong><small>المتابعون</small></div><div class="public-user-stat"><strong>'+p.following.toLocaleString("en-US")+'</strong><small>يتابع</small></div></div>'+(p.canFollow?'<div class="public-user-actions"><button type="button" id="publicFollowBtn" class="public-follow-btn '+(p.isFollowing?'following':'')+'">'+(p.isFollowing?'إلغاء المتابعة':'＋ متابعة')+'</button><button type="button" class="public-message-btn" id="publicMessageBtn">مراسلة</button></div>':'<p style="color:var(--muted);text-align:center;margin:13px 0 0">هذه صفحتك الشخصية العامة.</p>')+'</div><h3 class="public-list-title">إعلانات '+escapeHtml(p.username)+'</h3>'+
   (ads.length?'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:13px">'+ads.map(a=>{const pics=String(a.images||"").split("|").filter(Boolean);const cover=pics.length?'<div style="display:flex;width:100%;height:165px;overflow-x:auto;scroll-snap-type:x mandatory;direction:rtl;border-radius:12px;background:#080d18">'+pics.map((src,n)=>'<div style="flex:0 0 100%;height:100%;scroll-snap-align:start"><img src="'+escapeHtml(src)+'" alt="صورة الإعلان '+(n+1)+'" loading="lazy" style="width:100%;height:100%;object-fit:contain"></div>').join("")+'</div>':'<div style="height:120px;display:grid;place-items:center;color:var(--muted)">لا توجد صور</div>';return '<article style="background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:12px;min-width:0">'+cover+'<h3 style="font-size:16px;margin:12px 0 7px">'+escapeHtml(a.title)+'</h3><p style="color:var(--muted);font-size:12px;line-height:1.8">المستوى: '+a.account_level+' · السكنات: '+a.skins_count+'<br>الأسلحة المطورة: '+a.upgraded_weapons+' · الماكس: '+a.max_weapons+'</p>'+(a.description?'<p style="font-size:12px;line-height:1.7">'+escapeHtml(a.description)+'</p>':'')+'<strong style="display:block;color:var(--gold);font-size:20px;margin-top:10px">'+Number(a.price).toLocaleString("en-US")+' ₲</strong></article>'}).join("")+'</div>':'<div class="public-user-card" style="text-align:center;color:var(--muted)">لا توجد إعلانات نشطة لهذا المستخدم حالياً.</div>');
   $("#publicProfileBack").addEventListener("click",returnToMarketplace);
+   screen.querySelector(".public-user-avatar img")?.parentElement.addEventListener("click",e=>openProfileImageViewer(e.currentTarget.querySelector("img")?.src));
   $("#publicMessageBtn")?.addEventListener("click",()=>openChatWith(p.id));
   const followButton=$("#publicFollowBtn");if(followButton)followButton.addEventListener("click",async()=>{if(!accountProfile){openAuthModal();return}followButton.disabled=true;try{const following=followButton.classList.contains("following");const r=await apiRequest("/api/follows",{method:following?"DELETE":"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({userId:p.id})});followButton.classList.toggle("following",r.following);followButton.textContent=r.following?"إلغاء المتابعة":"＋ متابعة";$("#publicFollowers").textContent=r.followers.toLocaleString("en-US");refreshMySocialCounts()}catch(e){showToast(e.message)}finally{followButton.disabled=false}});
  }catch(e){screen.innerHTML='<div class="public-user-card" style="text-align:center"><p>'+escapeHtml(e.message)+'</p><button type="button" class="public-back-btn" id="publicProfileBack">العودة للمتجر</button></div>';$("#publicProfileBack").addEventListener("click",returnToMarketplace)}
