@@ -7,7 +7,8 @@ export async function onRequestGet({request,env,params}) {
  if(!/^DS-[A-F0-9]{16}$/.test(id)) return json({error:"رقم ID غير صحيح."},400);
  const viewer=await currentUser(request,env);
  const user=await env.USERS_DB.prepare(
-  `SELECT u.user_id,u.username,u.created_at,COALESCE(s.public_profile,1) AS public_profile
+  `SELECT u.user_id,u.username,u.created_at,COALESCE(s.public_profile,1) AS public_profile,
+          COALESCE(s.bio,'') AS bio,s.avatar_url
    FROM users u LEFT JOIN user_settings s ON s.user_id=u.user_id WHERE u.user_id=? LIMIT 1`
  ).bind(id).first();
  if(!user || (!user.public_profile && viewer?.user_id!==user.user_id)) return json({error:"هذا الحساب غير موجود أو أن صفحته خاصة."},404);
@@ -23,5 +24,5 @@ export async function onRequestGet({request,env,params}) {
   ).bind(id).all()
  ]);
  const presence=await env.USERS_DB.prepare("SELECT 1 AS online FROM user_presence WHERE user_id=? AND last_seen>=strftime('%Y-%m-%dT%H:%M:%fZ','now','-60 seconds')").bind(id).first();
- return json({profile:{id:user.user_id,username:user.username,createdAt:user.created_at,isOnline:!!presence,isDeveloper:user.user_id==="DS-181CA0127232379B",followers:Number(counts?.followers||0),following:Number(counts?.following||0),isFollowing:!!follow,canFollow:!viewer || viewer.user_id!==id},ads:ads.results||[]});
+ return json({profile:{id:user.user_id,username:user.username,createdAt:user.created_at,bio:user.bio||"",avatarUrl:user.avatar_url||null,isOnline:!!presence,isDeveloper:user.user_id==="DS-181CA0127232379B",followers:Number(counts?.followers||0),following:Number(counts?.following||0),isFollowing:!!follow,canFollow:!viewer || viewer.user_id!==id},ads:ads.results||[]});
 }
