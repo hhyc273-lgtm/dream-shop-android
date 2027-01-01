@@ -124,8 +124,11 @@ export async function currentUser(request, env) {
   const tokenHash = await sha256(token);
   const now = Math.floor(Date.now() / 1000);
   const row = await env.USERS_DB.prepare(
-    `SELECT u.user_id, u.username, u.email, u.balance, u.created_at, s.expires_at
+    `SELECT u.user_id, u.username, u.email, u.balance, u.created_at, s.expires_at,
+            COALESCE(us.language,'ar') AS language, COALESCE(us.bio,'') AS bio,
+            us.avatar_url, us.avatar_file_id
      FROM user_sessions s JOIN users u ON u.user_id = s.user_id
+     LEFT JOIN user_settings us ON us.user_id=u.user_id
      WHERE s.token_hash = ? AND s.expires_at > ? LIMIT 1`
   ).bind(tokenHash, now).first();
 
@@ -145,5 +148,8 @@ export function publicUser(user) {
     email: user.email,
     balance: Number(user.balance || 0),
     createdAt: user.created_at,
+    language: user.language || "ar",
+    bio: user.bio || "",
+    avatarUrl: user.avatar_url || null,
   };
 }
