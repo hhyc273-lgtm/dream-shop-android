@@ -619,7 +619,7 @@ $('#adForm').addEventListener('submit',async e=>{
  } catch(error){showToast(error.message||'تعذّر نشر الإعلان');}
  finally{submit.disabled=false;submit.textContent='متابعة نشر الإعلان';}
 });
-$('#cartBtn').addEventListener('click',()=>showToast('ميزة الشراء ستُفعّل بعد ربط نظام الطلبات والدفع.'));
+$('#cartBtn')?.addEventListener('click',()=>showToast('ميزة الشراء ستُفعّل بعد ربط نظام الطلبات والدفع.'));
 let selectedDiamond={diamonds:100,price:1};
 document.querySelectorAll('.diamond-card').forEach(card=>card.addEventListener('click',()=>{
  document.querySelectorAll('.diamond-card').forEach(x=>x.classList.remove('selected'));
