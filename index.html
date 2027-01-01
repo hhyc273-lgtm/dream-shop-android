@@ -339,8 +339,8 @@ body{width:100%;min-width:320px;min-height:100dvh;overflow-x:hidden;padding-bott
 @media(prefers-reduced-motion:reduce){.ds-confirm-backdrop.open,.ds-confirm-box{animation:none}}
 
 /* DREAM SHOP premium wallet effects */
-.wallet-effect-host.wallet-credit{animation:walletCreditGlow 1.25s ease-out}.wallet-effect-host.wallet-debit{animation:walletDebitGlow .75s ease-out}.wallet-float-coin{position:absolute;z-index:30;top:50%;left:50%;font-size:18px;pointer-events:none;animation:walletCoinBurst 1050ms cubic-bezier(.16,.72,.28,1) forwards}.wallet-number-pop{animation:walletNumberPop .48s ease-out}
-@keyframes walletCreditGlow{0%{box-shadow:0 0 0 0 #ffc65d00}35%{box-shadow:0 0 0 5px #ffc65d55,0 0 24px #ffc65d88}100%{box-shadow:0 0 0 0 #ffc65d00}}@keyframes walletDebitGlow{0%{filter:brightness(1)}45%{filter:brightness(1.18)}100%{filter:brightness(1)}}@keyframes walletCoinBurst{0%{opacity:0;transform:translate(-50%,-30%) scale(.45)}15%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--coin-x)),calc(-50% + var(--coin-y))) scale(.8) rotate(240deg)}}@keyframes walletNumberPop{0%{transform:translateY(5px);opacity:.35}65%{transform:translateY(-2px);opacity:1}100%{transform:translateY(0)}}@media(prefers-reduced-motion:reduce){.wallet-effect-host,.wallet-float-coin,.wallet-number-pop{animation:none!important}}
+.wallet-effect-host.wallet-credit{animation:walletCreditGlow 1.25s ease-out}.wallet-effect-host.wallet-debit{animation:walletDebitGlow .9s ease-out}.wallet-float-coin{position:absolute;z-index:30;top:50%;left:50%;font-size:23px;pointer-events:none;animation:walletCoinBurst 1150ms cubic-bezier(.16,.72,.28,1) forwards}.wallet-number-pop{animation:walletNumberPop .48s ease-out}
+@keyframes walletCreditGlow{0%{box-shadow:0 0 0 0 #ffc65d00}35%{box-shadow:0 0 0 5px #ffc65d55,0 0 24px #ffc65d88}100%{box-shadow:0 0 0 0 #ffc65d00}}@keyframes walletDebitGlow{0%{filter:brightness(1)}45%{filter:brightness(1.24)}100%{filter:brightness(1)}}@keyframes walletCoinBurst{0%{opacity:0;transform:translate(-50%,-30%) scale(.45)}15%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--coin-x)),calc(-50% + var(--coin-y))) scale(.8) rotate(240deg)}}@keyframes walletNumberPop{0%{transform:translateY(5px);opacity:.35}65%{transform:translateY(-2px);opacity:1}100%{transform:translateY(0)}}@media(prefers-reduced-motion:reduce){.wallet-effect-host,.wallet-float-coin,.wallet-number-pop{animation:none!important}}
 </style>
 </head>
 <body>
@@ -529,7 +529,7 @@ function walletAudioReady(){try{const C=window.AudioContext||window.webkitAudioC
 function walletTone(ctx,freq,start,duration,gain,type="sine",endFreq=null){const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.setValueAtTime(freq,start);if(endFreq)o.frequency.exponentialRampToValueAtTime(endFreq,start+duration);g.gain.setValueAtTime(.0001,start);g.gain.exponentialRampToValueAtTime(gain,start+.012);g.gain.exponentialRampToValueAtTime(.0001,start+duration);o.connect(g);g.connect(ctx.destination);o.start(start);o.stop(start+duration+.025)}
 function playWalletSound(kind){if(!walletFxPrefs.sound)return;const ctx=walletAudioReady();if(!ctx)return;const t=ctx.currentTime+.015;if(kind==="purchase"){walletTone(ctx,1180,t,.11,.075,"triangle",760);walletTone(ctx,820,t+.09,.16,.055,"sine",520);walletTone(ctx,1480,t+.17,.2,.035,"triangle",980)}else if(kind==="credit"){[1046,1318,1568].forEach((n,i)=>walletTone(ctx,n,t+i*.085,.32,.045,"sine",n*.72))}else walletTone(ctx,560,t,.12,.035,"sine",430)}
 function walletBalanceNode(){return $("#balance")?.closest(".balance")||$("#balance")?.parentElement||null}
-function animateWalletBalance(kind){const host=walletBalanceNode();if(!host)return;host.classList.add("wallet-effect-host");if(walletFxPrefs.visual){host.classList.remove("wallet-credit","wallet-debit");void host.offsetWidth;host.classList.add(kind==="credit"?"wallet-credit":"wallet-debit");if(kind==="credit"){for(let i=0;i<9;i++){const coin=document.createElement("span");coin.className="wallet-float-coin";coin.textContent="₲";coin.style.setProperty("--coin-x",Math.round(Math.cos(i*Math.PI*2/9)*65)+"px");coin.style.setProperty("--coin-y",Math.round(Math.sin(i*Math.PI*2/9)*42-20)+"px");host.appendChild(coin);setTimeout(()=>coin.remove(),1150)}}const n=$("#balance");if(n){n.classList.remove("wallet-number-pop");void n.offsetWidth;n.classList.add("wallet-number-pop");setTimeout(()=>n.classList.remove("wallet-number-pop"),550)}}if(kind==="credit")playWalletSound("credit");else if(kind==="purchase")playWalletSound("purchase");else playWalletSound("spend")}
+function animateWalletBalance(kind){const host=walletBalanceNode();if(!host)return;host.classList.add("wallet-effect-host");if(walletFxPrefs.visual){host.classList.remove("wallet-credit","wallet-debit");void host.offsetWidth;host.classList.add(kind==="credit"?"wallet-credit":"wallet-debit");if(kind==="credit"){for(let i=0;i<9;i++){const coin=document.createElement("span");coin.className="wallet-float-coin";coin.textContent="₲";coin.style.setProperty("--coin-x",Math.round(Math.cos(i*Math.PI*2/9)*84)+"px");coin.style.setProperty("--coin-y",Math.round(Math.sin(i*Math.PI*2/9)*55-26)+"px");host.appendChild(coin);setTimeout(()=>coin.remove(),1150)}}const n=$("#balance");if(n){n.classList.remove("wallet-number-pop");void n.offsetWidth;n.classList.add("wallet-number-pop");setTimeout(()=>n.classList.remove("wallet-number-pop"),550)}}if(kind==="credit")playWalletSound("credit");else if(kind==="purchase")playWalletSound("purchase");else playWalletSound("spend")}
 function applyWalletBalance(next,kind){const old=Number(accountProfile?.balance||0),value=Number(next||0);accountProfile.balance=value;renderProfile();const wallet=$("#walletBalanceValue");if(wallet)wallet.textContent=value.toLocaleString("en-US")+" ₲";if(value!==old)animateWalletBalance(kind)}
 document.addEventListener("pointerdown",walletAudioReady,{once:true,passive:true});
 function openModal(){if(!accountProfile||accountProfile.id!=="DS-181CA0127232379B"||accountProfile.isDeveloper!==true){showToast("نشر الإعلانات متاح لحساب المطوّر فقط حالياً.");return}modal.classList.add('open');menu.hidden=true}
@@ -834,9 +834,13 @@ function showStoreConfirm(message,options={}){
  });
 }
 
-async function loadMarketplaceAds() {
+let marketplaceAdsFingerprint=null,marketplaceAdsRefreshBusy=false;
+async function loadMarketplaceAds(silent=false) {
  try {
   const {ads}=await apiRequest("/api/ads");
+  const fingerprint=JSON.stringify(ads);
+  if(fingerprint===marketplaceAdsFingerprint)return;
+  marketplaceAdsFingerprint=fingerprint;
   const root=$("#listing");
   if(!ads.length){root.innerHTML='<div style="background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:28px;text-align:center;color:var(--muted)">لا توجد إعلانات منشورة حالياً. كن أول من ينشر إعلاناً!</div>';return;}
   root.style.cssText="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px;width:100%;max-width:100%;";
@@ -847,8 +851,18 @@ async function loadMarketplaceAds() {
   }).join("");
   document.querySelectorAll("[data-buy-ad]").forEach(b=>b.onclick=async()=>{if(!accountProfile){openAuthModal();return}if(!await showStoreConfirm("تأكيد شراء الإعلان بهذا السعر؟",{title:"تأكيد الشراء",acceptText:"شراء الآن"}))return;b.disabled=true;try{const r=await apiRequest("/api/purchases",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({adId:b.dataset.buyAd})});applyWalletBalance(r.balance,"purchase");showToast("تم الشراء بنجاح");await loadMarketplaceAds()}catch(e){showToast(e.message)}finally{b.disabled=false}});
   document.querySelectorAll("[data-fav-ad]").forEach(b=>b.onclick=async()=>{if(!accountProfile){openAuthModal();return}try{await apiRequest("/api/favorites",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({adId:b.dataset.favAd})});showToast("تمت إضافة الإعلان إلى المفضلة")}catch(e){showToast(e.message)}});
- }catch(e){showToast("تعذّر تحميل الإعلانات");}
+ }catch(e){if(!silent)showToast("تعذّر تحميل الإعلانات");}
 }
+
+async function refreshMarketplaceAds(){
+ if(marketplaceAdsRefreshBusy||document.visibilityState!=="visible")return;
+ const listing=$("#listing");
+ if(!listing||listing.style.display==="none"||$("#topupScreen").classList.contains("visible")||$("#currencyScreen").classList.contains("visible")||$("#profileScreen").classList.contains("visible")||$("#publicProfileScreen").classList.contains("visible")||$("#emptyState").classList.contains("show"))return;
+ marketplaceAdsRefreshBusy=true;
+ try{await loadMarketplaceAds(true)}finally{marketplaceAdsRefreshBusy=false}
+}
+setInterval(refreshMarketplaceAds,5000);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")refreshMarketplaceAds()});
 
 /* Public profile search and follow system */
 function hideMainSectionsForPublicProfile(){
