@@ -1,0 +1,51 @@
+import { json, requireUser, readJson, newId } from "../_lib/market.js";
+const DEVELOPER="DS-181CA0127232379B";
+async function isTrader(db,id){if(id===DEVELOPER)return true;const r=await db.prepare("SELECT 1 AS yes FROM trusted_traders WHERE user_id=? AND active=1").bind(id).first();return !!r;}
+export async function onRequestGet({request,env}){
+ const a=await requireUser(request,env);if(a.error)return a.error;
+ if(await isTrader(env.USERS_DB,a.user.user_id)){
+  const r=await env.USERS_DB.prepare("SELECT o.id,o.buyer_id,o.player_id,o.diamonds,o.amount,o.status,o.created_at,u.username AS buyer_name FROM gem_orders o JOIN users u ON u.user_id=o.buyer_id WHERE o.trader_id=? ORDER BY CASE o.status WHEN 'pending' THEN 0 ELSE 1 END,o.created_at DESC LIMIT 100").bind(a.user.user_id).all();
+  return json({orders:r.results||[],view:"trader"});
+ }
+ const r=await env.USERS_DB.prepare("SELECT o.id,o.trader_id,o.player_id,o.diamonds,o.amount,o.status,o.created_at,o.completed_at,u.username AS trader_name FROM gem_orders o JOIN users u ON u.user_id=o.trader_id WHERE o.buyer_id=? ORDER BY o.created_at DESC LIMIT 100").bind(a.user.user_id).all();
+ return json({orders:r.results||[],view:"buyer"});
+}
+export async function onRequestPost({request,env}){
+ const a=await requireUser(request,env);if(a.error)return a.error;
+ let d;try{d=await readJson(request)}catch{return json({error:"بيانات غير صالحة."},400)}
+ const traderId=String(d.traderId||"").trim().toUpperCase(),diamonds=Number(d.diamonds),playerId=String(d.playerId||"").trim();
+ if(!/^DS-[A-F0-9]{16}$/.test(traderId)||![100,500,1000,2500,5600].includes(diamonds)||!/^[0-9]{5,20}$/.test(playerId))return json({error:"تحقق من التاجر وباقة الجواهر وID فري فاير."},400);
+ if(traderId===a.user.user_id)return json({error:"لا يمكنك تقديم طلب شحن لنفسك."},400);
+ const orderId=newId("GEM");
+ await env.USERS_DB.batch([
+  env.USERS_DB.prepare("INSERT INTO gem_orders(id,buyer_id,trader_id,player_id,diamonds,amount,status) SELECT ?,?,?,?,?,p.price,'pending' FROM trader_gem_prices p WHERE p.trader_id=? AND p.diamonds=? AND (p.trader_id=? OR EXISTS(SELECT 1 FROM trusted_traders t WHERE t.user_id=p.trader_id AND t.active=1)) AND EXISTS(SELECT 1 FROM users b WHERE b.user_id=? AND b.balance>=p.price)").bind(orderId,a.user.user_id,traderId,playerId,diamonds,traderId,diamonds,"DS-181CA0127232379B",a.user.user_id),
+  env.USERS_DB.prepare("UPDATE users SET balance=balance-(SELECT amount FROM gem_orders WHERE id=?) WHERE user_id=? AND EXISTS(SELECT 1 FROM gem_orders WHERE id=? AND buyer_id=?)").bind(orderId,a.user.user_id,orderId,a.user.user_id),
+  env.USERS_DB.prepare("INSERT INTO wallet_transactions(id,user_id,amount,type,reference_id,note) SELECT ?,buyer_id,-amount,'purchase',id,'حجز طلب شحن جواهر' FROM gem_orders WHERE id=? AND buyer_id=?").bind(newId("TX"),orderId,a.user.user_id)
+ ]);
+ const order=await env.USERS_DB.prepare("SELECT id,amount,diamonds FROM gem_orders WHERE id=? AND buyer_id=?").bind(orderId,a.user.user_id).first();
+ if(!order){
+  const trader=await env.USERS_DB.prepare("SELECT 1 AS yes FROM trader_gem_prices WHERE trader_id=? AND diamonds=?").bind(traderId,diamonds).first();
+  if(!trader)return json({error:"هذه الباقة غير متاحة لدى التاجر حالياً."},400);
+  return json({error:"رصيدك غير كافٍ لإتمام الطلب."},400);
+ }
+ const balance=await env.USERS_DB.prepare("SELECT balance FROM users WHERE user_id=?").bind(a.user.user_id).first();
+ return json({success:true,orderId,amount:order.amount,balance:Number(balance?.balance||0)});
+}
+export async function onRequestPatch({request,env}){
+ const a=await requireUser(request,env);if(a.error)return a.error;
+ if(!await isTrader(env.USERS_DB,a.user.user_id))return json({error:"تأكيد الطلب متاح للتاجر المعتمد فقط."},403);
+ let d;try{d=await readJson(request)}catch{return json({error:"بيانات غير صالحة."},400)}
+ const id=String(d.orderId||"").trim();
+ if(!/^GEM-[A-F0-9]{32}$/.test(id))return json({error:"رقم الطلب غير صحيح."},400);
+ await env.USERS_DB.batch([
+  env.USERS_DB.prepare("INSERT OR IGNORE INTO gem_order_payouts(order_id,trader_id,amount,credited) SELECT id,trader_id,amount,0 FROM gem_orders WHERE id=? AND trader_id=? AND status='pending'").bind(id,a.user.user_id),
+  env.USERS_DB.prepare("UPDATE gem_orders SET status='completed',completed_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=? AND trader_id=? AND status='pending' AND EXISTS(SELECT 1 FROM gem_order_payouts WHERE order_id=? AND credited=0)").bind(id,a.user.user_id,id),
+  env.USERS_DB.prepare("UPDATE users SET balance=balance+(SELECT amount FROM gem_order_payouts WHERE order_id=?) WHERE user_id=? AND EXISTS(SELECT 1 FROM gem_order_payouts WHERE order_id=? AND credited=0) AND EXISTS(SELECT 1 FROM gem_orders WHERE id=? AND status='completed')").bind(id,a.user.user_id,id,id),
+  env.USERS_DB.prepare("INSERT INTO wallet_transactions(id,user_id,amount,type,reference_id,note) SELECT ?,p.trader_id,p.amount,'sale',p.order_id,'استلام قيمة شحن جواهر' FROM gem_order_payouts p JOIN gem_orders o ON o.id=p.order_id WHERE p.order_id=? AND p.credited=0 AND o.status='completed' AND NOT EXISTS(SELECT 1 FROM wallet_transactions w WHERE w.user_id=p.trader_id AND w.type='sale' AND w.reference_id=p.order_id)").bind(newId("TX"),id),
+  env.USERS_DB.prepare("UPDATE gem_order_payouts SET credited=1 WHERE order_id=? AND credited=0 AND EXISTS(SELECT 1 FROM wallet_transactions WHERE user_id=? AND type='sale' AND reference_id=?)").bind(id,a.user.user_id,id)
+ ]);
+ const order=await env.USERS_DB.prepare("SELECT id,status,amount FROM gem_orders WHERE id=? AND trader_id=?").bind(id,a.user.user_id).first();
+ if(!order)return json({error:"لم نعثر على الطلب أو أنه لا يتبع حسابك."},404);
+ if(order.status!=="completed")return json({error:"تعذّر تأكيد الطلب. ربما تم تأكيده مسبقاً."},409);
+ return json({success:true,order});
+}
