@@ -413,6 +413,12 @@ button:focus-visible{
  #profileScreen.visible,
  #publicProfileScreen.visible{animation:none!important}
 }
+
+.ad-view-count{display:inline-flex;align-items:center;gap:5px;color:var(--muted);font-size:12px;direction:ltr;margin-top:9px}
+.ad-view-count svg{width:16px;height:16px;fill:none;stroke:var(--gold);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ad-detail-view-count{display:flex;align-items:center;justify-content:flex-end;gap:7px;color:var(--muted);font-size:14px;margin:14px 0 4px}
+.ad-detail-view-count b{color:var(--gold);font-variant-numeric:tabular-nums}
+
 </style>
 </head>
 <body>
@@ -488,7 +494,6 @@ button:focus-visible{
    <button class="profile-action" data-profile-action="ads"><svg viewBox="0 0 24 24"><path d="M3 5h18v14H3zM7 9h10M7 13h6"/></svg><span>إعلاناتي<small>إدارة إعلاناتك</small></span></button>
    <button class="profile-action" data-profile-action="purchases"><svg viewBox="0 0 24 24"><path d="M4 4h2l2 12h11l2-9H7M10 20h.01M18 20h.01"/></svg><span>مشترياتي<small>سجل الطلبات</small></span></button>
    <button class="profile-action" data-profile-action="wallet"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 9h18M16 14h2"/></svg><span>محفظتي<small>الرصيد وحركاته</small></span></button>
-   <button class="profile-action" data-profile-action="favorites"><svg viewBox="0 0 24 24"><path d="m12 20-8-7.5A5 5 0 0 1 12 6a5 5 0 0 1 8 6.5Z"/></svg><span>المفضلة<small>الإعلانات المحفوظة</small></span></button>
    <button class="profile-action" data-profile-action="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.6a8 8 0 0 1-1.5.9l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.5-.9l-1.7.6-1.4-2.4 1.4-1.1a7 7 0 0 1 0-1.8l-1.4-1.1 1.4-2.4 1.7.6a8 8 0 0 1 1.5-.9l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.5.9l1.7-.6 1.4 2.4-1.4 1.1a7 7 0 0 1 0 1.8Z"/></svg><span>الإعدادات<small>تفضيلات الحساب</small></span></button>
    <button class="profile-action" data-profile-action="gem-history"><span>طلبات الجواهر<small>متابعة طلبات الشحن</small></span></button>
    <button class="profile-action" data-profile-action="gems" id="manageGemsBtn" hidden><span>إدارة الجواهر<small>تحديد أسعار الباقات</small></span></button>
@@ -628,7 +633,6 @@ function showMenuSection(section) {
  const balance = Number(accountProfile?.balance || 0).toLocaleString('en-US');
  const content = {
   'إعلاناتي': ['إعلاناتي', 'لم تنشر أي إعلانات بعد. عندما تصبح خاصية نشر الإعلانات وحفظها مفعّلة، ستظهر إعلاناتك هنا.'],
-  'المفضلة': ['المفضلة', 'قائمة المفضلة فارغة حالياً. يمكنك حفظ الإعلانات المفضلة هنا عند تفعيل عرض الإعلانات.'],
   'مشترياتي': ['مشترياتي', 'لا توجد عمليات شراء مسجلة في حسابك حالياً.'],
   'محفظتي': ['محفظتي', accountProfile ? 'رصيدك الحالي: ' + balance + ' عملة. سجل حركات المحفظة لم يتم تفعيله بعد.' : 'سجّل الدخول إلى حسابك لعرض رصيد محفظتك.'],
   'الدعم الفني': ['الدعم الفني', 'قناة التواصل مع الدعم الفني لم تُحدد بعد. يرجى العودة لاحقاً حتى لا نعرض لك وسيلة تواصل غير معتمدة.']
@@ -962,6 +966,18 @@ function showStoreConfirm(message,options={}){
  const onKey=e=>{if(e.key==="Escape"&&modal.classList.contains("open")){finish(false);document.removeEventListener("keydown",onKey)}};document.addEventListener("keydown",onKey);accept.focus()});
 }
 
+
+const adViewPending=new Set(),adViewLastAt=new Map();
+function recordAdView(ad){
+ const id=String(ad?.id||"");if(!id||adViewPending.has(id))return;
+ const now=Date.now(),last=adViewLastAt.get(id)||0;if(now-last<2000)return;
+ adViewLastAt.set(id,now);adViewPending.add(id);
+ apiRequest("/api/ad-view",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({adId:id})})
+  .then(r=>{ad.views_count=Number(r.views||0);const node=$("#detailViewCount b");if(node&&$("#adDetailsModal").classList.contains("open"))node.textContent=ad.views_count.toLocaleString("en-US");})
+  .catch(()=>{})
+  .finally(()=>adViewPending.delete(id));
+}
+
 let marketplaceAdsFingerprint=null,marketplaceAdsRefreshBusy=false;
 function closeAdDetails(){$("#adDetailsModal").classList.remove("open")}
 $("#closeAdDetails").addEventListener("click",closeAdDetails);
@@ -974,7 +990,6 @@ function openAdDetails(ad){
  $("#adDetailsModal").classList.add("open");
  $("#adDetailsContent").querySelector("[data-detail-seller]")?.addEventListener("click",()=>{closeAdDetails();openUserProfile(ad.seller_id)});
  $("#adDetailsContent").querySelector("[data-detail-buy]")?.addEventListener("click",()=>purchaseMarketplaceAd(ad.id));
- $("#detailFavorite")?.addEventListener("click",async()=>{if(!accountProfile){openAuthModal();return}try{await apiRequest("/api/favorites",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({adId:ad.id})});showToast("تمت إضافة الإعلان إلى المفضلة")}catch(e){showToast(e.message)}});
 }
 async function purchaseMarketplaceAd(adId){
  if(!accountProfile){openAuthModal();return}
@@ -1348,10 +1363,6 @@ async function openProfileSection(section) {
   } else if(section==="wallet"){
    const {balance,transactions}=await apiRequest("/api/wallet");
    showAccountPanel("محفظتي",'<div style="background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:18px;margin-bottom:14px"><small>رصيد تجريبي — غير قابل للسحب</small><h2 id="walletBalanceValue" style="color:var(--gold);margin:8px 0">'+balance.toLocaleString("en-US")+' ₲</h2></div>'+(transactions.length?transactions.map(t=>'<article style="border-bottom:1px solid var(--line);padding:12px 2px"><b>'+escapeHtml(t.note)+'</b><strong style="float:left;color:'+(t.amount<0?'#ff9b9b':'#9bd49b')+'">'+(t.amount>0?'+':'')+t.amount+' ₲</strong><small style="display:block;color:var(--muted);margin-top:6px">'+escapeHtml(t.created_at)+'</small></article>').join(""):"<p>لا توجد حركات مالية حتى الآن.</p>"));
-  } else if(section==="favorites"){
-   const {favorites}=await apiRequest("/api/favorites");
-   showAccountPanel("المفضلة",favorites.length?favorites.map(a=>'<article style="background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:15px;margin:10px 0"><b>'+escapeHtml(a.title)+'</b><p>المستوى: '+a.account_level+' · السعر: '+a.price+' ₲</p><button data-remove-fav="'+escapeHtml(a.id)+'" class="profile-edit">إزالة من المفضلة</button></article>').join(""):"<p>قائمة المفضلة فارغة حالياً.</p>");
-   document.querySelectorAll("[data-remove-fav]").forEach(b=>b.onclick=async()=>{try{await apiRequest("/api/favorites",{method:"DELETE",headers:{"Content-Type":"application/json"},body:JSON.stringify({adId:b.dataset.removeFav})});showToast("تمت الإزالة");openProfileSection("favorites")}catch(e){showToast(e.message)}});
   } else if(section==="settings"){
    const {settings}=await apiRequest("/api/settings");
    showAccountPanel("الإعدادات",'<form id="settingsForm" style="background:var(--panel);padding:16px;border-radius:15px"><label style="display:block;padding:12px 0"><input type="checkbox" id="settingNotifications" '+(settings.notifications?'checked':'')+'> تفعيل الإشعارات</label><label style="display:block;padding:12px 0"><input type="checkbox" id="settingPublic" '+(settings.publicProfile?'checked':'')+'> إظهار ملفي الشخصي للآخرين</label><label style="display:block;padding:12px 0"><input type="checkbox" id="settingWalletSound" checked> المؤثرات الصوتية للشراء والعملات</label><label style="display:block;padding:12px 0"><input type="checkbox" id="settingWalletVisual" checked> المؤثرات البصرية لحركة الرصيد</label><button class="submit" style="width:100%;padding:13px;border:0;border-radius:12px;margin-top:14px">حفظ الإعدادات</button></form>');
