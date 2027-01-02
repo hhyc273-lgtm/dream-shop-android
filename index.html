@@ -281,6 +281,19 @@ body{width:100%;min-width:320px;min-height:100dvh;overflow-x:hidden;padding-bott
 .messages-thread-head{padding:12px 14px;border-bottom:1px solid var(--line);font-weight:bold}
 .messages-thread-body{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:14px;display:flex;flex-direction:column;gap:9px;background:#0d1422}
 .chat-bubble{max-width:82%;padding:10px 12px;border-radius:14px;line-height:1.7;font-size:13px;overflow-wrap:anywhere;white-space:pre-wrap}
+.chat-bubble{position:relative}
+.profile-email{display:none!important}
+.message-reactions{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.message-reaction{display:inline-flex;align-items:center;gap:4px;min-height:25px;padding:2px 7px;border:1px solid #53617d;border-radius:14px;background:#111a2b;color:#f5f6fa;font:inherit;font-size:12px;line-height:1;cursor:pointer}
+.message-reaction.mine{border-color:var(--gold);background:#49391f}
+.message-reaction-count{font-size:10px;color:#d5d9e4;direction:ltr}
+.message-reaction-picker{display:flex;align-items:center;gap:5px;flex-wrap:wrap;width:max-content;max-width:min(88vw,360px);padding:7px;margin-top:8px;border:1px solid #596783;border-radius:18px;background:#111a2b;box-shadow:0 8px 25px #0008}
+.reaction-picker-emoji,.reaction-picker-more,.reaction-picker-add{width:34px;height:34px;display:grid;place-items:center;border:0;border-radius:50%;background:#222e45;color:white;font-size:19px;cursor:pointer}
+.reaction-picker-emoji:active,.reaction-picker-add:active{transform:scale(.9)}
+.reaction-picker-add{background:#293a59;color:var(--gold);font-size:23px;font-weight:700}
+.reaction-picker-more{font-size:20px;color:#c6cede}
+.reaction-native-input{width:2px!important;min-width:2px!important;height:2px!important;padding:0!important;opacity:.01!important;border:0!important;position:absolute!important;inset:auto!important;pointer-events:none!important}
+
 .chat-bubble.message-enter{animation:chatMessageEnter .8s cubic-bezier(.18,.72,.22,1) both;will-change:opacity,transform}
 @keyframes chatMessageEnter{0%{opacity:0;transform:translateY(12px) scale(.985)}65%{opacity:1}100%{opacity:1;transform:translateY(0) scale(1)}}
 @media(prefers-reduced-motion:reduce){.chat-bubble.message-enter{animation:none}}
@@ -1134,11 +1147,19 @@ async function loadConversation(id,quiet=false){
   body.innerHTML=data.messages.length?data.messages.map(renderChatMessage).join(""):'<div class="messages-empty">ابدأ أول رسالة بينكما 👋</div>';
   const messageLookup=new Map((data.messages||[]).map(m=>[m.id,m]));
   let messageHoldTimer=null,swipeStart=null,longMessagePressed=false;
+  body.addEventListener("click",e=>{
+   const reaction=e.target.closest("[data-reaction-emoji]");
+   if(reaction){e.preventDefault();e.stopPropagation();applyMessageReaction(reaction.closest("[data-message-id]")?.dataset.messageId,reaction.dataset.reactionEmoji);return}
+   const quick=e.target.closest("[data-quick-reaction]");
+   if(quick){e.preventDefault();e.stopPropagation();applyMessageReaction(quick.closest("[data-message-id]")?.dataset.messageId,quick.dataset.quickReaction);return}
+   if(e.target.closest("[data-open-native-emoji]")){e.preventDefault();e.stopPropagation();const input=e.target.closest(".message-reaction-picker")?.querySelector(".reaction-native-input");input?.focus();return}
+   if(e.target.closest("[data-message-more]")){e.preventDefault();e.stopPropagation();const bubble=e.target.closest("[data-message-id]");if(bubble)openMessageActions(bubble.dataset.messageId,bubble.dataset.messageMine==="1");return}
+  });
   body.querySelectorAll("[data-message-id]").forEach(b=>{
-   b.addEventListener("pointerdown",e=>{longMessagePressed=false;swipeStart={x:e.clientX,y:e.clientY};messageHoldTimer=setTimeout(()=>{longMessagePressed=true;openMessageActions(b.dataset.messageId,b.dataset.messageMine==="1")},550)});
+   b.addEventListener("pointerdown",e=>{if(e.target.closest("button,input,a"))return;longMessagePressed=false;swipeStart={x:e.clientX,y:e.clientY};messageHoldTimer=setTimeout(()=>{longMessagePressed=true;showMessageReactionPicker(b)},550)});
    b.addEventListener("pointerup",e=>{if(messageHoldTimer)clearTimeout(messageHoldTimer);if(!swipeStart||longMessagePressed)return;const dx=e.clientX-swipeStart.x,dy=e.clientY-swipeStart.y;swipeStart=null;if(Math.abs(dx)>58&&Math.abs(dx)>Math.abs(dy)*1.25){const target=messageLookup.get(b.dataset.messageId);if(target)setReplyTarget(target,data.conversation.otherName)}});
    ["pointerleave","pointercancel"].forEach(ev=>b.addEventListener(ev,()=>{if(messageHoldTimer)clearTimeout(messageHoldTimer);swipeStart=null}));
-   b.addEventListener("contextmenu",e=>{e.preventDefault();longMessagePressed=true;openMessageActions(b.dataset.messageId,b.dataset.messageMine==="1")});
+   b.addEventListener("contextmenu",e=>{e.preventDefault();longMessagePressed=true;showMessageReactionPicker(b)});
   });
   body.querySelectorAll("[data-reply-target]").forEach(q=>q.addEventListener("click",()=>jumpToMessage(q.dataset.replyTarget)));
   $("#cancelReply").addEventListener("click",clearReplyTarget);
@@ -1186,11 +1207,39 @@ $("#confirmMessageDelete").addEventListener("click",async()=>{
 $("#deleteMessageForMe").addEventListener("click",()=>deleteChatMessage("me"));
 $("#deleteMessageForEveryone").addEventListener("click",()=>deleteChatMessage("everyone"));
 function replyPreviewText(body){return String(body||"").startsWith("[[IMAGE]]")?"📷 صورة":String(body||"").slice(0,120)}
+const quickMessageReactions=["❤️","😂","😮","😢","👍","🔥"];
+let reactionInputTimer=null;
+function closeMessageReactionPickers(){document.querySelectorAll(".message-reaction-picker").forEach(x=>x.remove())}
+function showMessageReactionPicker(bubble){
+ closeMessageReactionPickers();
+ const picker=document.createElement("div");picker.className="message-reaction-picker";
+ picker.innerHTML=quickMessageReactions.map(e=>'<button type="button" class="reaction-picker-emoji" data-quick-reaction="'+e+'">'+e+'</button>').join("")+'<button type="button" class="reaction-picker-add" data-open-native-emoji aria-label="إيموجي آخر">+</button><button type="button" class="reaction-picker-more" data-message-more aria-label="خيارات الرسالة">⋯</button><input class="reaction-native-input" type="text" inputmode="text" autocomplete="off" aria-label="اختر إيموجي">';
+ bubble.appendChild(picker);
+ const input=picker.querySelector(".reaction-native-input");
+ input.addEventListener("input",()=>{
+  clearTimeout(reactionInputTimer);
+  reactionInputTimer=setTimeout(()=>{const value=input.value.trim();if(value&&/[\\p{Extended_Pictographic}]/u.test(value)){applyMessageReaction(bubble.dataset.messageId,value)}},180);
+ });
+}
+async function applyMessageReaction(messageId,emoji){
+ if(!messageId||!activeConversationId)return;
+ try{
+  const result=await apiRequest("/api/messages/reactions",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messageId,emoji})});
+  const bubble=document.querySelector('.chat-bubble[data-message-id="'+CSS.escape(messageId)+'"]');
+  if(bubble){bubble.querySelector(".message-reactions")?.remove();bubble.insertAdjacentHTML("beforeend",renderReactionStrip(result.reactions));}
+  closeMessageReactionPickers();
+ }catch(err){showToast(err.message)}
+}
+
+function renderReactionStrip(reactions){
+ const list=Array.isArray(reactions)?reactions:[];
+ return list.length?'<div class="message-reactions">'+list.map(r=>'<button type="button" class="message-reaction '+(r.mine?'mine':'')+'" data-reaction-emoji="'+escapeHtml(r.emoji)+'" aria-label="تفاعل '+escapeHtml(r.emoji)+'"><span>'+escapeHtml(r.emoji)+'</span><span class="message-reaction-count">'+Number(r.count||0)+'</span></button>').join("")+'</div>': '<div class="message-reactions"></div>';
+}
 function renderChatMessage(m){
  const mine=m.sender_id===accountProfile.id,isImage=String(m.body||"").startsWith("[[IMAGE]]"),value=isImage?m.body.slice(9):m.body;
  const content=isImage&&/^https:\/\/(?:api\.getpronto\.io|cdn\.getpronto\.io)\//.test(value)?'<a href="'+escapeHtml(value)+'" target="_blank" rel="noopener noreferrer"><img class="chat-image" src="'+escapeHtml(value)+'" alt="صورة مرسلة" loading="lazy"></a>':escapeHtml(value);
  const quote=m.reply_to_id?'<button type="button" class="chat-reply-quote" data-reply-target="'+escapeHtml(m.reply_to_id)+'"><strong>'+escapeHtml(m.reply_sender_name||"رسالة مقتبسة")+'</strong><span>'+escapeHtml(replyPreviewText(m.reply_body||""))+'</span></button>':"";
- return '<div class="chat-bubble '+(mine?'mine':'theirs')+'" data-message-id="'+escapeHtml(m.id)+'" data-message-mine="'+(mine?'1':'0')+'">'+quote+content+'<small class="chat-time">'+new Date(m.created_at).toLocaleString("ar",{hour:"2-digit",minute:"2-digit",day:"numeric",month:"short"})+(m.receipt?'<span class="message-receipt '+m.receipt+'">'+(m.receipt==="sent"?'✓':'✓✓')+'</span>':'')+'</small></div>';
+ return '<div class="chat-bubble '+(mine?'mine':'theirs')+'" data-message-id="'+escapeHtml(m.id)+'" data-message-mine="'+(mine?'1':'0')+'">'+quote+content+'<small class="chat-time">'+new Date(m.created_at).toLocaleString("ar",{hour:"2-digit",minute:"2-digit",day:"numeric",month:"short"})+(m.receipt?'<span class="message-receipt '+m.receipt+'">'+(m.receipt==="sent"?'✓':'✓✓')+'</span>':'')+'</small>'+renderReactionStrip(m.reactions)+'</div>';
 }
 let replyTarget=null;
 function setReplyTarget(message,otherName){
