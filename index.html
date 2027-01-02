@@ -432,6 +432,7 @@ button:focus-visible{
 <body>
 <header class="topbar">
  <div class="right-tools">
+  <button class="icon-btn" id="homeSettingsBtn" type="button" aria-label="الإعدادات" title="الإعدادات"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.6a8 8 0 0 1-1.5.9l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.5-.9l-1.7.6-1.4-2.4 1.4-1.1a7 7 0 0 1 0-1.8l-1.4-1.1 1.4-2.4 1.7.6a8 8 0 0 1 1.5-.9l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.5.9l1.7-.6 1.4 2.4-1.4 1.1a7 7 0 0 1 0 1.8Z"/></svg></button>
   <button class="icon-btn messages-launch" id="messagesBtn" type="button" aria-label="المحادثات" title="المحادثات"><svg viewBox="0 0 24 24"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-6.5A7.5 7.5 0 1 1 20 11.5Z"/><path d="M8 11h8M8 14h5"/></svg><span id="messagesBadge" class="messages-badge" hidden></span></button>
   <button class="add-btn" id="addBtn" hidden><span>أضف إعلانك</span><b>＋</b></button>
  </div>
@@ -498,7 +499,6 @@ button:focus-visible{
    <button class="profile-action" data-profile-action="ads"><svg viewBox="0 0 24 24"><path d="M3 5h18v14H3zM7 9h10M7 13h6"/></svg><span>إعلاناتي<small>إدارة إعلاناتك</small></span></button>
    <button class="profile-action" data-profile-action="purchases"><svg viewBox="0 0 24 24"><path d="M4 4h2l2 12h11l2-9H7M10 20h.01M18 20h.01"/></svg><span>مشترياتي<small>سجل الطلبات</small></span></button>
    <button class="profile-action" data-profile-action="wallet"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 9h18M16 14h2"/></svg><span>محفظتي<small>الرصيد وحركاته</small></span></button>
-   <button class="profile-action" data-profile-action="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.6a8 8 0 0 1-1.5.9l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.5-.9l-1.7.6-1.4-2.4 1.4-1.1a7 7 0 0 1 0-1.8l-1.4-1.1 1.4-2.4 1.7.6a8 8 0 0 1 1.5-.9l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.5.9l1.7-.6 1.4 2.4-1.4 1.1a7 7 0 0 1 0 1.8Z"/></svg><span>الإعدادات<small>تفضيلات الحساب</small></span></button>
    <button class="profile-action" data-profile-action="gem-history"><span>طلبات الجواهر<small>متابعة طلبات الشحن</small></span></button>
    <button class="profile-action" data-profile-action="gems" id="manageGemsBtn" hidden><span>إدارة الجواهر<small>تحديد أسعار الباقات</small></span></button>
    <button class="profile-action" data-profile-action="traders" id="manageTradersBtn" hidden><span>إدارة التجار<small>إضافة التجار الموثوقين</small></span></button>
@@ -1112,7 +1112,7 @@ async function loadConversation(id,quiet=false){
   if(quiet&&previousBody&&Date.now()-lastChatScrollAt<1800)return;
   const data=await apiRequest("/api/messages/"+encodeURIComponent(id));
   // لا تعِد بناء واجهة المحادثة أثناء الكتابة حتى لا يفقد حقل الرسالة تركيزه ويُغلق كيبورد الهاتف.
-  if(quiet&&(chatSending||document.activeElement?.id==="messageInput"))return;
+  if(quiet&&(chatSending||document.activeElement?.id==="messageInput"||document.querySelector(".message-reaction-picker")))return;
   if(activeConversationId&&activeConversationId!==id)clearReplyTarget();
   activeConversationId=id;
   $("#messagesModal").classList.add("thread-open");
@@ -1187,6 +1187,7 @@ function replyPreviewText(body){return String(body||"").startsWith("[[IMAGE]]")?
 const quickMessageReactions=["❤️","😂","😮","😢","👍"];
 let reactionInputTimer=null;
 function closeMessageReactionPickers(){document.querySelectorAll(".message-reaction-picker").forEach(x=>x.remove())}
+document.addEventListener("pointerdown",e=>{if(!e.target.closest(".message-reaction-picker"))closeMessageReactionPickers()},true);
 function showMessageReactionPicker(bubble){
  closeMessageReactionPickers();
  const picker=document.createElement("div");picker.className="message-reaction-picker";
@@ -1420,6 +1421,7 @@ async function openProfileSection(section) {
  } catch(error){showAccountPanel("تعذّر التحميل",'<p>'+escapeHtml(error.message)+'</p>');}
 }
 document.querySelectorAll("[data-profile-action]").forEach(button=>button.addEventListener("click",()=>openProfileSection(button.dataset.profileAction)));
+$("#homeSettingsBtn").addEventListener("click",()=>openProfileSection("settings"));
 
 $("#logoutBtn").addEventListener("click", async () => {
  try {
