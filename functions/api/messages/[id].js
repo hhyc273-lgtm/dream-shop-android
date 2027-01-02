@@ -4,10 +4,11 @@ async function getConversation(db,id,uid) {
  return db.prepare(
   `SELECT c.id,c.user_low,c.user_high,
     CASE WHEN c.user_low=? THEN u2.user_id ELSE u1.user_id END AS other_id,
-    CASE WHEN c.user_low=? THEN u2.username ELSE u1.username END AS other_name
+    CASE WHEN c.user_low=? THEN u2.username ELSE u1.username END AS other_name,
+    (SELECT us.avatar_url FROM user_settings us WHERE us.user_id=(CASE WHEN c.user_low=? THEN u2.user_id ELSE u1.user_id END) LIMIT 1) AS other_avatar_url
    FROM conversations c JOIN users u1 ON u1.user_id=c.user_low JOIN users u2 ON u2.user_id=c.user_high
    WHERE c.id=? AND (c.user_low=? OR c.user_high=?) LIMIT 1`
- ).bind(uid,uid,id,uid,uid).first();
+ ).bind(uid,uid,uid,id,uid,uid).first();
 }
 export async function onRequestGet({request,env,params}) {
  const auth=await requireUser(request,env);if(auth.error)return auth.error;
@@ -30,7 +31,7 @@ export async function onRequestGet({request,env,params}) {
  const byMessage=new Map();
  for(const r of reactions.results||[]){if(!byMessage.has(r.message_id))byMessage.set(r.message_id,[]);byMessage.get(r.message_id).push({emoji:r.emoji,count:Number(r.count||0),mine:Number(r.mine||0)>0});}
  for(const m of messages)m.reactions=byMessage.get(m.id)||[];
- return json({conversation:{id:conversation.id,otherId:conversation.other_id,otherName:conversation.other_name,otherOnline,isMuted:!!mute},messages});
+ return json({conversation:{id:conversation.id,otherId:conversation.other_id,otherName:conversation.other_name,otherAvatarUrl:conversation.other_avatar_url||null,otherOnline,isMuted:!!mute},messages});
 }
 export async function onRequestPost({request,env,params}) {
  const auth=await requireUser(request,env);if(auth.error)return auth.error;
