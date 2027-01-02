@@ -4,10 +4,10 @@ async function isTrader(db,id){if(id===DEVELOPER)return true;const r=await db.pr
 export async function onRequestGet({request,env}){
  const a=await requireUser(request,env);if(a.error)return a.error;
  if(await isTrader(env.USERS_DB,a.user.user_id)){
-  const r=await env.USERS_DB.prepare("SELECT o.id,o.buyer_id,o.player_id,o.diamonds,o.amount,o.status,o.created_at,u.username AS buyer_name FROM gem_orders o JOIN users u ON u.user_id=o.buyer_id WHERE o.trader_id=? ORDER BY CASE o.status WHEN 'pending' THEN 0 ELSE 1 END,o.created_at DESC LIMIT 100").bind(a.user.user_id).all();
+  const r=await env.USERS_DB.prepare("SELECT o.id,o.buyer_id,o.player_id,o.diamonds,o.amount,o.status,o.refunded_at,o.created_at,u.username AS buyer_name FROM gem_orders o JOIN users u ON u.user_id=o.buyer_id WHERE o.trader_id=? ORDER BY CASE o.status WHEN 'pending' THEN 0 ELSE 1 END,o.created_at DESC LIMIT 100").bind(a.user.user_id).all();
   return json({orders:r.results||[],view:"trader"});
  }
- const r=await env.USERS_DB.prepare("SELECT o.id,o.trader_id,o.player_id,o.diamonds,o.amount,o.status,o.created_at,o.completed_at,u.username AS trader_name FROM gem_orders o JOIN users u ON u.user_id=o.trader_id WHERE o.buyer_id=? ORDER BY o.created_at DESC LIMIT 100").bind(a.user.user_id).all();
+ const r=await env.USERS_DB.prepare("SELECT o.id,o.trader_id,o.player_id,o.diamonds,o.amount,o.status,o.refunded_at,o.created_at,o.completed_at,u.username AS trader_name FROM gem_orders o JOIN users u ON u.user_id=o.trader_id WHERE o.buyer_id=? ORDER BY o.created_at DESC LIMIT 100").bind(a.user.user_id).all();
  return json({orders:r.results||[],view:"buyer"});
 }
 export async function onRequestPost({request,env}){
@@ -38,8 +38,8 @@ export async function onRequestPatch({request,env}){
  const id=String(d.orderId||"").trim();
  if(!/^GEM-[A-F0-9]{32}$/.test(id))return json({error:"رقم الطلب غير صحيح."},400);
  await env.USERS_DB.batch([
-  env.USERS_DB.prepare("INSERT OR IGNORE INTO gem_order_payouts(order_id,trader_id,amount,credited) SELECT id,trader_id,amount,0 FROM gem_orders WHERE id=? AND trader_id=? AND status='pending'").bind(id,a.user.user_id),
-  env.USERS_DB.prepare("UPDATE gem_orders SET status='completed',completed_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=? AND trader_id=? AND status='pending' AND EXISTS(SELECT 1 FROM gem_order_payouts WHERE order_id=? AND credited=0)").bind(id,a.user.user_id,id),
+  env.USERS_DB.prepare("INSERT OR IGNORE INTO gem_order_payouts(order_id,trader_id,amount,credited) SELECT id,trader_id,amount,0 FROM gem_orders WHERE id=? AND trader_id=? undefined").bind(id,a.user.user_id),
+  env.USERS_DB.prepare("UPDATE gem_orders SET status='completed',completed_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=? AND trader_id=? AND status='pending' AND refunded_at IS NULL AND EXISTS(SELECT 1 FROM gem_order_payouts WHERE order_id=? AND credited=0)").bind(id,a.user.user_id,id),
   env.USERS_DB.prepare("UPDATE users SET balance=balance+(SELECT amount FROM gem_order_payouts WHERE order_id=?) WHERE user_id=? AND EXISTS(SELECT 1 FROM gem_order_payouts WHERE order_id=? AND credited=0) AND EXISTS(SELECT 1 FROM gem_orders WHERE id=? AND status='completed')").bind(id,a.user.user_id,id,id),
   env.USERS_DB.prepare("INSERT INTO wallet_transactions(id,user_id,amount,type,reference_id,note) SELECT ?,p.trader_id,p.amount,'sale',p.order_id,'استلام قيمة شحن جواهر' FROM gem_order_payouts p JOIN gem_orders o ON o.id=p.order_id WHERE p.order_id=? AND p.credited=0 AND o.status='completed' AND NOT EXISTS(SELECT 1 FROM wallet_transactions w WHERE w.user_id=p.trader_id AND w.type='sale' AND w.reference_id=p.order_id)").bind(newId("TX"),id),
   env.USERS_DB.prepare("UPDATE gem_order_payouts SET credited=1 WHERE order_id=? AND credited=0 AND EXISTS(SELECT 1 FROM wallet_transactions WHERE user_id=? AND type='sale' AND reference_id=?)").bind(id,a.user.user_id,id)
