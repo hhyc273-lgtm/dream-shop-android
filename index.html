@@ -281,7 +281,10 @@ body{width:100%;min-width:320px;min-height:100dvh;overflow-x:hidden;padding-bott
 .messages-thread-head{padding:12px 14px;border-bottom:1px solid var(--line);font-weight:bold}
 .messages-thread-body{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:14px;display:flex;flex-direction:column;gap:9px;background:#0d1422}
 .chat-bubble{max-width:82%;padding:10px 12px;border-radius:14px;line-height:1.7;font-size:13px;overflow-wrap:anywhere;white-space:pre-wrap}
-.chat-bubble{position:relative}
+.chat-bubble{position:relative;padding-bottom:34px;min-height:62px}
+.chat-time{margin-bottom:23px}
+.message-reactions{position:absolute;left:9px;bottom:5px;margin:0;min-height:24px;align-items:center}
+.message-reaction-picker{position:absolute;top:calc(100% + 5px);left:8px;margin:0;z-index:8}
 .profile-email{display:none!important}
 .message-reactions{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
 .message-reaction{display:inline-flex;align-items:center;gap:4px;min-height:25px;padding:2px 7px;border:1px solid #53617d;border-radius:14px;background:#111a2b;color:#f5f6fa;font:inherit;font-size:12px;line-height:1;cursor:pointer}
@@ -430,7 +433,7 @@ button:focus-visible{
 .ad-view-count{display:inline-flex;align-items:center;gap:5px;color:var(--muted);font-size:12px;direction:ltr;margin-top:9px}
 .ad-view-count svg{width:16px;height:16px;fill:none;stroke:var(--gold);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .ad-detail-view-count{display:flex;align-items:center;justify-content:flex-end;gap:7px;color:var(--muted);font-size:14px;margin:14px 0 4px}
-.ad-detail-view-count b{color:var(--gold);font-variant-numeric:tabular-nums}
+.ad-detail-view-count b{color:var(--gold);font-variant-numeric:tabular-nums}.ad-detail-view-count svg{width:18px;height:18px;fill:none;stroke:var(--gold);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 
 </style>
 </head>
@@ -801,6 +804,8 @@ document.querySelectorAll('.nav-item').forEach(b=>b.addEventListener('click',()=
  document.querySelectorAll('.nav-item').forEach(x=>x.classList.remove('active'));
  b.classList.add('active');
  const tab=b.dataset.tab,home=tab==='home',offers=tab==='offers',currency=tab==='security',profile=tab==='profile';
+ if(new URLSearchParams(location.search).has('user'))history.replaceState({},'',location.pathname);
+ $('#publicProfileScreen').classList.remove('visible');$('#publicProfileScreen').innerHTML='';
  $('#listing').style.display=home?'block':'none';
  $('#topupScreen').classList.toggle('visible',offers);
  $('#currencyScreen').classList.toggle('visible',currency);
@@ -982,7 +987,7 @@ function showStoreConfirm(message,options={}){
 
 const adViewPending=new Set(),adViewLastAt=new Map();
 function recordAdView(ad){
- const id=String(ad?.id||"");if(!id||adViewPending.has(id))return;
+ const id=String(ad?.id||"");if(!id||adViewPending.has(id)||accountProfile?.id===ad?.seller_id)return;
  const now=Date.now(),last=adViewLastAt.get(id)||0;if(now-last<2000)return;
  adViewLastAt.set(id,now);adViewPending.add(id);
  apiRequest("/api/ad-view",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({adId:id})})
@@ -999,7 +1004,7 @@ function openAdDetails(ad){
  const pics=String(ad.images||"").split("|").filter(Boolean),gallery=pics.length?'<div class="ad-detail-gallery">'+pics.map((src,i)=>'<img src="'+escapeHtml(src)+'" alt="صورة الإعلان '+(i+1)+'" loading="lazy">').join("")+'</div>':'<div class="ad-no-image">لا توجد صور مرفقة</div>';
  const isMine=!!accountProfile&&accountProfile.id===ad.seller_id;
  $("#adDetailsTitle").textContent=ad.title||"تفاصيل الإعلان";
- $("#adDetailsContent").innerHTML=gallery+'<p class="ad-detail-seller">البائع: <button type="button" data-detail-seller="'+escapeHtml(ad.seller_id)+'">'+escapeHtml(ad.seller_name||"مستخدم")+'</button></p><div class="ad-detail-stats"><div><small>المستوى</small><b>'+Number(ad.account_level||0)+'</b></div><div><small>السكنات</small><b>'+Number(ad.skins_count||0)+'</b></div><div><small>الأسلحة المطوّرة</small><b>'+Number(ad.upgraded_weapons||0)+'</b></div><div><small>أسلحة الماكس</small><b>'+Number(ad.max_weapons||0)+'</b></div><div><small>السيرفر</small><b>'+escapeHtml(ad.server||"غير محدد")+'</b></div></div><h3 class="ad-detail-description-title">وصف الحساب</h3><p class="ad-detail-description">'+escapeHtml(ad.description||"لا يوجد وصف إضافي.")+'</p><strong class="ad-detail-price">'+Number(ad.price||0).toLocaleString("en-US")+' ₲</strong><div class="ad-detail-view-count" id="detailViewCount">👁️ <b>'+Number(ad.views_count||0).toLocaleString("en-US")+'</b> مشاهدة</div><div class="ad-detail-actions">'+(isMine?'<span class="ad-own-label">هذا إعلانك</span>':'<button type="button" class="submit" data-detail-buy="'+escapeHtml(ad.id)+'">شراء</button>')+'</div>';
+ $("#adDetailsContent").innerHTML=gallery+'<p class="ad-detail-seller">البائع: <button type="button" data-detail-seller="'+escapeHtml(ad.seller_id)+'">'+escapeHtml(ad.seller_name||"مستخدم")+'</button></p><div class="ad-detail-stats"><div><small>المستوى</small><b>'+Number(ad.account_level||0)+'</b></div><div><small>السكنات</small><b>'+Number(ad.skins_count||0)+'</b></div><div><small>الأسلحة المطوّرة</small><b>'+Number(ad.upgraded_weapons||0)+'</b></div><div><small>أسلحة الماكس</small><b>'+Number(ad.max_weapons||0)+'</b></div><div><small>السيرفر</small><b>'+escapeHtml(ad.server||"غير محدد")+'</b></div></div><h3 class="ad-detail-description-title">وصف الحساب</h3><p class="ad-detail-description">'+escapeHtml(ad.description||"لا يوجد وصف إضافي.")+'</p><strong class="ad-detail-price">'+Number(ad.price||0).toLocaleString("en-US")+' ₲</strong><div class="ad-detail-view-count" id="detailViewCount"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><b>'+Number(ad.views_count||0).toLocaleString("en-US")+'</b> مشاهدة</div><div class="ad-detail-actions">'+(isMine?'<span class="ad-own-label">هذا إعلانك</span>':'<button type="button" class="submit" data-detail-buy="'+escapeHtml(ad.id)+'">شراء</button>')+'</div>';
  $("#adDetailsModal").classList.add("open");
  $("#adDetailsContent").querySelector("[data-detail-seller]")?.addEventListener("click",()=>{closeAdDetails();openUserProfile(ad.seller_id)});
  $("#adDetailsContent").querySelector("[data-detail-buy]")?.addEventListener("click",()=>purchaseMarketplaceAd(ad.id));
@@ -1117,7 +1122,7 @@ async function loadConversations(quiet=false){
   const list=$("#messagesList");
   updateMessagesBadge(data.unreadCount||0);
   if(!data.conversations.length){list.innerHTML='<div class="messages-empty">لا توجد محادثات بعد.<br>عندما يراسلك أحد ستظهر محادثتك هنا.</div>';return}
-  list.innerHTML=data.conversations.map(c=>'<button type="button" class="messages-list-item '+(c.id===activeConversationId?'active':'')+'" data-chat-id="'+escapeHtml(c.id)+'"><span class="messages-list-avatar">'+(c.other_avatar_url?'<img src="'+escapeHtml(c.other_avatar_url)+'" alt="">':escapeHtml((c.other_name||"م").slice(0,1)))+</span><span class="messages-list-info"><b>'+escapeHtml(c.other_name)+(c.other_online?'<span class="user-online-dot"></span>':'')+(c.is_muted?'<span class="conversation-muted">مكتوم</span>':'')+'</b><small>'+escapeHtml(c.last_message||"ابدأ المحادثة")+'</small></span>'+(Number(c.unread)>0?'<span class="messages-list-unread">'+(Number(c.unread)>5?'+5':Number(c.unread))+'</span>':'')+'</button>').join("");
+  list.innerHTML=data.conversations.map(c=>'<button type="button" class="messages-list-item '+(c.id===activeConversationId?'active':'')+'" data-chat-id="'+escapeHtml(c.id)+'"><span class="messages-list-avatar">'+(c.other_avatar_url?'<img src="'+escapeHtml(c.other_avatar_url)+'" alt="">':escapeHtml((c.other_name||"م").slice(0,1)))+'</span><span class="messages-list-info"><b>'+escapeHtml(c.other_name)+(c.other_online?'<span class="user-online-dot"></span>':'')+(c.is_muted?'<span class="conversation-muted">مكتوم</span>':'')+'</b><small>'+escapeHtml(c.last_message||"ابدأ المحادثة")+'</small></span>'+(Number(c.unread)>0?'<span class="messages-list-unread">'+(Number(c.unread)>5?'+5':Number(c.unread))+'</span>':'')+'</button>').join("");
   list.querySelectorAll("[data-chat-id]").forEach(b=>{
    let holdTimer=null,longPressed=false;
    b.addEventListener("pointerdown",()=>{longPressed=false;holdTimer=setTimeout(()=>{longPressed=true;const c=data.conversations.find(x=>x.id===b.dataset.chatId);showConversationActions(b.dataset.chatId,c?.other_name||"المحادثة",!!c?.is_muted)},550)});
@@ -1207,7 +1212,7 @@ $("#confirmMessageDelete").addEventListener("click",async()=>{
 $("#deleteMessageForMe").addEventListener("click",()=>deleteChatMessage("me"));
 $("#deleteMessageForEveryone").addEventListener("click",()=>deleteChatMessage("everyone"));
 function replyPreviewText(body){return String(body||"").startsWith("[[IMAGE]]")?"📷 صورة":String(body||"").slice(0,120)}
-const quickMessageReactions=["❤️","😂","😮","😢","👍","🔥"];
+const quickMessageReactions=["❤️","😂","😮","😢","👍"];
 let reactionInputTimer=null;
 function closeMessageReactionPickers(){document.querySelectorAll(".message-reaction-picker").forEach(x=>x.remove())}
 function showMessageReactionPicker(bubble){
