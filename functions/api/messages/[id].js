@@ -23,7 +23,13 @@ export async function onRequestGet({request,env,params}) {
   env.USERS_DB.prepare("SELECT 1 AS muted FROM conversation_mutes WHERE user_id=? AND conversation_id=?").bind(uid,id).first()
  ]);
  const otherOnline=!!presence;
- const messages=(rows.results||[]).reverse().map(m=>({...m,receipt:m.sender_id!==uid?null:(m.read_at?"read":otherOnline?"delivered":"sent")}));
+ const messages=(rows.results||[]).reverse().map(m=>({...m,receipt:m.sender_id!==uid?null:(m.read_at?"read":otherOnline?"delivered":"sent"),reactions:[]}));
+ const reactions=messages.length?await env.USERS_DB.prepare(
+  "SELECT message_id,emoji,COUNT(*) AS count,SUM(CASE WHEN user_id=? THEN 1 ELSE 0 END) AS mine FROM message_reactions WHERE message_id IN (SELECT id FROM messages WHERE conversation_id=?) GROUP BY message_id,emoji ORDER BY MIN(created_at)"
+ ).bind(uid,id).all():{results:[]};
+ const byMessage=new Map();
+ for(const r of reactions.results||[]){if(!byMessage.has(r.message_id))byMessage.set(r.message_id,[]);byMessage.get(r.message_id).push({emoji:r.emoji,count:Number(r.count||0),mine:Number(r.mine||0)>0});}
+ for(const m of messages)m.reactions=byMessage.get(m.id)||[];
  return json({conversation:{id:conversation.id,otherId:conversation.other_id,otherName:conversation.other_name,otherOnline,isMuted:!!mute},messages});
 }
 export async function onRequestPost({request,env,params}) {
