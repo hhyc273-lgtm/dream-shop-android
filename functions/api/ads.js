@@ -27,7 +27,7 @@ export async function onRequestPost({request,env}) {
  let data;try{data=await request.json()}catch{return json({error:"بيانات غير صالحة."},400)}
  const level=Number(data.level),skins=Number(data.skins),upgraded=Number(data.upgraded),max=Number(data.max),price=Number(data.price),description=asText(data.description,1500),deliveryNote1=asText(data.deliveryNote1,2000),deliveryNote2=asText(data.deliveryNote2,2000),server=asText(data.server,80);
  const images=Array.isArray(data.images)?data.images:[];
- if(!Number.isInteger(level)||level<1||level>500||![skins,upgraded,max,price].every(Number.isSafeInteger)||skins<0||upgraded<0||max<0||price<1||price>100000000)return json({error:"تحقق من بيانات الإعلان والسعر."},400);
+ if(!Number.isInteger(level)||level<1||level>500||![skins,upgraded,max].every(Number.isSafeInteger)||skins<0||upgraded<0||max<0||!Number.isFinite(price)||price<=0||price>100000000||Math.abs(price-Math.round(price*100)/100)>1e-8)return json({error:"تحقق من بيانات الإعلان والسعر (حتى منزلتين عشريتين)."},400);
  if(images.length<1||images.length>20||images.some(x=>!x||!validImageUrl(typeof x==="string"?x:x.imageUrl)||((typeof x==="object"&&x.fileId!=null)&&!/^[-A-Za-z0-9_]{1,160}$/.test(String(x.fileId)))))return json({error:"أرفق صورة واحدة على الأقل (حتى 20 صورة) بصيغة صالحة."},400);
  if(!server)return json({error:"حدد سيرفر الحساب."},400);
  const id=newId("AD"), statements=[
