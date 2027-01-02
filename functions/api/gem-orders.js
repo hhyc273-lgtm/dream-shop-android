@@ -17,12 +17,20 @@ export async function onRequestGet({request,env}){
  const a=await requireUser(request,env);if(a.error)return a.error;
  if(await isTrader(env.USERS_DB,a.user.user_id)){
   await refundOverdue(env.USERS_DB,"trader_id",a.user.user_id);
-  const r=await env.USERS_DB.prepare("SELECT o.id,o.buyer_id,o.player_id,o.diamonds,o.amount,o.status,o.refunded_at,o.created_at,u.username AS buyer_name FROM gem_orders o JOIN users u ON u.user_id=o.buyer_id WHERE o.trader_id=? ORDER BY CASE o.status WHEN 'pending' THEN 0 ELSE 1 END,o.created_at DESC LIMIT 100").bind(a.user.user_id).all();
+  const r=await env.USERS_DB.prepare("SELECT o.id,o.buyer_id,o.player_id,o.diamonds,o.amount,o.status,o.refunded_at,o.created_at,u.username AS buyer_name FROM gem_orders o JOIN users u ON u.user_id=o.buyer_id LEFT JOIN gem_order_history_hidden h ON h.order_id=o.id AND h.user_id=? WHERE o.trader_id=? AND h.order_id IS NULL ORDER BY CASE o.status WHEN 'pending' THEN 0 ELSE 1 END,o.created_at DESC LIMIT 100").bind(a.user.user_id,a.user.user_id).all();
   return json({orders:r.results||[],view:"trader"});
  }
  await refundOverdue(env.USERS_DB,"buyer_id",a.user.user_id);
- const r=await env.USERS_DB.prepare("SELECT o.id,o.trader_id,o.player_id,o.diamonds,o.amount,o.status,o.refunded_at,o.created_at,o.completed_at,u.username AS trader_name FROM gem_orders o JOIN users u ON u.user_id=o.trader_id WHERE o.buyer_id=? ORDER BY o.created_at DESC LIMIT 100").bind(a.user.user_id).all();
+ const r=await env.USERS_DB.prepare("SELECT o.id,o.trader_id,o.player_id,o.diamonds,o.amount,o.status,o.refunded_at,o.created_at,o.completed_at,u.username AS trader_name FROM gem_orders o JOIN users u ON u.user_id=o.trader_id LEFT JOIN gem_order_history_hidden h ON h.order_id=o.id AND h.user_id=? WHERE o.buyer_id=? AND h.order_id IS NULL ORDER BY o.created_at DESC LIMIT 100").bind(a.user.user_id,a.user.user_id).all();
  return json({orders:r.results||[],view:"buyer"});
+}
+export async function onRequestDelete({request,env}) {
+ const a=await requireUser(request,env);if(a.error)return a.error;
+ const trader=await isTrader(env.USERS_DB,a.user.user_id);
+ await refundOverdue(env.USERS_DB,trader?"trader_id":"buyer_id",a.user.user_id);
+ const column=trader?"trader_id":"buyer_id";
+ await env.USERS_DB.prepare("INSERT OR IGNORE INTO gem_order_history_hidden(user_id,order_id) SELECT ?,id FROM gem_orders WHERE "+column+"=? AND (status='completed' OR refunded_at IS NOT NULL)").bind(a.user.user_id,a.user.user_id).run();
+ return json({success:true});
 }
 export async function onRequestPost({request,env}){
  const a=await requireUser(request,env);if(a.error)return a.error;
