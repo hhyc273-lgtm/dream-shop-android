@@ -40,18 +40,22 @@ export async function onRequestPost({request,env}){
  if(traderId===a.user.user_id)return json({error:"لا يمكنك تقديم طلب شحن لنفسك."},400);
  const orderId=newId("GEM");
  await env.USERS_DB.batch([
-  env.USERS_DB.prepare("INSERT INTO gem_orders(id,buyer_id,trader_id,player_id,diamonds,amount,status) SELECT ?,?,?,?,?,p.price,'pending' FROM trader_gem_prices p WHERE p.trader_id=? AND p.diamonds=? AND (p.trader_id=? OR EXISTS(SELECT 1 FROM trusted_traders t WHERE t.user_id=p.trader_id AND t.active=1)) AND EXISTS(SELECT 1 FROM users b WHERE b.user_id=? AND b.balance>=p.price)").bind(orderId,a.user.user_id,traderId,playerId,diamonds,traderId,diamonds,"DS-181CA0127232379B",a.user.user_id),
+  env.USERS_DB.prepare("INSERT OR IGNORE INTO gem_orders(id,buyer_id,trader_id,player_id,diamonds,amount,status) SELECT ?,?,?,?,?,p.price,'pending' FROM trader_gem_prices p WHERE p.trader_id=? AND p.diamonds=? AND (p.trader_id=? OR EXISTS(SELECT 1 FROM trusted_traders t WHERE t.user_id=p.trader_id AND t.active=1)) AND EXISTS(SELECT 1 FROM users b WHERE b.user_id=? AND b.balance>=p.price)").bind(orderId,a.user.user_id,traderId,playerId,diamonds,traderId,diamonds,"DS-181CA0127232379B",a.user.user_id),
   env.USERS_DB.prepare("UPDATE users SET balance=balance-(SELECT amount FROM gem_orders WHERE id=?) WHERE user_id=? AND EXISTS(SELECT 1 FROM gem_orders WHERE id=? AND buyer_id=?)").bind(orderId,a.user.user_id,orderId,a.user.user_id),
   env.USERS_DB.prepare("INSERT INTO wallet_transactions(id,user_id,amount,type,reference_id,note) SELECT ?,buyer_id,-amount,'purchase',id,'حجز طلب شحن جواهر' FROM gem_orders WHERE id=? AND buyer_id=?").bind(newId("TX"),orderId,a.user.user_id)
  ]);
- const order=await env.USERS_DB.prepare("SELECT id,amount,diamonds FROM gem_orders WHERE id=? AND buyer_id=?").bind(orderId,a.user.user_id).first();
+ let order=await env.USERS_DB.prepare("SELECT id,amount,diamonds FROM gem_orders WHERE id=? AND buyer_id=?").bind(orderId,a.user.user_id).first();
+ const duplicate=!order;
+ if(duplicate){
+  order=await env.USERS_DB.prepare("SELECT id,amount,diamonds FROM gem_orders WHERE buyer_id=? AND trader_id=? AND player_id=? AND diamonds=? AND status='pending' AND refunded_at IS NULL ORDER BY created_at DESC LIMIT 1").bind(a.user.user_id,traderId,playerId,diamonds).first();
+ }
  if(!order){
   const trader=await env.USERS_DB.prepare("SELECT 1 AS yes FROM trader_gem_prices WHERE trader_id=? AND diamonds=?").bind(traderId,diamonds).first();
   if(!trader)return json({error:"هذه الباقة غير متاحة لدى التاجر حالياً."},400);
   return json({error:"رصيدك غير كافٍ لإتمام الطلب."},400);
  }
  const balance=await env.USERS_DB.prepare("SELECT balance FROM users WHERE user_id=?").bind(a.user.user_id).first();
- return json({success:true,orderId,amount:order.amount,balance:Number(balance?.balance||0)});
+ return json({success:true,orderId:order.id,amount:order.amount,balance:Number(balance?.balance||0),duplicate});
 }
 export async function onRequestPatch({request,env}){
  const a=await requireUser(request,env);if(a.error)return a.error;
