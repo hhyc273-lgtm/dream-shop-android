@@ -432,7 +432,7 @@ button:focus-visible{
 .ad-detail-view-count{display:flex;align-items:center;justify-content:flex-end;gap:7px;color:var(--muted);font-size:14px;margin:14px 0 4px}
 .ad-detail-view-count b{color:var(--gold);font-variant-numeric:tabular-nums}.ad-detail-view-count svg{width:18px;height:18px;fill:none;stroke:var(--gold);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 
-</style>
+.withdraw-modal{display:none;position:fixed;inset:0;z-index:95;background:#050812d9;align-items:center;justify-content:center;padding:16px}.withdraw-modal.open{display:flex}.withdraw-panel{width:min(100%,520px);max-height:92vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:0 22px 70px #0009}.withdraw-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}.withdraw-head h2{margin:0;color:var(--gold);font-size:21px}.withdraw-balance{background:#0e1422;border:1px solid var(--line);border-radius:13px;padding:12px;margin:12px 0;color:var(--muted);font-size:13px}.withdraw-balance strong{color:var(--gold);font-size:20px}.withdraw-submit{width:100%;border:0;border-radius:13px;padding:14px;background:var(--gold);color:#211808;font:inherit;font-weight:bold;margin-top:12px;cursor:pointer}.withdraw-submit:disabled{opacity:.55;cursor:wait}.withdraw-hint{font-size:11px;color:var(--muted);line-height:1.7;margin:8px 2px}.withdraw-request-card{background:#0e1422;border:1px solid var(--line);border-radius:13px;padding:12px;margin:10px 0;line-height:1.8;font-size:13px;overflow-wrap:anywhere}.withdraw-admin-actions{display:flex;gap:8px;margin-top:10px}.withdraw-admin-actions button{flex:1;border:0;border-radius:10px;padding:10px;font:inherit;font-weight:bold;cursor:pointer}.withdraw-paid{background:#1c513e;color:#bff3d8}.withdraw-reject{background:#542a35;color:#ffd5dc}.withdraw-trigger{cursor:pointer}</style>
 </head>
 <body>
 <header class="topbar">
@@ -440,14 +440,14 @@ button:focus-visible{
   <button class="icon-btn messages-launch" id="messagesBtn" type="button" aria-label="المحادثات" title="المحادثات"><svg viewBox="0 0 24 24"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-6.5A7.5 7.5 0 1 1 20 11.5Z"/><path d="M8 11h8M8 14h5"/></svg><span id="messagesBadge" class="messages-badge" hidden></span></button>
   <button class="add-btn" id="addBtn" hidden><span>أضف إعلانك</span><b>＋</b></button>
  </div>
- <div class="left-tools"><button class="icon-btn" id="searchUsersBtn" type="button" aria-label="البحث عن مستخدم" title="البحث عن مستخدم"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg></button><div class="balance"><span class="coin">₲</span><span id="balance">100</span></div></div>
+ <div class="left-tools"><button class="icon-btn" id="searchUsersBtn" type="button" aria-label="البحث عن مستخدم" title="البحث عن مستخدم"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg></button><button class="balance withdraw-trigger" id="openWithdrawBtn" type="button" aria-label="فتح السحب"><span class="coin">₲</span><span id="balance">100</span></button></div>
 
  <div class="menu-pop" id="menuPop" hidden>
   <button data-section="الرئيسية">الرئيسية</button>
   <button data-section="الحساب">تسجيل الدخول</button>
  </div>
 </header>
-<main class="page">
+<div class="withdraw-modal" id="withdrawModal" role="dialog" aria-modal="true" aria-labelledby="withdrawTitle"><div class="withdraw-panel"><div class="withdraw-head"><h2 id="withdrawTitle">سحب العملات</h2><button type="button" class="close" id="closeWithdrawModal" aria-label="إغلاق">×</button></div><div class="withdraw-balance">رصيدك المتاح للسحب: <strong id="withdrawAvailableBalance">0 ₲</strong></div><form id="withdrawForm"><label class="field">عدد العملات المراد سحبها<input id="withdrawAmount" type="number" min="1" step="1" inputmode="numeric" placeholder="مثلاً 50" required></label><label class="field">طريقة استلام الأموال<select id="withdrawMethod" required><option value="binance">Binance</option><option value="shamcash">شام كاش</option></select></label><label class="field">اسم صاحب الحساب<input id="withdrawName" type="text" maxlength="100" autocomplete="name" placeholder="الاسم المسجل في الحساب" required></label><label class="field" id="withdrawAccountLabel">معرّف Binance Pay أو البريد أو الهاتف<input id="withdrawAccount" type="text" maxlength="160" placeholder="بيانات حساب الاستلام" required></label><label class="field">صورة QR Code للاستلام (اختياري)<input id="withdrawQr" type="file" accept="image/png,image/jpeg,image/webp"></label><p class="withdraw-hint">تأكد من صحة بيانات الاستلام. ستُحجز العملات عند إرسال الطلب، وتعود إلى رصيدك إذا رُفض الطلب. التحويل ينفّذه فريق دريم شوب يدوياً.</p><button class="withdraw-submit" id="withdrawSubmit" type="submit">إرسال طلب السحب</button></form><div id="withdrawUserRequests"></div></div></div><main class="page">
  <section class="listing" id="listing" aria-live="polite" aria-busy="true"></section>
 
 
@@ -910,6 +910,69 @@ if (authParams.get("login") === "success") {
  showToast("تم تسجيل الدخول باستخدام Google بنجاح.");
  history.replaceState({}, "", location.pathname);
 }
+
+async function readWithdrawalImage(file){
+ if(!file)return null;
+ if(!["image/jpeg","image/png","image/webp"].includes(file.type))throw new Error("استخدم صورة PNG أو JPG أو WebP.");
+ if(file.size>2*1024*1024)throw new Error("يجب ألا يتجاوز حجم صورة QR ميغابايتين.");
+ const image=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error("تعذرت قراءة الصورة."));reader.readAsDataURL(file)});
+ const uploaded=await apiRequest("/api/upload",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({image,folderName:"dream-shop-withdrawals"})});
+ return uploaded.imageUrl;
+}
+async function openWithdrawalModal(){
+ if(!accountProfile){openAuthModal();return;}
+ try{
+  const data=await apiRequest("/api/withdrawals");
+  $("#withdrawAvailableBalance").textContent=Number(data.balance??accountProfile.balance??0).toLocaleString("en-US")+" ₲";
+  $("#withdrawAmount").max=String(Number(data.balance??accountProfile.balance??0));
+  $("#withdrawAmount").value="";
+  $("#withdrawName").value=accountProfile.username||"";
+  $("#withdrawAccount").value="";
+  $("#withdrawQr").value="";
+  $("#withdrawMethod").value="binance";
+  $("#withdrawAccountLabel").firstChild.textContent="معرّف Binance Pay أو البريد أو الهاتف";
+  $("#withdrawUserRequests").innerHTML=(data.requests||[]).length?'<h3 style="margin:20px 0 8px;color:var(--gold)">طلباتك السابقة</h3>'+(data.requests||[]).slice(0,5).map(w=>'<article class="withdraw-request-card">'+Number(w.amount).toLocaleString("en-US")+' ₲ · '+(w.method==="binance"?"Binance":"شام كاش")+'<br>الحالة: '+(w.status==="pending"?"قيد المراجعة":w.status==="paid"?"تم التحويل":"مرفوض")+'</article>').join(""):"";
+  $("#withdrawModal").classList.add("open");
+ }catch(e){showToast(e.message||"تعذّر تحميل بيانات السحب.");}
+}
+$("#openWithdrawBtn").addEventListener("click",openWithdrawalModal);
+$("#closeWithdrawModal").addEventListener("click",()=>$("#withdrawModal").classList.remove("open"));
+$("#withdrawModal").addEventListener("click",e=>{if(e.target===$("#withdrawModal"))$("#withdrawModal").classList.remove("open")});
+$("#withdrawMethod").addEventListener("change",()=>{
+ const sham=$("#withdrawMethod").value==="shamcash";
+ $("#withdrawAccountLabel").firstChild.textContent=sham?"رقم الهاتف أو رقم محفظة شام كاش":"معرّف Binance Pay أو البريد أو الهاتف";
+ $("#withdrawAccount").placeholder=sham?"أدخل رقم محفظة شام كاش":"أدخل بيانات حساب Binance";
+});
+let withdrawalSubmitting=false;
+$("#withdrawForm").addEventListener("submit",async e=>{
+ e.preventDefault();if(withdrawalSubmitting)return;
+ const button=$("#withdrawSubmit"),amount=Number($("#withdrawAmount").value),method=$("#withdrawMethod").value;
+ if(!Number.isSafeInteger(amount)||amount<1){showToast("أدخل عدداً صحيحاً من العملات.");return;}
+ withdrawalSubmitting=true;button.disabled=true;button.textContent="جارٍ إرسال الطلب…";
+ try{
+  let qrUrl=null;const file=$("#withdrawQr").files[0];if(file)qrUrl=await readWithdrawalImage(file);
+  const result=await apiRequest("/api/withdrawals",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({amount,method,recipientName:$("#withdrawName").value.trim(),recipientAccount:$("#withdrawAccount").value.trim(),qrUrl})});
+  accountProfile.balance=Number(result.balance);renderProfile();
+  $("#withdrawAvailableBalance").textContent=Number(result.balance).toLocaleString("en-US")+" ₲";
+  $("#withdrawAmount").max=String(result.balance);
+  $("#withdrawForm").reset();$("#withdrawMethod").value=method;
+  showToast("تم إرسال طلب السحب وحجز العملات.");
+  await openWithdrawalModal();
+ }catch(err){showToast(err.message||"تعذّر إرسال طلب السحب.");}
+ finally{withdrawalSubmitting=false;button.disabled=false;button.textContent="إرسال طلب السحب";}
+});
+function bindWithdrawalAdminActions(root){
+ if(!root)return;
+ root.querySelectorAll("[data-withdraw-paid]").forEach(button=>button.addEventListener("click",async()=>{
+  if(!await showStoreConfirm("تأكد أنك حولت المبلغ فعلياً إلى بيانات الاستلام. سيتم إغلاق طلب السحب.",{title:"تأكيد التحويل",acceptText:"نعم، تم التحويل"}))return;
+  button.disabled=true;try{await apiRequest("/api/withdrawals",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({requestId:button.dataset.withdrawPaid,status:"paid"})});showToast("تم تسجيل التحويل.");await openProfileSection("wallet");}catch(e){showToast(e.message);button.disabled=false;}
+ }));
+ root.querySelectorAll("[data-withdraw-reject]").forEach(button=>button.addEventListener("click",async()=>{
+  if(!await showStoreConfirm("سيُرفض الطلب وتُعاد العملات المحجوزة إلى رصيد المستخدم. هل تريد المتابعة؟",{title:"رفض طلب السحب",acceptText:"رفض وإرجاع العملات"}))return;
+  button.disabled=true;try{await apiRequest("/api/withdrawals",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({requestId:button.dataset.withdrawReject,status:"rejected"})});showToast("تم رفض الطلب وإرجاع العملات.");await openProfileSection("wallet");}catch(e){showToast(e.message);button.disabled=false;}
+ }));
+}
+
 renderProfile();
 loadCurrentUser().then(()=>{refreshMenuAccountLabel();accountProfile.language="ar";applyStoreLanguage("ar")});
 
@@ -1404,8 +1467,11 @@ async function openProfileSection(section) {
    const {purchases}=await apiRequest("/api/purchases");
    showAccountPanel("مشترياتي",purchases.length?purchases.map(p=>'<article style="background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:15px;margin:10px 0"><b>'+escapeHtml(p.title)+'</b><p>المبلغ: '+p.amount+' ₲</p><small style="color:var(--muted)">'+escapeHtml(p.created_at)+' · '+escapeHtml(p.status)+'</small>'+(p.delivery_note_1?'<div style="margin-top:12px;padding:12px;background:#0e1422;border:1px solid var(--line);border-radius:12px"><b style="color:var(--gold)">معلومة التسليم 1</b><p style="white-space:pre-wrap;line-height:1.7;margin:7px 0 0">'+escapeHtml(p.delivery_note_1)+'</p></div>':"")+(p.delivery_note_2?'<div style="margin-top:8px;padding:12px;background:#0e1422;border:1px solid var(--line);border-radius:12px"><b style="color:var(--gold)">معلومة التسليم 2</b><p style="white-space:pre-wrap;line-height:1.7;margin:7px 0 0">'+escapeHtml(p.delivery_note_2)+'</p></div>':"")+'</article>').join(""):"<p>لا توجد مشتريات مسجلة حتى الآن.</p>");
   } else if(section==="wallet"){
-   const {balance,transactions}=await apiRequest("/api/wallet");
-   showAccountPanel("محفظتي",'<div style="background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:18px;margin-bottom:14px"><small>رصيد تجريبي — غير قابل للسحب</small><h2 id="walletBalanceValue" style="color:var(--gold);margin:8px 0">'+balance.toLocaleString("en-US")+' ₲</h2></div>'+(transactions.length?transactions.map(t=>'<article style="border-bottom:1px solid var(--line);padding:12px 2px"><b>'+escapeHtml(t.note)+'</b><strong style="float:left;color:'+(t.amount<0?'#ff9b9b':'#9bd49b')+'">'+(t.amount>0?'+':'')+t.amount+' ₲</strong><small style="display:block;color:var(--muted);margin-top:6px">'+escapeHtml(t.created_at)+'</small></article>').join(""):"<p>لا توجد حركات مالية حتى الآن.</p>"));
+   const [{balance,transactions},withdrawData]=await Promise.all([apiRequest("/api/wallet"),apiRequest("/api/withdrawals")]);
+   const requestCards=(withdrawData.requests||[]).map(w=>'<article class="withdraw-request-card"><b>طلب '+escapeHtml(w.id)+'</b>'+(withdrawData.admin?'<br>المستخدم: '+escapeHtml(w.username||w.user_id)+' · '+escapeHtml(w.user_id):'')+'<br>المبلغ: '+Number(w.amount).toLocaleString("en-US")+' ₲<br>الطريقة: '+(w.method==="binance"?"Binance":"شام كاش")+'<br>المستلم: '+escapeHtml(w.recipient_name)+'<br>الحساب: '+escapeHtml(w.recipient_account)+'<br>الحالة: '+(w.status==="pending"?"قيد المراجعة":w.status==="paid"?"تم التحويل":"مرفوض")+(w.qr_url?'<br><a href="'+escapeHtml(w.qr_url)+'" target="_blank" rel="noopener">عرض QR Code</a>':'')+(withdrawData.admin&&w.status==="pending"?'<div class="withdraw-admin-actions"><button class="withdraw-paid" data-withdraw-paid="'+escapeHtml(w.id)+'">تم التحويل</button><button class="withdraw-reject" data-withdraw-reject="'+escapeHtml(w.id)+'">رفض وإرجاع العملات</button></div>':'')+'</article>').join("");
+   showAccountPanel("محفظتي",'<div style="background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:18px;margin-bottom:14px"><small>رصيدك الحالي</small><h2 id="walletBalanceValue" style="color:var(--gold);margin:8px 0">'+balance.toLocaleString("en-US")+' ₲</h2><button type="button" class="withdraw-submit" id="walletWithdrawBtn">سحب العملات</button></div><h3 style="color:var(--gold)">'+(withdrawData.admin?"طلبات السحب الواردة":"طلبات السحب الخاصة بي")+'</h3>'+(requestCards||'<p style="color:var(--muted)">لا توجد طلبات سحب حتى الآن.</p>')+'<h3 style="margin-top:22px">حركات المحفظة</h3>'+(transactions.length?transactions.map(t=>'<article style="border-bottom:1px solid var(--line);padding:12px 2px"><b>'+escapeHtml(t.note)+'</b><strong style="float:left;color:'+(t.amount<0?'#ff9b9b':'#9bd49b')+'">'+(t.amount>0?'+':'')+t.amount+' ₲</strong><small style="display:block;color:var(--muted);margin-top:6px">'+escapeHtml(t.created_at)+'</small></article>').join(""):"<p>لا توجد حركات مالية حتى الآن.</p>"));
+   $("#walletWithdrawBtn").onclick=openWithdrawalModal;
+   bindWithdrawalAdminActions($("#panelContent"));
   } else if(section==="settings"){
    const {settings}=await apiRequest("/api/settings");
    showAccountPanel("الإعدادات",'<form id="settingsForm" style="background:var(--panel);padding:16px;border-radius:15px"><label style="display:block;padding:12px 0"><input type="checkbox" id="settingNotifications" '+(settings.notifications?'checked':'')+'> تفعيل الإشعارات</label><label style="display:block;padding:12px 0"><input type="checkbox" id="settingPublic" '+(settings.publicProfile?'checked':'')+'> إظهار ملفي الشخصي للآخرين</label><label style="display:block;padding:12px 0"><input type="checkbox" id="settingWalletSound" checked> المؤثرات الصوتية للشراء والعملات</label><label style="display:block;padding:12px 0"><input type="checkbox" id="settingWalletVisual" checked> المؤثرات البصرية لحركة الرصيد</label><button class="submit" style="width:100%;padding:13px;border:0;border-radius:12px;margin-top:14px">حفظ الإعدادات</button></form>');
