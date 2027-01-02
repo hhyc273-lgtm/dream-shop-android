@@ -608,27 +608,31 @@ function closeAvatarCrop(){const modal=$("#avatarCropModal"),img=$("#avatarCropI
 function updateAvatarCropImage(){if(!avatarCropState)return;const a=avatarCropState,scale=a.baseScale*a.zoom;a.image.style.width=(a.bitmap.width*scale)+"px";a.image.style.height=(a.bitmap.height*scale)+"px";a.image.style.transform="translate(-50%,-50%) translate("+a.x+"px,"+a.y+"px)";}
 async function openAvatarCrop(file){
  const bitmap=await createImageBitmap(file),modal=$("#avatarCropModal"),stage=$("#avatarCropStage"),img=$("#avatarCropImage");
+ // The crop modal is display:none before opening, so measuring the stage here
+ // returns zero on mobile browsers and collapses the image to 0×0.
+ modal.classList.add("open");
+ document.body.style.overflow="hidden";
+ await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
  const rect=stage.getBoundingClientRect(),size=rect.width;
- // Build a stable preview from the decoded bitmap. Android browsers can render
- // a revoked object URL as a black image inside the cropper.
+ if(!size){modal.classList.remove("open");document.body.style.overflow="";bitmap.close();throw new Error("تعذّر تجهيز مساحة قص الصورة. حاول مرة أخرى.");}
+ // Build a stable preview from the decoded bitmap after the visible crop stage
+ // has a real layout size.
  const previewCanvas=document.createElement("canvas");
  const previewScale=Math.min(1,1600/Math.max(bitmap.width,bitmap.height));
  previewCanvas.width=Math.max(1,Math.round(bitmap.width*previewScale));
  previewCanvas.height=Math.max(1,Math.round(bitmap.height*previewScale));
  const previewContext=previewCanvas.getContext("2d");
- if(!previewContext){bitmap.close();throw new Error("تعذّر تجهيز معاينة الصورة.");}
+ if(!previewContext){modal.classList.remove("open");document.body.style.overflow="";bitmap.close();throw new Error("تعذّر تجهيز معاينة الصورة.");}
  previewContext.imageSmoothingEnabled=true;
  previewContext.imageSmoothingQuality="high";
  previewContext.drawImage(bitmap,0,0,previewCanvas.width,previewCanvas.height);
  img.onload=null;img.onerror=null;
  img.src=previewCanvas.toDataURL("image/jpeg",.9);
- if(typeof img.decode==="function"){try{await img.decode()}catch(e){bitmap.close();throw new Error("تعذّر عرض الصورة المختارة. جرّب صورة أخرى.");}}
+ if(typeof img.decode==="function"){try{await img.decode()}catch(e){modal.classList.remove("open");document.body.style.overflow="";bitmap.close();throw new Error("تعذّر عرض الصورة المختارة. جرّب صورة أخرى.");}}
  const baseScale=Math.max(size/bitmap.width,size/bitmap.height);
  avatarCropState={bitmap,image:img,size,baseScale,zoom:1,x:0,y:0,pointers:new Map(),pinchDistance:0,pinchZoom:1};
  $("#avatarCropZoom").value="1";
  updateAvatarCropImage();
- modal.classList.add("open");
- document.body.style.overflow="hidden";
 }
 async function renderCroppedAvatar(){
  if(!avatarCropState)throw new Error("اختر صورة أولاً.");
