@@ -446,7 +446,10 @@ button:focus-visible{
 .withdraw-method-mark{width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:#d6a64220;color:var(--gold);font-weight:800}
 .withdraw-method-check{margin-right:auto;color:var(--gold);opacity:0}
 .withdraw-method-menu button.active .withdraw-method-check{opacity:1}
-.withdraw-method-mark.shamcash-logo{background:#fff;padding:4px;overflow:hidden}.withdraw-method-mark.shamcash-logo img{display:block;width:100%;height:100%;object-fit:contain;border-radius:6px}</style>
+.withdraw-method-mark.shamcash-logo{background:#fff;padding:4px;overflow:hidden}.withdraw-method-mark.shamcash-logo img{display:block;width:100%;height:100%;object-fit:contain;border-radius:6px}
+/* Manual Sham Cash top-up */
+#topupModal .modal{width:min(100%,520px)}#topupModal .field{margin:10px 0}#topupModal .withdraw-balance{margin:10px 0 14px}#copyTopupReceiveId{background:#29334b;color:#f4f5fb;font:inherit;cursor:pointer}
+</style>
 </head>
 <body>
 <header class="topbar">
@@ -461,7 +464,8 @@ button:focus-visible{
   <button data-section="الحساب">تسجيل الدخول</button>
  </div>
 </header>
-<div class="withdraw-modal" id="withdrawModal" role="dialog" aria-modal="true" aria-labelledby="withdrawTitle"><div class="withdraw-panel"><div class="withdraw-head"><h2 id="withdrawTitle">سحب العملات</h2><button type="button" class="close" id="closeWithdrawModal" aria-label="إغلاق">×</button></div><div class="withdraw-balance">رصيدك المتاح للسحب: <strong id="withdrawAvailableBalance">0 ₲</strong></div><form id="withdrawForm"><label class="field">عدد العملات المراد سحبها<input id="withdrawAmount" type="number" min="1" step="1" inputmode="numeric" placeholder="مثلاً 50" required></label><label class="field">طريقة استلام الأموال<div class="withdraw-method-picker" id="withdrawMethodPicker"><select id="withdrawMethod" required aria-hidden="true" tabindex="-1"><option value="binance">Binance</option><option value="shamcash">شام كاش</option></select><button type="button" class="withdraw-method-trigger" id="withdrawMethodTrigger" aria-expanded="false"><span id="withdrawMethodValue">Binance</span><span class="withdraw-chevron">⌄</span></button><div class="withdraw-method-menu" id="withdrawMethodMenu"><button type="button" data-withdraw-method="binance"><span class="withdraw-method-mark">₿</span><span>Binance</span><span class="withdraw-method-check">✓</span></button><button type="button" data-withdraw-method="shamcash"><span class="withdraw-method-mark shamcash-logo"><img src="https://i0.wp.com/www.zarkachat.com/wp-content/uploads/2024/12/cham-cash-342342f.webp?fit=850%2C850&amp;ssl=1" alt="شعار شام كاش" loading="lazy"></span><span>شام كاش</span><span class="withdraw-method-check">✓</span></button></div></div></label><label class="field">اسم صاحب الحساب<input id="withdrawName" type="text" maxlength="100" autocomplete="name" placeholder="الاسم المسجل في الحساب" required></label><label class="field" id="withdrawAccountLabel">معرّف Binance Pay أو البريد أو الهاتف<input id="withdrawAccount" type="text" maxlength="160" placeholder="بيانات حساب الاستلام" required></label><label class="field">صورة QR Code للاستلام (اختياري)<input id="withdrawQr" type="file" accept="image/png,image/jpeg,image/webp"></label><p class="withdraw-hint">تأكد من صحة بيانات الاستلام. ستُحجز العملات عند إرسال الطلب، وتعود إلى رصيدك إذا رُفض الطلب. التحويل ينفّذه فريق دريم شوب يدوياً.</p><button class="withdraw-submit" id="withdrawSubmit" type="submit">إرسال طلب السحب</button></form><div id="withdrawUserRequests"></div></div></div><main class="page">
+<div class="withdraw-modal" id="withdrawModal" role="dialog" aria-modal="true" aria-labelledby="withdrawTitle"><div class="withdraw-panel"><div class="withdraw-head"><h2 id="withdrawTitle">سحب العملات</h2><button type="button" class="close" id="closeWithdrawModal" aria-label="إغلاق">×</button></div><div class="withdraw-balance">رصيدك المتاح للسحب: <strong id="withdrawAvailableBalance">0 ₲</strong></div><form id="withdrawForm"><label class="field">عدد العملات المراد سحبها<input id="withdrawAmount" type="number" min="1" step="1" inputmode="numeric" placeholder="مثلاً 50" required></label><label class="field">طريقة استلام الأموال<div class="withdraw-method-picker" id="withdrawMethodPicker"><select id="withdrawMethod" required aria-hidden="true" tabindex="-1"><option value="binance">Binance</option><option value="shamcash">شام كاش</option></select><button type="button" class="withdraw-method-trigger" id="withdrawMethodTrigger" aria-expanded="false"><span id="withdrawMethodValue">Binance</span><span class="withdraw-chevron">⌄</span></button><div class="withdraw-method-menu" id="withdrawMethodMenu"><button type="button" data-withdraw-method="binance"><span class="withdraw-method-mark">₿</span><span>Binance</span><span class="withdraw-method-check">✓</span></button><button type="button" data-withdraw-method="shamcash"><span class="withdraw-method-mark shamcash-logo"><img src="https://i0.wp.com/www.zarkachat.com/wp-content/uploads/2024/12/cham-cash-342342f.webp?fit=850%2C850&amp;ssl=1" alt="شعار شام كاش" loading="lazy"></span><span>شام كاش</span><span class="withdraw-method-check">✓</span></button></div></div></label><label class="field">اسم صاحب الحساب<input id="withdrawName" type="text" maxlength="100" autocomplete="name" placeholder="الاسم المسجل في الحساب" required></label><label class="field" id="withdrawAccountLabel">معرّف Binance Pay أو البريد أو الهاتف<input id="withdrawAccount" type="text" maxlength="160" placeholder="بيانات حساب الاستلام" required></label><label class="field">صورة QR Code للاستلام (اختياري)<input id="withdrawQr" type="file" accept="image/png,image/jpeg,image/webp"></label><p class="withdraw-hint">تأكد من صحة بيانات الاستلام. ستُحجز العملات عند إرسال الطلب، وتعود إلى رصيدك إذا رُفض الطلب. التحويل ينفّذه فريق دريم شوب يدوياً.</p><button class="withdraw-submit" id="withdrawSubmit" type="submit">إرسال طلب السحب</button></form><div id="withdrawUserRequests"></div></div></div><div class="modal-backdrop" id="topupModal" role="dialog" aria-modal="true" aria-labelledby="topupTitle"><div class="modal"><div class="modal-head"><h2 id="topupTitle">شحن العملات عبر شام كاش</h2><button type="button" class="close" id="closeTopupModal" aria-label="إغلاق">×</button></div><div style="background:#fff;border-radius:17px;padding:12px;max-width:250px;margin:0 auto 14px"><img src="./assets/shamcash-receive.svg" alt="رمز QR لاستقبال شام كاش" style="display:block;width:100%;height:auto"></div><p style="text-align:center;color:var(--muted);font-size:12px">امسح الرمز من تطبيق شام كاش لإرسال الحوالة</p><div style="background:#0e1422;border:1px solid var(--line);border-radius:13px;padding:13px;margin:12px 0;text-align:center"><small style="color:var(--muted)">معرّف الاستقبال</small><b id="topupReceiveId" style="display:block;direction:ltr;overflow-wrap:anywhere;font-size:14px;margin:8px 0">571dbcd6306c188840278c4553260db5</b><button type="button" class="cancel" style="border:0;border-radius:9px;padding:9px 15px" id="copyTopupReceiveId">نسخ المعرّف</button></div><p style="font-size:12px;color:#d5dbea;line-height:1.8">حوّل المبلغ المطابق للباقة المختارة، ثم أدخل اسم المرسل ورقم العملية/مرجع الحوالة. لا تُضاف العملات إلا بعد أن نتحقق من وصول المبلغ فعلياً.</p><form id="topupForm"><div class="withdraw-balance">الباقة: <strong id="topupCoins">5 عملات</strong> · المبلغ: <strong id="topupAmountLabel">$5</strong></div><input type="hidden" id="topupAmount" value="5"><label class="field">اسم المرسل في شام كاش<input id="topupSenderName" maxlength="100" required placeholder="الاسم الذي أرسل الحوالة"></label><label class="field">رقم العملية أو مرجع الحوالة<input id="topupReference" maxlength="100" minlength="5" required placeholder="أدخل مرجع التحويل"></label><button class="withdraw-submit" id="topupSubmit" type="submit">إرسال طلب الشحن للتحقق</button></form><div id="topupHistory"></div></div></div>
+<main class="page">
  <section class="listing" id="listing" aria-live="polite" aria-busy="true"></section>
 
 
@@ -793,7 +797,37 @@ document.querySelectorAll('.currency-card').forEach(card=>card.addEventListener(
  $('#chosenCoins').textContent=selectedCurrency.coins+' عملات';
  $('#chosenCost').textContent='$'+selectedCurrency.price;
 }));
-$('#currencyBuy').addEventListener('click',()=>{showToast(`اخترت ${selectedCurrency.coins} عملات مقابل ${selectedCurrency.price}. الدفع وإضافة الرصيد سيُفعّلان لاحقاً.`)});
+async function openTopupModal(){
+ if(!accountProfile){openAuthModal();return;}
+ $("#topupAmount").value=String(selectedCurrency.price);
+ $("#topupCoins").textContent=selectedCurrency.coins+" عملات";
+ $("#topupAmountLabel").textContent="$"+selectedCurrency.price;
+ $("#topupSenderName").value=accountProfile.username||"";
+ $("#topupReference").value="";
+ $("#topupHistory").innerHTML='<p style="color:var(--muted)">جارٍ تحميل طلباتك…</p>';
+ $("#topupModal").classList.add("open");
+ try{
+  const data=await apiRequest("/api/topups");
+  $("#topupHistory").innerHTML=(data.requests||[]).length?'<h3 style="color:var(--gold);font-size:15px;margin:18px 0 8px">طلبات الشحن السابقة</h3>'+(data.requests||[]).slice(0,5).map(t=>'<article class="withdraw-request-card">'+Number(t.amount).toLocaleString("en-US")+' ₲ · '+escapeHtml(t.transfer_reference)+'<br>الحالة: '+(t.status==="pending"?"قيد التحقق":t.status==="approved"?"تمت إضافة العملات":"مرفوض")+'</article>').join(""):'<p style="color:var(--muted);font-size:12px;margin-top:16px">لا توجد طلبات شحن سابقة.</p>';
+ }catch(e){$("#topupHistory").innerHTML='<p style="color:#ff9b9b">'+escapeHtml(e.message)+'</p>'}
+}
+$("#currencyBuy").addEventListener("click",openTopupModal);
+$("#copyTopupReceiveId").addEventListener("click",()=>copyUserId("571dbcd6306c188840278c4553260db5",$("#copyTopupReceiveId")));
+$("#closeTopupModal").addEventListener("click",()=>$("#topupModal").classList.remove("open"));
+$("#topupModal").addEventListener("click",e=>{if(e.target.id==="topupModal")$("#topupModal").classList.remove("open")});
+let topupSubmitting=false;
+$("#topupForm").addEventListener("submit",async e=>{
+ e.preventDefault();if(topupSubmitting)return;
+ const button=$("#topupSubmit");topupSubmitting=true;button.disabled=true;button.textContent="جارٍ إرسال الطلب…";
+ try{
+  const result=await apiRequest("/api/topups",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({amount:Number($("#topupAmount").value),senderName:$("#topupSenderName").value.trim(),transferReference:$("#topupReference").value.trim()})});
+  showToast("تم إرسال طلب الشحن، ستتم مراجعته يدوياً.");
+  $("#topupForm").reset();$("#topupModal").classList.remove("open");
+  await openProfileSection("wallet");
+ }catch(err){showToast(err.message||"تعذّر إرسال طلب الشحن.");}
+ finally{topupSubmitting=false;button.disabled=false;button.textContent="إرسال طلب الشحن للتحقق";}
+});
+
 document.querySelectorAll('.nav-item').forEach(b=>b.addEventListener('click',()=>{
  document.querySelectorAll('.nav-item').forEach(x=>x.classList.remove('active'));
  b.classList.add('active');
@@ -999,6 +1033,19 @@ $("#withdrawForm").addEventListener("submit",async e=>{
  }catch(err){showToast(err.message||"تعذّر إرسال طلب السحب.");}
  finally{withdrawalSubmitting=false;button.disabled=false;button.textContent="إرسال طلب السحب";}
 });
+
+function bindTopupAdminActions(root){
+ if(!root)return;
+ root.querySelectorAll("[data-topup-approved]").forEach(button=>button.addEventListener("click",async()=>{
+  if(!await showStoreConfirm("لا تؤكد إلا بعد رؤية الحوالة في حساب شام كاش والتأكد من المبلغ والمرجع. ستُضاف العملات مباشرة إلى رصيد المستخدم.",{title:"تأكيد وصول الحوالة",acceptText:"تأكيد وإضافة العملات"}))return;
+  button.disabled=true;try{await apiRequest("/api/topups",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({requestId:button.dataset.topupApproved,status:"approved"})});showToast("تم تأكيد الحوالة وإضافة العملات.");await openProfileSection("wallet")}catch(e){showToast(e.message);button.disabled=false}
+ }));
+ root.querySelectorAll("[data-topup-rejected]").forEach(button=>button.addEventListener("click",async()=>{
+  if(!await showStoreConfirm("هل تريد رفض طلب الشحن؟ لن تُضاف أي عملات إلى الرصيد.",{title:"رفض طلب الشحن",acceptText:"رفض الطلب"}))return;
+  button.disabled=true;try{await apiRequest("/api/topups",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({requestId:button.dataset.topupRejected,status:"rejected"})});showToast("تم رفض طلب الشحن.");await openProfileSection("wallet")}catch(e){showToast(e.message);button.disabled=false}
+ }));
+}
+
 function bindWithdrawalAdminActions(root){
  if(!root)return;
  root.querySelectorAll("[data-withdraw-paid]").forEach(button=>button.addEventListener("click",async()=>{
@@ -1505,11 +1552,13 @@ async function openProfileSection(section) {
    const {purchases}=await apiRequest("/api/purchases");
    showAccountPanel("مشترياتي",purchases.length?purchases.map(p=>'<article style="background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:15px;margin:10px 0"><b>'+escapeHtml(p.title)+'</b><p>المبلغ: '+p.amount+' ₲</p><small style="color:var(--muted)">'+escapeHtml(p.created_at)+' · '+escapeHtml(p.status)+'</small>'+(p.delivery_note_1?'<div style="margin-top:12px;padding:12px;background:#0e1422;border:1px solid var(--line);border-radius:12px"><b style="color:var(--gold)">معلومة التسليم 1</b><p style="white-space:pre-wrap;line-height:1.7;margin:7px 0 0">'+escapeHtml(p.delivery_note_1)+'</p></div>':"")+(p.delivery_note_2?'<div style="margin-top:8px;padding:12px;background:#0e1422;border:1px solid var(--line);border-radius:12px"><b style="color:var(--gold)">معلومة التسليم 2</b><p style="white-space:pre-wrap;line-height:1.7;margin:7px 0 0">'+escapeHtml(p.delivery_note_2)+'</p></div>':"")+'</article>').join(""):"<p>لا توجد مشتريات مسجلة حتى الآن.</p>");
   } else if(section==="wallet"){
-   const [{balance,transactions},withdrawData]=await Promise.all([apiRequest("/api/wallet"),apiRequest("/api/withdrawals")]);
+   const [{balance,transactions},withdrawData,topupData]=await Promise.all([apiRequest("/api/wallet"),apiRequest("/api/withdrawals"),apiRequest("/api/topups")]);
    const requestCards=(withdrawData.requests||[]).map(w=>'<article class="withdraw-request-card"><b>طلب '+escapeHtml(w.id)+'</b>'+(withdrawData.admin?'<br>المستخدم: '+escapeHtml(w.username||w.user_id)+' · '+escapeHtml(w.user_id):'')+'<br>المبلغ: '+Number(w.amount).toLocaleString("en-US")+' ₲<br>الطريقة: '+(w.method==="binance"?"Binance":"شام كاش")+'<br>المستلم: '+escapeHtml(w.recipient_name)+'<br>الحساب: '+escapeHtml(w.recipient_account)+'<br>الحالة: '+(w.status==="pending"?"قيد المراجعة":w.status==="paid"?"تم التحويل":"مرفوض")+(w.qr_url?'<br><a href="'+escapeHtml(w.qr_url)+'" target="_blank" rel="noopener">عرض QR Code</a>':'')+(withdrawData.admin&&w.status==="pending"?'<div class="withdraw-admin-actions"><button class="withdraw-paid" data-withdraw-paid="'+escapeHtml(w.id)+'">تم التحويل</button><button class="withdraw-reject" data-withdraw-reject="'+escapeHtml(w.id)+'">رفض وإرجاع العملات</button></div>':'')+'</article>').join("");
-   showAccountPanel("محفظتي",'<div style="background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:18px;margin-bottom:14px"><small>رصيدك الحالي</small><h2 id="walletBalanceValue" style="color:var(--gold);margin:8px 0">'+balance.toLocaleString("en-US")+' ₲</h2><button type="button" class="withdraw-submit" id="walletWithdrawBtn">سحب العملات</button></div><h3 style="color:var(--gold)">'+(withdrawData.admin?"طلبات السحب الواردة":"طلبات السحب الخاصة بي")+'</h3>'+(requestCards||'<p style="color:var(--muted)">لا توجد طلبات سحب حتى الآن.</p>')+'<h3 style="margin-top:22px">حركات المحفظة</h3>'+(transactions.length?transactions.map(t=>'<article style="border-bottom:1px solid var(--line);padding:12px 2px"><b>'+escapeHtml(t.note)+'</b><strong style="float:left;color:'+(t.amount<0?'#ff9b9b':'#9bd49b')+'">'+(t.amount>0?'+':'')+t.amount+' ₲</strong><small style="display:block;color:var(--muted);margin-top:6px">'+escapeHtml(t.created_at)+'</small></article>').join(""):"<p>لا توجد حركات مالية حتى الآن.</p>"));
+   const topupCards=(topupData.requests||[]).map(t=>'<article class="withdraw-request-card"><b>طلب شحن '+escapeHtml(t.id)+'</b>'+(topupData.admin?'<br>المستخدم: '+escapeHtml(t.username||t.user_id)+' · '+escapeHtml(t.user_id):'')+'<br>المبلغ: '+Number(t.amount).toLocaleString("en-US")+' ₲<br>اسم المرسل: '+escapeHtml(t.sender_name)+'<br>مرجع الحوالة: '+escapeHtml(t.transfer_reference)+'<br>الحالة: '+(t.status==="pending"?"قيد التحقق":t.status==="approved"?"تمت إضافة العملات":"مرفوض")+(topupData.admin&&t.status==="pending"?'<div class="withdraw-admin-actions"><button class="withdraw-paid" data-topup-approved="'+escapeHtml(t.id)+'">تأكيد وصول الحوالة وإضافة العملات</button><button class="withdraw-reject" data-topup-rejected="'+escapeHtml(t.id)+'">رفض الطلب</button></div>':'')+'</article>').join("");
+   showAccountPanel("محفظتي",'<div style="background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:18px;margin-bottom:14px"><small>رصيدك الحالي</small><h2 id="walletBalanceValue" style="color:var(--gold);margin:8px 0">'+balance.toLocaleString("en-US")+' ₲</h2><button type="button" class="withdraw-submit" id="walletWithdrawBtn">سحب العملات</button></div><h3 style="color:var(--gold)">'+(topupData.admin?"طلبات شحن العملات الواردة":"طلبات الشحن الخاصة بي")+'</h3>'+(topupCards||'<p style="color:var(--muted)">لا توجد طلبات شحن حتى الآن.</p>')+'<h3 style="color:var(--gold);margin-top:22px">'+(withdrawData.admin?"طلبات السحب الواردة":"طلبات السحب الخاصة بي")+'</h3>'+(requestCards||'<p style="color:var(--muted)">لا توجد طلبات سحب حتى الآن.</p>')+'<h3 style="margin-top:22px">حركات المحفظة</h3>'+(transactions.length?transactions.map(t=>'<article style="border-bottom:1px solid var(--line);padding:12px 2px"><b>'+escapeHtml(t.note)+'</b><strong style="float:left;color:'+(t.amount<0?'#ff9b9b':'#9bd49b')+'">'+(t.amount>0?'+':'')+t.amount+' ₲</strong><small style="display:block;color:var(--muted);margin-top:6px">'+escapeHtml(t.created_at)+'</small></article>').join(""):"<p>لا توجد حركات مالية حتى الآن.</p>"));
    $("#walletWithdrawBtn").onclick=openWithdrawalModal;
    bindWithdrawalAdminActions($("#panelContent"));
+   bindTopupAdminActions($("#panelContent"));
   } else if(section==="settings"){
    const {settings}=await apiRequest("/api/settings");
    showAccountPanel("الإعدادات",'<form id="settingsForm" style="background:var(--panel);padding:16px;border-radius:15px"><label style="display:block;padding:12px 0"><input type="checkbox" id="settingNotifications" '+(settings.notifications?'checked':'')+'> تفعيل الإشعارات</label><label style="display:block;padding:12px 0"><input type="checkbox" id="settingPublic" '+(settings.publicProfile?'checked':'')+'> إظهار ملفي الشخصي للآخرين</label><label style="display:block;padding:12px 0"><input type="checkbox" id="settingWalletSound" checked> المؤثرات الصوتية للشراء والعملات</label><label style="display:block;padding:12px 0"><input type="checkbox" id="settingWalletVisual" checked> المؤثرات البصرية لحركة الرصيد</label><button class="submit" style="width:100%;padding:13px;border:0;border-radius:12px;margin-top:14px">حفظ الإعدادات</button></form>');
