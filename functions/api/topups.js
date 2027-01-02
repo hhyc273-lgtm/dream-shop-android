@@ -14,7 +14,7 @@ export async function onRequestPost({request,env}){
  const a=await requireUser(request,env);if(a.error)return a.error;
  let d;try{d=await readJson(request)}catch{return json({error:"بيانات الطلب غير صالحة."},400)}
  const amount=Number(d.amount),senderName=clean(d.senderName,100),reference=clean(d.transferReference,100);
- if(!Number.isSafeInteger(amount)||amount<1||amount>MAX_AMOUNT)return json({error:"قيمة الشحن غير صحيحة."},400);
+ if(!Number.isSafeInteger(amount)||![5,10,25,50,100].includes(amount))return json({error:"اختر إحدى باقات الشحن المتاحة."},400);
  if(senderName.length<2||reference.length<5)return json({error:"أدخل اسم المرسل ورقم العملية أو مرجع الحوالة بشكل صحيح."},400);
  const duplicate=await env.USERS_DB.prepare("SELECT id FROM topup_requests WHERE user_id=? AND transfer_reference=? AND status IN ('pending','approved') LIMIT 1").bind(a.user.user_id,reference).first();
  if(duplicate)return json({error:"رقم العملية مستخدم مسبقاً في طلب شحن."},409);
