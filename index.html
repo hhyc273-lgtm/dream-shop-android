@@ -1226,6 +1226,9 @@ function escapeHtml(value) {
  return String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
 function showAccountPanel(title, body) {
+ // Switching from a public profile to any account section must fully close the public profile layer.
+ $("#publicProfileScreen").classList.remove("visible");
+ if(new URLSearchParams(location.search).has("user"))history.replaceState({},"",location.pathname);
  $("#listing").style.display="none";$("#topupScreen").classList.remove("visible");$("#currencyScreen").classList.remove("visible");$("#profileScreen").classList.remove("visible");
  const box=$("#emptyState");box.classList.add("show");
  box.innerHTML='<div style="text-align:right;max-width:620px;margin:auto"><button id="panelBack" class="profile-edit" style="margin-bottom:18px">← العودة إلى الحساب</button><h2 style="color:var(--gold);margin:0 0 18px;font-size:22px">'+escapeHtml(title)+'</h2><div id="panelContent">'+body+'</div></div>';
