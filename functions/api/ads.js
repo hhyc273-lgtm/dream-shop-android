@@ -15,7 +15,7 @@ export async function onRequestGet({request,env}) {
  if(mine&&!user)return json({error:"سجّل الدخول أولاً."},401);
  const rows=mine
   ? await env.USERS_DB.prepare("SELECT a.*, (SELECT group_concat(image_url, '|') FROM ad_images i WHERE i.ad_id=a.id ORDER BY i.sort_order) AS images FROM ads a WHERE a.seller_id=? AND a.status!='deleted' ORDER BY a.created_at DESC").bind(user.user_id).all()
-  : await env.USERS_DB.prepare("SELECT a.id,a.seller_id,a.title,a.account_level,a.skins_count,a.upgraded_weapons,a.max_weapons,a.price,a.description,a.server,a.status,a.created_at,a.updated_at,u.username AS seller_name,(SELECT group_concat(image_url, '|') FROM ad_images i WHERE i.ad_id=a.id ORDER BY i.sort_order) AS images FROM ads a JOIN users u ON u.user_id=a.seller_id WHERE a.status='active' ORDER BY a.created_at DESC LIMIT 100").all();
+  : await env.USERS_DB.prepare("SELECT a.id,a.seller_id,a.title,a.account_level,a.skins_count,a.upgraded_weapons,a.max_weapons,a.price,a.description,a.server,a.status,a.created_at,a.updated_at,a.views_count,u.username AS seller_name,(SELECT group_concat(image_url, '|') FROM ad_images i WHERE i.ad_id=a.id ORDER BY i.sort_order) AS images FROM ads a JOIN users u ON u.user_id=a.seller_id WHERE a.status='active' ORDER BY a.created_at DESC LIMIT 100").all();
  return json({ads:rows.results||[]});
 }
 
