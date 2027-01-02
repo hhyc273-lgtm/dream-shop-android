@@ -2,7 +2,7 @@ import { json, requireUser, readJson } from "../../_lib/market.js";
 
 function oneEmoji(value){
  const text=String(value||"").trim();
- if(!text||text.length>32||/[\\s\\p{L}\\p{N}]/u.test(text)||! /\\p{Extended_Pictographic}/u.test(text))return false;
+ if(!text||text.length>32||/[\s\p{L}\p{N}]/u.test(text)||! /\p{Extended_Pictographic}/u.test(text))return false;
  try{return [...new Intl.Segmenter("en",{granularity:"grapheme"}).segment(text)].length===1}catch{return [...text].length<=8}
 }
 
