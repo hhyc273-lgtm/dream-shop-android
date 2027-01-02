@@ -38,14 +38,15 @@ export async function onRequestPatch({request,env}){
  const id=String(d.orderId||"").trim();
  if(!/^GEM-[A-F0-9]{32}$/.test(id))return json({error:"رقم الطلب غير صحيح."},400);
  await env.USERS_DB.batch([
-  env.USERS_DB.prepare("INSERT OR IGNORE INTO gem_order_payouts(order_id,trader_id,amount,credited) SELECT id,trader_id,amount,0 FROM gem_orders WHERE id=? AND trader_id=? undefined").bind(id,a.user.user_id),
+  env.USERS_DB.prepare("INSERT OR IGNORE INTO gem_order_payouts(order_id,trader_id,amount,credited) SELECT id,trader_id,amount,0 FROM gem_orders WHERE id=? AND trader_id=? AND status='pending' AND refunded_at IS NULL").bind(id,a.user.user_id),
   env.USERS_DB.prepare("UPDATE gem_orders SET status='completed',completed_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=? AND trader_id=? AND status='pending' AND refunded_at IS NULL AND EXISTS(SELECT 1 FROM gem_order_payouts WHERE order_id=? AND credited=0)").bind(id,a.user.user_id,id),
   env.USERS_DB.prepare("UPDATE users SET balance=balance+(SELECT amount FROM gem_order_payouts WHERE order_id=?) WHERE user_id=? AND EXISTS(SELECT 1 FROM gem_order_payouts WHERE order_id=? AND credited=0) AND EXISTS(SELECT 1 FROM gem_orders WHERE id=? AND status='completed')").bind(id,a.user.user_id,id,id),
   env.USERS_DB.prepare("INSERT INTO wallet_transactions(id,user_id,amount,type,reference_id,note) SELECT ?,p.trader_id,p.amount,'sale',p.order_id,'استلام قيمة شحن جواهر' FROM gem_order_payouts p JOIN gem_orders o ON o.id=p.order_id WHERE p.order_id=? AND p.credited=0 AND o.status='completed' AND NOT EXISTS(SELECT 1 FROM wallet_transactions w WHERE w.user_id=p.trader_id AND w.type='sale' AND w.reference_id=p.order_id)").bind(newId("TX"),id),
   env.USERS_DB.prepare("UPDATE gem_order_payouts SET credited=1 WHERE order_id=? AND credited=0 AND EXISTS(SELECT 1 FROM wallet_transactions WHERE user_id=? AND type='sale' AND reference_id=?)").bind(id,a.user.user_id,id)
  ]);
- const order=await env.USERS_DB.prepare("SELECT id,status,amount FROM gem_orders WHERE id=? AND trader_id=?").bind(id,a.user.user_id).first();
+ const order=await env.USERS_DB.prepare("SELECT id,status,amount,refunded_at FROM gem_orders WHERE id=? AND trader_id=?").bind(id,a.user.user_id).first();
  if(!order)return json({error:"لم نعثر على الطلب أو أنه لا يتبع حسابك."},404);
+ if(order.refunded_at)return json({error:"انتهت مهلة الطلب وتم إرجاع العملات إلى المشتري."},409);
  if(order.status!=="completed")return json({error:"تعذّر تأكيد الطلب. ربما تم تأكيده مسبقاً."},409);
  return json({success:true,order});
 }
