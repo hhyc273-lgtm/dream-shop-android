@@ -432,7 +432,6 @@ button:focus-visible{
 <body>
 <header class="topbar">
  <div class="right-tools">
-  <button class="icon-btn" id="homeSettingsBtn" type="button" aria-label="الإعدادات" title="الإعدادات"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.6a8 8 0 0 1-1.5.9l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.5-.9l-1.7.6-1.4-2.4 1.4-1.1a7 7 0 0 1 0-1.8l-1.4-1.1 1.4-2.4 1.7.6a8 8 0 0 1 1.5-.9l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.5.9l1.7-.6 1.4 2.4-1.4 1.1a7 7 0 0 1 0 1.8Z"/></svg></button>
   <button class="icon-btn messages-launch" id="messagesBtn" type="button" aria-label="المحادثات" title="المحادثات"><svg viewBox="0 0 24 24"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-6.5A7.5 7.5 0 1 1 20 11.5Z"/><path d="M8 11h8M8 14h5"/></svg><span id="messagesBadge" class="messages-badge" hidden></span></button>
   <button class="add-btn" id="addBtn" hidden><span>أضف إعلانك</span><b>＋</b></button>
  </div>
@@ -515,6 +514,7 @@ button:focus-visible{
 <nav class="bottom-nav"><div class="nav-inner">
  <button class="nav-item" data-tab="profile" aria-label="حسابي"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c.5-4.3 3.5-6.5 8-6.5s7.5 2.2 8 6.5"/></svg></button>
  <button class="nav-item" data-tab="security" aria-label="شراء العملات"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="7" rx="8" ry="3"/><path d="M4 7v10c0 1.7 3.6 3 8 3s8-1.3 8-3V7M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg></button>
+ <button class="nav-item" data-tab="settings" aria-label="الإعدادات العامة" title="الإعدادات العامة"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.6a8 8 0 0 1-1.5.9l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.5-.9l-1.7.6-1.4-2.4 1.4-1.1a7 7 0 0 1 0-1.8l-1.4-1.1 1.4-2.4 1.7.6a8 8 0 0 1 1.5-.9l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.5.9l1.7-.6 1.4 2.4-1.4 1.1a7 7 0 0 1 0 1.8Z"/></svg></button>
  <button class="nav-item active" data-tab="home" aria-label="الرئيسية"><svg viewBox="0 0 24 24"><path d="m3 11 9-8 9 8M5 10v11h14V10"/></svg></button>
 </div></nav>
 
@@ -776,14 +776,15 @@ $('#currencyBuy').addEventListener('click',()=>{showToast(`اخترت ${selected
 document.querySelectorAll('.nav-item').forEach(b=>b.addEventListener('click',()=>{
  document.querySelectorAll('.nav-item').forEach(x=>x.classList.remove('active'));
  b.classList.add('active');
- const tab=b.dataset.tab,home=tab==='home',currency=tab==='security',profile=tab==='profile';
+ const tab=b.dataset.tab,home=tab==='home',currency=tab==='security',profile=tab==='profile',settings=tab==='settings';
  if(new URLSearchParams(location.search).has('user'))history.replaceState({},'',location.pathname);
  $('#publicProfileScreen').classList.remove('visible');$('#publicProfileScreen').innerHTML='';
  $('#listing').style.display=home?'block':'none';
  $('#currencyScreen').classList.toggle('visible',currency);
  $('#profileScreen').classList.toggle('visible',profile);
- $('#emptyState').classList.toggle('show',!home&&!currency&&!profile);
+ $('#emptyState').classList.toggle('show',!home&&!currency&&!profile&&!settings);
  if(profile)renderProfile();
+ if(settings)openProfileSection('settings');
 }));
 
 /* User profile backed by the DREAM SHOP D1 database. D1 binding is configured for production and preview. */
@@ -1421,7 +1422,6 @@ async function openProfileSection(section) {
  } catch(error){showAccountPanel("تعذّر التحميل",'<p>'+escapeHtml(error.message)+'</p>');}
 }
 document.querySelectorAll("[data-profile-action]").forEach(button=>button.addEventListener("click",()=>openProfileSection(button.dataset.profileAction)));
-$("#homeSettingsBtn").addEventListener("click",()=>openProfileSection("settings"));
 
 $("#logoutBtn").addEventListener("click", async () => {
  try {
