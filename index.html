@@ -1218,7 +1218,7 @@ function showMessageReactionPicker(bubble){
  const input=picker.querySelector(".reaction-native-input");
  input.addEventListener("input",()=>{
   clearTimeout(reactionInputTimer);
-  reactionInputTimer=setTimeout(()=>{const value=input.value.trim();if(value&&/[\\p{Extended_Pictographic}]/u.test(value)){applyMessageReaction(bubble.dataset.messageId,value)}},180);
+  reactionInputTimer=setTimeout(()=>{const value=input.value.trim();if(value&&/[\p{Extended_Pictographic}]/u.test(value)){applyMessageReaction(bubble.dataset.messageId,value)}},180);
  });
 }
 async function applyMessageReaction(messageId,emoji){
