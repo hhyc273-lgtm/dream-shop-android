@@ -1225,6 +1225,51 @@ async function apiRequest(url, options={}) {
  if(!response.ok)throw new Error(data.error||"تعذّر إكمال العملية.");
  return data;
 }
+
+const GEM_PACKS=[100,500,1000,2500,5600];
+let selectedGemPack=100;
+$("#closeGemShop")?.addEventListener("click",()=>$("#gemShopModal").classList.remove("open"));
+$("#gemShopModal")?.addEventListener("click",e=>{if(e.target.id==="gemShopModal")$("#gemShopModal").classList.remove("open")});
+async function openGemShop(traderId,traderName){
+ const modal=$("#gemShopModal"),box=$("#gemShopContent");modal.classList.add("open");box.innerHTML='<p style="color:var(--muted);text-align:center">جارٍ تحميل نشرة الأسعار…</p>';
+ try{
+  const data=await apiRequest("/api/trader-gems?traderId="+encodeURIComponent(traderId));
+  $("#gemShopTitle").textContent="نشرة أسعار الجواهر — "+data.trader.username;
+  if(!data.prices.length){box.innerHTML='<p style="text-align:center;color:var(--muted);line-height:1.8">لم يحدد هذا التاجر أسعار الجواهر بعد. حاول لاحقاً.</p>';return}
+  selectedGemPack=Number(data.prices[0].diamonds);
+  box.innerHTML='<p style="color:var(--muted);margin:0 0 12px">اختر باقة الجواهر التي تريد شحنها:</p><div class="gem-pack-grid">'+data.prices.map(p=>'<button type="button" class="gem-pack '+(Number(p.diamonds)===selectedGemPack?'selected':'')+'" data-gem-pack="'+p.diamonds+'"><strong>'+Number(p.diamonds).toLocaleString("en-US")+' 💎</strong><span>'+Number(p.price).toLocaleString("en-US")+' عملة</span></button>').join("")+'</div><form id="gemOrderForm"><label class="field">ID حسابك في فري فاير<input class="gem-form-input" id="gemPlayerId" inputmode="numeric" pattern="[0-9]{5,20}" minlength="5" maxlength="20" placeholder="أدخل ID فري فاير" required></label><p style="font-size:13px;color:var(--muted);line-height:1.8">بعد تقديم الطلب تُحجز العملات من رصيدك. ستصلك الجواهر خلال ساعة إلى 24 ساعة. إذا لم يتم الشحن خلال 24 ساعة، تواصل مع الدعم لاسترداد العملات.</p><button class="gem-primary" type="submit" style="width:100%">تأكيد طلب الشحن</button></form>';
+  box.querySelectorAll("[data-gem-pack]").forEach(b=>b.addEventListener("click",()=>{selectedGemPack=Number(b.dataset.gemPack);box.querySelectorAll("[data-gem-pack]").forEach(x=>x.classList.toggle("selected",x===b))}));
+  $("#gemOrderForm").onsubmit=async e=>{e.preventDefault();const button=e.submitter,playerId=$("#gemPlayerId").value.trim();button.disabled=true;try{const r=await apiRequest("/api/gem-orders",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({traderId,diamonds:selectedGemPack,playerId})});accountProfile.balance=r.balance;renderProfile();$("#gemShopModal").classList.remove("open");showToast("تم تقديم طلبك وحجز "+r.amount+" عملة. ستصلك الجواهر خلال ساعة إلى 24 ساعة.");}catch(err){showToast(err.message)}finally{button.disabled=false}};
+ }catch(e){box.innerHTML='<p style="color:#ff9b9b">'+escapeHtml(e.message)+'</p>'}
+}
+async function openTraderGemManagement(){
+ showAccountPanel("إدارة الجواهر","<p style='color:var(--muted)'>جارٍ تحميل الأسعار والطلبات…</p>");
+ const box=$("#panelContent");
+ try{
+  const [pricesData,ordersData]=await Promise.all([apiRequest("/api/trader-gems"),apiRequest("/api/gem-orders")]);
+  const priceMap=new Map(pricesData.prices.map(x=>[Number(x.diamonds),Number(x.price)]));
+  box.innerHTML='<h3 style="color:var(--gold)">نشرة أسعار الجواهر الخاصة بك</h3><form id="traderGemPricesForm">'+GEM_PACKS.map(n=>'<label class="field">'+n.toLocaleString("en-US")+' جوهرة<input class="gem-form-input" type="number" min="1" max="100000000" step="1" data-price-diamonds="'+n+'" value="'+(priceMap.get(n)||"")+'" placeholder="السعر بعملات المتجر" required></label>').join("")+'<button class="gem-primary" type="submit" style="width:100%;margin-top:10px">حفظ نشرة الأسعار</button></form><h3 style="margin-top:26px">طلبات شحن الجواهر</h3><div id="traderGemOrders">'+renderGemOrders(ordersData.orders,true)+'</div>';
+  $("#traderGemPricesForm").onsubmit=async e=>{e.preventDefault();const button=e.submitter;button.disabled=true;try{const prices=[...box.querySelectorAll("[data-price-diamonds]")].map(x=>({diamonds:Number(x.dataset.priceDiamonds),price:Number(x.value)}));await apiRequest("/api/trader-gems",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({prices})});showToast("تم حفظ نشرة الأسعار");}catch(err){showToast(err.message)}finally{button.disabled=false}};
+  bindGemOrderConfirm(box);
+ }catch(e){box.innerHTML='<p style="color:#ff9b9b">'+escapeHtml(e.message)+'</p>'}
+}
+function renderGemOrders(orders,isTrader){
+ if(!orders.length)return '<p style="color:var(--muted)">لا توجد طلبات شحن حتى الآن.</p>';
+ return orders.map(o=>'<article class="gem-order-card"><b>طلب '+escapeHtml(o.id)+'</b><p>الزبون: '+escapeHtml(o.buyer_name||"أنت")+'<br>ID فري فاير: <strong style="color:var(--white)">'+escapeHtml(o.player_id)+'</strong><br>الباقة: '+Number(o.diamonds).toLocaleString("en-US")+' جوهرة<br>المبلغ: '+Number(o.amount).toLocaleString("en-US")+' عملة<br>الحالة: '+(o.status==="completed"?'تم الشحن':'بانتظار الشحن')+'</p>'+(isTrader&&o.status==="pending"?'<button type="button" class="gem-primary" data-confirm-gem-order="'+escapeHtml(o.id)+'">تأكيد تم الشحن</button>':'')+'</article>').join("");
+}
+function bindGemOrderConfirm(root){
+ root.querySelectorAll("[data-confirm-gem-order]").forEach(button=>button.addEventListener("click",async()=>{if(!await showStoreConfirm("تأكد أنك شحنت الجواهر إلى ID الظاهر في الطلب. بعد التأكيد ستُضاف العملات إلى محفظتك ولا يمكن التراجع عن العملية.",{title:"تأكيد الشحن",acceptText:"نعم، تم الشحن"}))return;button.disabled=true;try{await apiRequest("/api/gem-orders",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({orderId:button.dataset.confirmGemOrder})});showToast("تم تأكيد الشحن وإضافة العملات إلى محفظتك");await openTraderGemManagement()}catch(e){showToast(e.message);button.disabled=false}}));
+}
+async function openTrustedTradersManagement(){
+ showAccountPanel("إدارة التجار الموثوقين","<p style='color:var(--muted)'>جارٍ تحميل القائمة…</p>");
+ const box=$("#panelContent");
+ try{
+  const data=await apiRequest("/api/traders");
+  box.innerHTML='<form id="addTrustedTraderForm"><label class="field">رقم ID للمستخدم الذي تريد ترقيته إلى تاجر<input class="gem-form-input" id="trustedTraderId" maxlength="19" placeholder="DS-XXXXXXXXXXXXXXXX" required></label><button class="gem-primary" type="submit" style="width:100%">إضافة تاجر موثوق</button></form><h3 style="margin-top:24px">التجار المعتمدون</h3><div id="trustedTraderList">'+(data.traders.length?data.traders.map(t=>'<article class="gem-order-card"><b>'+escapeHtml(t.username)+'</b><p>ID: '+escapeHtml(t.user_id)+'</p><button class="gem-secondary" type="button" data-remove-trader="'+escapeHtml(t.user_id)+'">إلغاء صفة التاجر</button></article>').join(""):'<p style="color:var(--muted)">لم تضف تجاراً بعد.</p>')+'</div>';
+  $("#addTrustedTraderForm").onsubmit=async e=>{e.preventDefault();const button=e.submitter;button.disabled=true;try{const r=await apiRequest("/api/traders",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({userId:$("#trustedTraderId").value.trim()})});showToast("تم اعتماد "+r.trader.username+" كتاجر موثوق");await openTrustedTradersManagement()}catch(err){showToast(err.message)}finally{button.disabled=false}};
+  box.querySelectorAll("[data-remove-trader]").forEach(b=>b.addEventListener("click",async()=>{if(!await showStoreConfirm("سيتم إيقاف استقبال طلبات شحن جديدة من هذا التاجر. هل تريد المتابعة؟",{title:"إلغاء اعتماد التاجر",acceptText:"إلغاء الاعتماد"}))return;try{await apiRequest("/api/traders",{method:"DELETE",headers:{"Content-Type":"application/json"},body:JSON.stringify({userId:b.dataset.removeTrader})});showToast("تم إلغاء اعتماد التاجر");await openTrustedTradersManagement()}catch(e){showToast(e.message)}}));
+ }catch(e){box.innerHTML='<p style="color:#ff9b9b">'+escapeHtml(e.message)+'</p>'}
+}
 async function openProfileSection(section) {
  if(!accountProfile){openAuthModal();return;}
  const panel=$("#emptyState");
