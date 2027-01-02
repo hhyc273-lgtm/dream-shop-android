@@ -7,6 +7,7 @@ export async function onRequestGet({request,env}) {
   `SELECT c.id,c.last_message_at,
     CASE WHEN c.user_low=? THEN u2.user_id ELSE u1.user_id END AS other_id,
     CASE WHEN c.user_low=? THEN u2.username ELSE u1.username END AS other_name,
+    (SELECT us.avatar_url FROM user_settings us WHERE us.user_id=(CASE WHEN c.user_low=? THEN u2.user_id ELSE u1.user_id END) LIMIT 1) AS other_avatar_url,
     (SELECT CASE WHEN body LIKE '[[IMAGE]]%' THEN '📷 صورة' ELSE body END FROM messages m WHERE m.conversation_id=c.id ORDER BY m.created_at DESC LIMIT 1) AS last_message,
     (SELECT COUNT(*) FROM messages m WHERE m.conversation_id=c.id AND m.sender_id<>? AND m.read_at IS NULL) AS unread,
     EXISTS(SELECT 1 FROM conversation_mutes cm WHERE cm.user_id=? AND cm.conversation_id=c.id) AS is_muted,
@@ -18,7 +19,7 @@ export async function onRequestGet({request,env}) {
     AND NOT EXISTS(SELECT 1 FROM user_blocks b WHERE (b.blocker_id=? AND b.blocked_id=(CASE WHEN c.user_low=? THEN c.user_high ELSE c.user_low END)) OR (b.blocker_id=(CASE WHEN c.user_low=? THEN c.user_high ELSE c.user_low END) AND b.blocked_id=?))
     AND NOT EXISTS(SELECT 1 FROM conversation_hidden h WHERE h.user_id=? AND h.conversation_id=c.id AND h.hidden_at>=c.last_message_at)
    ORDER BY c.last_message_at DESC LIMIT 100`
- ).bind(uid,uid,uid,uid,uid,uid,uid,uid,uid,uid,uid,uid).all();
+ ).bind(uid,uid,uid,uid,uid,uid,uid,uid,uid,uid,uid,uid,uid).all();
  const conversations=rows.results||[];
  const unread=await env.USERS_DB.prepare(
   "SELECT COUNT(*) AS total FROM messages m JOIN conversations c ON c.id=m.conversation_id WHERE (c.user_low=? OR c.user_high=?) AND m.sender_id<>? AND m.read_at IS NULL AND NOT EXISTS(SELECT 1 FROM conversation_mutes cm WHERE cm.user_id=? AND cm.conversation_id=c.id) AND NOT EXISTS(SELECT 1 FROM user_blocks b WHERE (b.blocker_id=? AND b.blocked_id=(CASE WHEN c.user_low=? THEN c.user_high ELSE c.user_low END)) OR (b.blocker_id=(CASE WHEN c.user_low=? THEN c.user_high ELSE c.user_low END) AND b.blocked_id=?))"
