@@ -440,7 +440,7 @@ button:focus-visible{
   <button class="icon-btn messages-launch" id="messagesBtn" type="button" aria-label="المحادثات" title="المحادثات"><svg viewBox="0 0 24 24"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-6.5A7.5 7.5 0 1 1 20 11.5Z"/><path d="M8 11h8M8 14h5"/></svg><span id="messagesBadge" class="messages-badge" hidden></span></button>
   <button class="add-btn" id="addBtn" hidden><span>أضف إعلانك</span><b>＋</b></button>
  </div>
- <div class="left-tools"><button class="icon-btn" id="searchUsersBtn" type="button" aria-label="البحث عن مستخدم" title="البحث عن مستخدم"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg></button><div class="balance"><span class="coin">₲</span><span id="balance">100</span></div><button class="icon-btn" id="settingsLaunchBtn" type="button" aria-label="الإعدادات العامة" title="الإعدادات العامة"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.6a8 8 0 0 1-1.5.9l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.5-.9l-1.7.6-1.4-2.4 1.4-1.1a7 7 0 0 1 0-1.8l-1.4-1.1 1.4-2.4 1.7.6a8 8 0 0 1 1.5-.9l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.5.9l1.7-.6 1.4 2.4a7 7 0 0 1 0 1.8Z"/></svg></button></div>
+ <div class="left-tools"><button class="icon-btn" id="searchUsersBtn" type="button" aria-label="البحث عن مستخدم" title="البحث عن مستخدم"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg></button><div class="balance"><span class="coin">₲</span><span id="balance">100</span></div></div>
 
  <div class="menu-pop" id="menuPop" hidden>
   <button data-section="الرئيسية">الرئيسية</button>
@@ -778,7 +778,6 @@ document.querySelectorAll('.currency-card').forEach(card=>card.addEventListener(
  $('#chosenCost').textContent='$'+selectedCurrency.price;
 }));
 $('#currencyBuy').addEventListener('click',()=>{showToast(`اخترت ${selectedCurrency.coins} عملات مقابل ${selectedCurrency.price}. الدفع وإضافة الرصيد سيُفعّلان لاحقاً.`)});
-$("#settingsLaunchBtn").addEventListener("click",()=>openProfileSection("settings"));
 document.querySelectorAll('.nav-item').forEach(b=>b.addEventListener('click',()=>{
  document.querySelectorAll('.nav-item').forEach(x=>x.classList.remove('active'));
  b.classList.add('active');
