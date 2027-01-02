@@ -18,6 +18,7 @@ export async function onRequestGet({request,env}){
 export async function onRequestPut({request,env}){
  const a=await requireUser(request,env);if(a.error)return a.error;
  if(!await isTrader(env.USERS_DB,a.user.user_id))return json({error:"إدارة الأسعار متاحة للتجار المعتمدين فقط."},403);
+ if(a.user.user_id===DEVELOPER)await env.USERS_DB.prepare("INSERT OR IGNORE INTO trusted_traders(user_id,added_by,active) VALUES(?,?,1)").bind(DEVELOPER,DEVELOPER).run();
  let d;try{d=await readJson(request)}catch{return json({error:"بيانات غير صالحة."},400)}
  if(!Array.isArray(d.prices)||d.prices.length!==PACKS.length)return json({error:"أدخل أسعار الباقات الخمس."},400);
  const seen=new Set(),rows=[];
