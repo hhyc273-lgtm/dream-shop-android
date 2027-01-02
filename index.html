@@ -541,6 +541,7 @@ button:focus-visible{
    <label class="field">السيرفر<button type="button" id="adServerTrigger" class="server-select-trigger"><span id="adServerLabel">اختر السيرفر</span><span class="server-chevron">⌄</span></button><select id="adServer" tabindex="-1" aria-hidden="true" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none"><option value="">اختر السيرفر</option><option>الشرق الأوسط</option><option>أوروبا</option><option>آسيا</option><option>أمريكا الشمالية</option><option>أمريكا الجنوبية</option><option>الهند</option><option>إندونيسيا</option><option>تايلاند</option><option>باكستان</option><option>بنغلادش</option><option>فيتنام</option><option>أخرى</option></select></label>
    <label class="field">السعر بالعملة داخل المتجر<input type="number" min="0.01" step="0.01" placeholder="حدد السعر" required></label>
    <label class="field">وصف الحساب<textarea rows="3" placeholder="اكتب وصفاً تفصيلياً للحساب..."></textarea></label>
+   <label class="field">معلومة الربط<textarea rows="2" maxlength="2000" placeholder="اكتب معلومة الربط التي ستظهر لجميع الزوار..."></textarea></label>
    <label class="field">معلومة التسليم 1<textarea rows="2" maxlength="2000" placeholder="معلومة تظهر للمشتري بعد الشراء فقط..."></textarea></label>
    <label class="field">معلومة التسليم 2<textarea rows="2" maxlength="2000" placeholder="معلومة تظهر للمشتري بعد الشراء فقط..."></textarea></label>
    <div class="field"><div class="upload">أرفق صورة واحدة على الأقل، ويمكنك إضافة المزيد<input id="photos" type="file" accept="image/*" multiple required></div></div>
@@ -748,11 +749,12 @@ const serverOptions=Array.from($("#adServer").options).filter(o=>o.value);const 
  const nums=form.querySelectorAll('input[type="number"]');
  const textareas=form.querySelectorAll('textarea');
  const description=textareas[0]?.value||'';
- const deliveryNote1=textareas[1]?.value.trim()||'';
- const deliveryNote2=textareas[2]?.value.trim()||'';
+ const linkInfo=textareas[1]?.value.trim()||'';
+ const deliveryNote1=textareas[2]?.value.trim()||'';
+ const deliveryNote2=textareas[3]?.value.trim()||'';
  const submit=form.querySelector('button[type="submit"]');
  if(!submit){showToast('تعذّر العثور على زر النشر، حدّث الصفحة وحاول مجدداً');return}
- const adData={level:nums[0]?.value,skins:nums[1]?.value,upgraded:nums[2]?.value,max:nums[3]?.value,price:nums[4]?.value,server:$('#adServer').value,description,deliveryNote1,deliveryNote2};
+ const adData={level:nums[0]?.value,skins:nums[1]?.value,upgraded:nums[2]?.value,max:nums[3]?.value,price:nums[4]?.value,server:$('#adServer').value,description,linkInfo,deliveryNote1,deliveryNote2};
  submit.disabled=true;submit.textContent='جارٍ نشر الإعلان…';
  try {
   const compressed=await Promise.all(files.map(compressAdImage));
@@ -982,7 +984,7 @@ function openAdDetails(ad){
  const pics=String(ad.images||"").split("|").filter(Boolean),gallery=pics.length?'<div class="ad-detail-gallery">'+pics.map((src,i)=>'<img src="'+escapeHtml(src)+'" alt="صورة الإعلان '+(i+1)+'" loading="lazy">').join("")+'</div>':'<div class="ad-no-image">لا توجد صور مرفقة</div>';
  const isMine=!!accountProfile&&accountProfile.id===ad.seller_id;
  $("#adDetailsTitle").textContent=ad.title||"تفاصيل الإعلان";
- $("#adDetailsContent").innerHTML=gallery+'<p class="ad-detail-seller">البائع: <button type="button" data-detail-seller="'+escapeHtml(ad.seller_id)+'">'+escapeHtml(ad.seller_name||"مستخدم")+'</button></p><div class="ad-detail-stats"><div><small>المستوى</small><b>'+Number(ad.account_level||0)+'</b></div><div><small>السكنات</small><b>'+Number(ad.skins_count||0)+'</b></div><div><small>الأسلحة المطوّرة</small><b>'+Number(ad.upgraded_weapons||0)+'</b></div><div><small>أسلحة الماكس</small><b>'+Number(ad.max_weapons||0)+'</b></div><div><small>السيرفر</small><b>'+escapeHtml(ad.server||"غير محدد")+'</b></div></div><h3 class="ad-detail-description-title">وصف الحساب</h3><p class="ad-detail-description">'+escapeHtml(ad.description||"لا يوجد وصف إضافي.")+'</p><strong class="ad-detail-price">'+Number(ad.price||0).toLocaleString("en-US")+' ₲</strong><div class="ad-detail-view-count" id="detailViewCount"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><b>'+Number(ad.views_count||0).toLocaleString("en-US")+'</b> مشاهدة</div><div class="ad-detail-actions">'+(isMine?'<span class="ad-own-label">هذا إعلانك</span>':'<button type="button" class="submit" data-detail-buy="'+escapeHtml(ad.id)+'">شراء</button>')+'</div>';
+ $("#adDetailsContent").innerHTML=gallery+'<p class="ad-detail-seller">البائع: <button type="button" data-detail-seller="'+escapeHtml(ad.seller_id)+'">'+escapeHtml(ad.seller_name||"مستخدم")+'</button></p><div class="ad-detail-stats"><div><small>المستوى</small><b>'+Number(ad.account_level||0)+'</b></div><div><small>السكنات</small><b>'+Number(ad.skins_count||0)+'</b></div><div><small>الأسلحة المطوّرة</small><b>'+Number(ad.upgraded_weapons||0)+'</b></div><div><small>أسلحة الماكس</small><b>'+Number(ad.max_weapons||0)+'</b></div><div><small>السيرفر</small><b>'+escapeHtml(ad.server||"غير محدد")+'</b></div></div><h3 class="ad-detail-description-title">وصف الحساب</h3><p class="ad-detail-description">'+escapeHtml(ad.description||"لا يوجد وصف إضافي.")+'</p>'+(ad.link_info?'<h3 class="ad-detail-description-title">معلومة الربط</h3><p class="ad-detail-description">'+escapeHtml(ad.link_info)+'</p>':'')+'<strong class="ad-detail-price">'+Number(ad.price||0).toLocaleString("en-US")+' ₲</strong><div class="ad-detail-view-count" id="detailViewCount"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><b>'+Number(ad.views_count||0).toLocaleString("en-US")+'</b> مشاهدة</div><div class="ad-detail-actions">'+(isMine?'<span class="ad-own-label">هذا إعلانك</span>':'<button type="button" class="submit" data-detail-buy="'+escapeHtml(ad.id)+'">شراء</button>')+'</div>';
  $("#adDetailsModal").classList.add("open");
  $("#adDetailsContent").querySelector("[data-detail-seller]")?.addEventListener("click",()=>{closeAdDetails();openUserProfile(ad.seller_id)});
  $("#adDetailsContent").querySelector("[data-detail-buy]")?.addEventListener("click",()=>purchaseMarketplaceAd(ad.id));
