@@ -158,7 +158,27 @@ body{width:100%;min-width:320px;min-height:100dvh;overflow-x:hidden;padding-bott
 .profile-screen.visible{display:block}
 .profile-card{background:var(--panel);border:1px solid var(--line);border-radius:19px;padding:19px;margin-bottom:13px}
 .profile-identity{display:flex;align-items:center;gap:13px}
-.profile-avatar{width:72px;height:72px;flex:0 0 72px;border-radius:15px;display:grid;place-items:center;background:#30394b;color:var(--gold);border:1px solid #65502c;overflow:hidden;padding:0;cursor:pointer;position:relative}.profile-avatar img{width:100%;height:100%;object-fit:contain;display:block;background:#0e1422;border-radius:13px}.profile-avatar .avatar-add-mark{position:absolute;right:3px;bottom:3px;width:25px;height:25px;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:#211808;border:2px solid var(--panel);font-size:20px;font-weight:bold;line-height:1;box-shadow:0 2px 8px #0008;z-index:2}
+.profile-avatar{width:72px;height:72px;flex:0 0 72px;border-radius:15px;display:grid;place-items:center;background:#30394b;color:var(--gold);border:1px solid #65502c;overflow:hidden;padding:0;cursor:pointer;position:relative}.profile-avatar img{width:100%;height:100%;object-fit:contain;display:block;background:#0e1422;border-radius:13px}
+/* WhatsApp-style square profile photo cropper */
+.avatar-crop-modal{display:none;position:fixed;inset:0;z-index:90;background:rgba(3,6,13,.97);align-items:center;justify-content:center;padding:20px}
+.avatar-crop-modal.open{display:flex}
+.avatar-crop-panel{width:min(100%,440px);display:flex;flex-direction:column;align-items:center;gap:18px}
+.avatar-crop-title{width:100%;display:flex;align-items:center;justify-content:space-between;color:#f4f5fb;font-size:18px;font-weight:bold}
+.avatar-crop-stage{position:relative;width:min(82vw,350px);aspect-ratio:1/1;overflow:hidden;background:#080b12;touch-action:none;user-select:none;border:1px solid #ffffff22}
+.avatar-crop-stage img{position:absolute;left:50%;top:50%;max-width:none;max-height:none;object-fit:fill;transform-origin:center center;pointer-events:none;will-change:width,height,transform}
+.avatar-crop-grid{position:absolute;inset:0;pointer-events:none;border:1px solid #fff;box-shadow:0 0 0 999px #0005}
+.avatar-crop-grid:before,.avatar-crop-grid:after{content:"";position:absolute;pointer-events:none}
+.avatar-crop-grid:before{left:33.333%;right:33.333%;top:0;bottom:0;border-left:1px solid #ffffffb8;border-right:1px solid #ffffffb8}
+.avatar-crop-grid:after{top:33.333%;bottom:33.333%;left:0;right:0;border-top:1px solid #ffffffb8;border-bottom:1px solid #ffffffb8}
+.avatar-crop-hint{color:#aeb7c9;font-size:12px;text-align:center}
+.avatar-crop-zoom{width:min(82vw,350px);display:flex;align-items:center;gap:12px;color:#dce1ed}
+.avatar-crop-zoom input{flex:1;accent-color:var(--gold)}
+.avatar-crop-actions{width:min(82vw,350px);display:flex;gap:12px}
+.avatar-crop-actions button{flex:1;border:0;border-radius:13px;padding:13px;font:inherit;font-weight:bold;cursor:pointer}
+.avatar-crop-cancel{background:#29334b;color:#f4f5fb}
+.avatar-crop-confirm{background:var(--gold);color:#211808}
+.avatar-crop-confirm:disabled{opacity:.55;cursor:wait}
+.profile-avatar .avatar-add-mark{position:absolute;right:3px;bottom:3px;width:25px;height:25px;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:#211808;border:2px solid var(--panel);font-size:20px;font-weight:bold;line-height:1;box-shadow:0 2px 8px #0008;z-index:2}
 .profile-avatar svg{width:31px;height:31px;stroke:currentColor;fill:none;stroke-width:1.7}
 .profile-name{font-size:19px;font-weight:bold;margin-bottom:5px;overflow-wrap:anywhere}
 .profile-id{font-size:11px;color:var(--muted);direction:ltr;text-align:right}
@@ -465,6 +485,15 @@ body{width:100%;min-width:320px;min-height:100dvh;overflow-x:hidden;padding-bott
 
 
 <div class="profile-image-viewer" id="profileImageViewer" role="dialog" aria-modal="true" aria-label="الصورة الشخصية المكبرة"><button type="button" class="profile-image-close" id="closeProfileImageViewer" aria-label="إغلاق">×</button><img id="profileImageViewerImage" alt="الصورة الشخصية بالحجم الكامل"></div>
+<div class="avatar-crop-modal" id="avatarCropModal" role="dialog" aria-modal="true" aria-label="تحديد الصورة الشخصية">
+ <div class="avatar-crop-panel">
+  <div class="avatar-crop-title"><span>تحديد الصورة الشخصية</span><span style="color:var(--gold)">3 × 3</span></div>
+  <div class="avatar-crop-stage" id="avatarCropStage"><img id="avatarCropImage" alt="معاينة قص الصورة"><div class="avatar-crop-grid"></div></div>
+  <div class="avatar-crop-hint">حرّك الصورة لتحديد الجزء المطلوب، وقرّبها أو أبعدها</div>
+  <label class="avatar-crop-zoom"><span>−</span><input id="avatarCropZoom" type="range" min="1" max="3" step="0.01" value="1"><span>＋</span></label>
+  <div class="avatar-crop-actions"><button type="button" class="avatar-crop-cancel" id="avatarCropCancel">إلغاء</button><button type="button" class="avatar-crop-confirm" id="avatarCropConfirm">تم</button></div>
+ </div>
+</div>
 <div class="profile-auth-modal" id="profileAuthModal">
  <section class="profile-auth-box" role="dialog" aria-modal="true" aria-labelledby="authTitle">
   <h3 id="authTitle">حسابك في DREAM SHOP</h3>
@@ -574,16 +603,36 @@ function refreshMenuAccountLabel(){
  if(accountButton) accountButton.textContent=accountProfile?'تسجيل الخروج':'تسجيل الدخول';
 }
 $('#photos').addEventListener('change',e=>{const n=e.target.files.length;e.target.setCustomValidity(n<1?'يرجى اختيار صورة واحدة على الأقل':'');if(n>=1)showToast('تم اختيار '+n+' صورة');});
-async function compressProfileImage(file) {
- const bitmap=await createImageBitmap(file),canvas=document.createElement("canvas");
- const maxSide=2000,scale=Math.min(1,maxSide/Math.max(bitmap.width,bitmap.height));
- canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
- const ctx=canvas.getContext("2d",{alpha:false});ctx.fillStyle="#fff";ctx.fillRect(0,0,canvas.width,canvas.height);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();
- let quality=.92,data=canvas.toDataURL("image/jpeg",quality);
- while(data.length>2700000&&quality>.72){quality-=.04;data=canvas.toDataURL("image/jpeg",quality)}
- if(data.length>2700000)throw new Error("حجم الصورة كبير جداً، اختر صورة أصغر.");
+let avatarCropState=null;
+function closeAvatarCrop(){const modal=$("#avatarCropModal"),img=$("#avatarCropImage");modal?.classList.remove("open");if(img)img.removeAttribute("src");avatarCropState?.bitmap?.close?.();avatarCropState=null;document.body.style.overflow="";}
+function updateAvatarCropImage(){if(!avatarCropState)return;const a=avatarCropState,scale=a.baseScale*a.zoom;a.image.style.width=(a.bitmap.width*scale)+"px";a.image.style.height=(a.bitmap.height*scale)+"px";a.image.style.transform="translate(-50%,-50%) translate("+a.x+"px,"+a.y+"px)";}
+async function openAvatarCrop(file){
+ const bitmap=await createImageBitmap(file),modal=$("#avatarCropModal"),stage=$("#avatarCropStage"),img=$("#avatarCropImage"),rect=stage.getBoundingClientRect(),size=rect.width;
+ const baseScale=Math.max(size/bitmap.width,size/bitmap.height);
+ avatarCropState={bitmap,image:img,size,baseScale,zoom:1,x:0,y:0,pointers:new Map(),pinchDistance:0,pinchZoom:1};
+ img.src=URL.createObjectURL(file);img.onload=()=>URL.revokeObjectURL(img.src);
+ $("#avatarCropZoom").value="1";updateAvatarCropImage();modal.classList.add("open");document.body.style.overflow="hidden";
+}
+async function renderCroppedAvatar(){
+ if(!avatarCropState)throw new Error("اختر صورة أولاً.");
+ const a=avatarCropState,scale=a.baseScale*a.zoom,left=(a.size-a.bitmap.width*scale)/2+a.x,top=(a.size-a.bitmap.height*scale)/2+a.y;
+ const sx=Math.max(0,Math.min(a.bitmap.width-1,(0-left)/scale)),sy=Math.max(0,Math.min(a.bitmap.height-1,(0-top)/scale));
+ const sw=Math.min(a.bitmap.width-sx,a.size/scale),sh=Math.min(a.bitmap.height-sy,a.size/scale);
+ const side=Math.min(1600,Math.max(900,Math.round(a.size*3))),canvas=document.createElement("canvas");canvas.width=side;canvas.height=side;
+ const ctx=canvas.getContext("2d",{alpha:false});ctx.fillStyle="#fff";ctx.fillRect(0,0,side,side);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";ctx.drawImage(a.bitmap,sx,sy,sw,sh,0,0,side,side);
+ let quality=.94,data=canvas.toDataURL("image/jpeg",quality);while(data.length>2700000&&quality>.74){quality-=.04;data=canvas.toDataURL("image/jpeg",quality)}if(data.length>2700000)throw new Error("حجم الصورة الناتجة كبير جداً.");
  return data;
 }
+const avatarCropStage=$("#avatarCropStage");
+avatarCropStage.addEventListener("pointerdown",e=>{if(!avatarCropState)return;avatarCropStage.setPointerCapture(e.pointerId);avatarCropState.pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(avatarCropState.pointers.size===2){const pts=[...avatarCropState.pointers.values()];avatarCropState.pinchDistance=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);avatarCropState.pinchZoom=avatarCropState.zoom;}});
+avatarCropStage.addEventListener("pointermove",e=>{if(!avatarCropState||!avatarCropState.pointers.has(e.pointerId))return;const a=avatarCropState,old=a.pointers.get(e.pointerId),dx=e.clientX-old.x,dy=e.clientY-old.y;a.pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(a.pointers.size===1){a.x+=dx;a.y+=dy;}else{const pts=[...a.pointers.values()],distance=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);if(a.pinchDistance>0){a.zoom=Math.max(1,Math.min(3,a.pinchZoom*distance/a.pinchDistance));$("#avatarCropZoom").value=String(a.zoom);}}updateAvatarCropImage();});
+function endAvatarCropPointer(e){if(avatarCropState?.pointers){avatarCropState.pointers.delete(e.pointerId);if(avatarCropState.pointers.size<2)avatarCropState.pinchDistance=0;}}
+avatarCropStage.addEventListener("pointerup",endAvatarCropPointer);avatarCropStage.addEventListener("pointercancel",endAvatarCropPointer);avatarCropStage.addEventListener("lostpointercapture",endAvatarCropPointer);
+$("#avatarCropZoom").addEventListener("input",e=>{if(!avatarCropState)return;avatarCropState.zoom=Number(e.target.value);updateAvatarCropImage();});
+$("#avatarCropCancel").addEventListener("click",closeAvatarCrop);
+$("#avatarCropModal").addEventListener("click",e=>{if(e.target.id==="avatarCropModal")closeAvatarCrop()});
+$("#avatarCropConfirm").addEventListener("click",async()=>{const button=$("#avatarCropConfirm");if(!avatarCropState)return;button.disabled=true;button.textContent="جارٍ الحفظ…";try{const image=await renderCroppedAvatar();const uploaded=await apiRequest("/api/upload",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({image,folderName:"dream-shop-profile"})});const saved=await apiRequest("/api/settings",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({avatarUrl:uploaded.imageUrl,avatarFileId:uploaded.fileId||null})});accountProfile.avatarUrl=saved.settings.avatarUrl;renderProfile();closeAvatarCrop();showToast("تم تحديث الصورة الشخصية");}catch(err){showToast(err.message||"تعذّر رفع الصورة");}finally{button.disabled=false;button.textContent="تم";}});
+
 async function compressAdImage(file) {
  const bitmap=await createImageBitmap(file),canvas=document.createElement("canvas");
  const maxSide=1200,scale=Math.min(1,maxSide/Math.max(bitmap.width,bitmap.height));
@@ -785,7 +834,7 @@ renderProfile();
 loadCurrentUser().then(()=>{refreshMenuAccountLabel();accountProfile.language="ar";applyStoreLanguage("ar")});
 
 $("#profileAvatarButton").addEventListener("click",()=>{if(!accountProfile){openAuthModal();return}$("#profileAvatarInput").click()});
-$("#profileAvatarInput").addEventListener("change",async e=>{const file=e.target.files?.[0];e.target.value="";if(!file)return;if(!["image/jpeg","image/png","image/webp"].includes(file.type)){showToast("اختر صورة JPG أو PNG أو WebP");return}try{const image=await compressProfileImage(file);const uploaded=await apiRequest("/api/upload",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({image,folderName:"dream-shop-profile"})});const saved=await apiRequest("/api/settings",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({avatarUrl:uploaded.imageUrl,avatarFileId:uploaded.fileId||null})});accountProfile.avatarUrl=saved.settings.avatarUrl;renderProfile();showToast("تم تحديث الصورة الشخصية")}catch(err){showToast(err.message||"تعذّر رفع الصورة")} });
+$("#profileAvatarInput").addEventListener("change",async e=>{const file=e.target.files?.[0];e.target.value="";if(!file)return;if(!["image/jpeg","image/png","image/webp"].includes(file.type)){showToast("اختر صورة JPG أو PNG أو WebP");return}try{await openAvatarCrop(file)}catch(err){showToast(err.message||"تعذّر فتح أداة قص الصورة")}});
 $("#editProfileBtn").addEventListener("click", () => {
  if (!accountProfile) return openAuthModal("register");
  $("#displayNameInput").value = accountProfile.username || ""; $("#profileBioInput").value=accountProfile.bio||"";
