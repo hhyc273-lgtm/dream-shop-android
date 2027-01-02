@@ -1,12 +1,26 @@
 import { json, requireUser, readJson, newId } from "../_lib/market.js";
 const DEVELOPER="DS-181CA0127232379B";
 async function isTrader(db,id){if(id===DEVELOPER)return true;const r=await db.prepare("SELECT 1 AS yes FROM trusted_traders WHERE user_id=? AND active=1").bind(id).first();return !!r;}
+async function refundOverdue(db,column,userId){
+ const due=await db.prepare("SELECT id FROM gem_orders WHERE "+column+"=? AND status='pending' AND refunded_at IS NULL AND created_at<=datetime('now','-24 hours') LIMIT 100").bind(userId).all();
+ for(const row of due.results||[]){
+  await db.batch([
+   db.prepare("INSERT OR IGNORE INTO gem_order_refunds(order_id,buyer_id,amount) SELECT id,buyer_id,amount FROM gem_orders WHERE id=? AND status='pending' AND refunded_at IS NULL AND created_at<=datetime('now','-24 hours')").bind(row.id),
+   db.prepare("UPDATE users SET balance=balance+(SELECT amount FROM gem_order_refunds WHERE order_id=?) WHERE user_id=(SELECT buyer_id FROM gem_order_refunds WHERE order_id=?) AND EXISTS(SELECT 1 FROM gem_order_refunds WHERE order_id=? AND refunded_at IS NULL)").bind(row.id,row.id,row.id),
+   db.prepare("INSERT INTO wallet_transactions(id,user_id,amount,type,reference_id,note) SELECT ?,buyer_id,amount,'refund',order_id,'إرجاع تلقائي لطلب جواهر تجاوز 24 ساعة' FROM gem_order_refunds WHERE order_id=? AND refunded_at IS NULL").bind(newId("RF"),row.id),
+   db.prepare("UPDATE gem_order_refunds SET refunded_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE order_id=? AND refunded_at IS NULL").bind(row.id),
+   db.prepare("UPDATE gem_orders SET refunded_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=? AND refunded_at IS NULL AND EXISTS(SELECT 1 FROM gem_order_refunds WHERE order_id=? AND refunded_at IS NOT NULL)").bind(row.id,row.id)
+  ]);
+ }
+}
 export async function onRequestGet({request,env}){
  const a=await requireUser(request,env);if(a.error)return a.error;
  if(await isTrader(env.USERS_DB,a.user.user_id)){
+  await refundOverdue(env.USERS_DB,"trader_id",a.user.user_id);
   const r=await env.USERS_DB.prepare("SELECT o.id,o.buyer_id,o.player_id,o.diamonds,o.amount,o.status,o.refunded_at,o.created_at,u.username AS buyer_name FROM gem_orders o JOIN users u ON u.user_id=o.buyer_id WHERE o.trader_id=? ORDER BY CASE o.status WHEN 'pending' THEN 0 ELSE 1 END,o.created_at DESC LIMIT 100").bind(a.user.user_id).all();
   return json({orders:r.results||[],view:"trader"});
  }
+ await refundOverdue(env.USERS_DB,"buyer_id",a.user.user_id);
  const r=await env.USERS_DB.prepare("SELECT o.id,o.trader_id,o.player_id,o.diamonds,o.amount,o.status,o.refunded_at,o.created_at,o.completed_at,u.username AS trader_name FROM gem_orders o JOIN users u ON u.user_id=o.trader_id WHERE o.buyer_id=? ORDER BY o.created_at DESC LIMIT 100").bind(a.user.user_id).all();
  return json({orders:r.results||[],view:"buyer"});
 }
@@ -37,6 +51,7 @@ export async function onRequestPatch({request,env}){
  let d;try{d=await readJson(request)}catch{return json({error:"بيانات غير صالحة."},400)}
  const id=String(d.orderId||"").trim();
  if(!/^GEM-[A-F0-9]{32}$/.test(id))return json({error:"رقم الطلب غير صحيح."},400);
+ await refundOverdue(env.USERS_DB,"trader_id",a.user.user_id);
  await env.USERS_DB.batch([
   env.USERS_DB.prepare("INSERT OR IGNORE INTO gem_order_payouts(order_id,trader_id,amount,credited) SELECT id,trader_id,amount,0 FROM gem_orders WHERE id=? AND trader_id=? AND status='pending' AND refunded_at IS NULL").bind(id,a.user.user_id),
   env.USERS_DB.prepare("UPDATE gem_orders SET status='completed',completed_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=? AND trader_id=? AND status='pending' AND refunded_at IS NULL AND EXISTS(SELECT 1 FROM gem_order_payouts WHERE order_id=? AND credited=0)").bind(id,a.user.user_id,id),
